@@ -20,7 +20,7 @@
 #   * neue Datei mit festen Werten          -> rot (nicht in der Liste = 0 erlaubt)
 # Erzeugt mit (aus frontend/ heraus): node tools/abstand-bestand.mjs --schreiben
 #
-# Stand (UX1a2, F5): 914 Fundstellen in 114 Dateien.
+# Stand (UX1a2, F5): 913 Fundstellen in 113 Dateien.
 frontend/src/diakonos/App.vue	5
 frontend/src/diakonos/components/AppBottomNav.vue	3
 frontend/src/diakonos/components/MitgliedAuswahl.vue	8
@@ -38,7 +38,6 @@ frontend/src/diakonos/components/einrichtung/SchrittFertig.vue	3
 frontend/src/diakonos/components/einrichtung/SchrittGemeinde.vue	3
 frontend/src/diakonos/components/einrichtung/SchrittKontakt.vue	1
 frontend/src/diakonos/components/einrichtung/SchrittMitgliederKalender.vue	5
-frontend/src/diakonos/components/einrichtung/SchrittModule.vue	1
 frontend/src/diakonos/components/gruppen/OrganigrammAnsicht.vue	6
 frontend/src/diakonos/components/kronos/KronosConflictDialog.vue	1
 frontend/src/diakonos/components/kronos/KronosEventCreate.vue	6

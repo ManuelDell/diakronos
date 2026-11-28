@@ -1122,3 +1122,7 @@ tests/ux-k1-token-kontrast.test.mjs
 # "Einstellungen -> Ueber Diakronos" (auch die Update-/Rueckweg-Skripte).
 tests/abn3-*.test.mjs
 tests/asvs2-passwort-aendern.test.mjs
+
+# EINR-1: Durchgang Einrichtungsassistent (Fertig mit einem Klick, Mail-Feldfehler,
+# Schritt „Module“ entfallen).
+tests/einr1-*.test.mjs

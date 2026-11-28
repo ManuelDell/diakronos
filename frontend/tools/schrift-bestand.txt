@@ -18,7 +18,7 @@
 # als Tokens in tokens.css; Komponenten schreiben `var(--fs-…)`/`var(--fw-…)`.
 # Erzeugt mit (aus frontend/ heraus): node tools/schrift-bestand.mjs --schreiben
 #
-# Stand (UX1b, eingefroren): 102 Fundstellen in 49 Dateien.
+# Stand (UX1b, eingefroren): 101 Fundstellen in 48 Dateien.
 frontend/src/diakonos/components/MitgliedAuswahl.vue	1
 frontend/src/diakonos/components/WartendeKontenKarte.vue	1
 frontend/src/diakonos/components/devmodus/BefundDialog.vue	1
@@ -32,7 +32,6 @@ frontend/src/diakonos/components/einrichtung/SchrittGemeinde.vue	3
 frontend/src/diakonos/components/einrichtung/SchrittKontakt.vue	1
 frontend/src/diakonos/components/einrichtung/SchrittMailversand.vue	3
 frontend/src/diakonos/components/einrichtung/SchrittMitgliederKalender.vue	5
-frontend/src/diakonos/components/einrichtung/SchrittModule.vue	1
 frontend/src/diakonos/components/kronos/KalenderPruefPanel.vue	2
 frontend/src/diakonos/components/kronos/KronosSeriesDialog.vue	1
 frontend/src/diakonos/components/kronos/KronosTopbar.vue	1

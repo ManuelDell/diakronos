@@ -19,7 +19,7 @@
 import { email as emailRegel, plz as plzRegel, url as urlRegel } from './feldPruefung.mjs'
 
 /**
- * Die sechs Schritte des Assistenten in Anzeigereihenfolge.
+ * Die fünf Schritte des Assistenten in Anzeigereihenfolge (EINR-1: „Module“ entfallen).
  *
  * `schluessel` ist der Schritt-Schlüssel des Servers
  * (`einrichtung.schritt_setzen`, VERTRAG docs/ON2-VERTRAG.md Abschnitt 2);
@@ -30,7 +30,6 @@ export const SCHRITTE = Object.freeze([
   { schluessel: 'gemeinde', anzeige: 'Gemeinde' },
   { schluessel: 'kontakt', anzeige: 'Kontakt' },
   { schluessel: 'mailversand', anzeige: 'Mailversand' },
-  { schluessel: 'module', anzeige: 'Module' },
   { schluessel: 'mitglieder_kalender', anzeige: 'Mitglieder & Kalender' },
   { schluessel: 'fertig', anzeige: 'Fertig' },
 ])
@@ -40,7 +39,7 @@ export const SERVER_SCHRITTE = Object.freeze(
   SCHRITTE.filter((s) => s.schluessel !== 'fertig').map((s) => s.schluessel),
 )
 
-/** Anzahl der Schritte für „Schritt n von 6“ (Entwurf 14: sechs inkl. Fertig). */
+/** Anzahl der Schritte für „Schritt n von 5“ (inkl. Fertig). */
 export const SCHRITT_ANZAHL = SCHRITTE.length
 
 /** Gültige Zustände eines Schritts (`einrichtung.schritt_setzen`). */
@@ -57,7 +56,7 @@ export function schrittIndex(schluessel) {
  * `status.schritte` kommt vom Server (immer alle fünf, in Serverreihenfolge).
  * Fehlt ein Schritt in der Antwort, gilt er als `offen` — ein fehlender
  * Eintrag darf nie als „erledigt“ durchgehen (er wäre eine falsche Auskunft).
- * Der sechste Eintrag „Fertig“ ist erreicht, sobald der Assistent
+ * Der letzte Eintrag „Fertig“ ist erreicht, sobald der Assistent
  * abgeschlossen ist; er ist nie „übersprungen“.
  */
 export function schrittListe(status) {
@@ -120,7 +119,7 @@ export function vorherigerSchritt(schluessel) {
   return SCHRITTE[i - 1].schluessel
 }
 
-/** „Schritt 2 von 6“ — Wortlaut aus Entwurf 14. */
+/** „Schritt 2 von 5“ — Wortlaut aus Entwurf 14. */
 export function schrittText(schluessel) {
   const i = schrittIndex(schluessel)
   const nummer = i < 0 ? 1 : i + 1
@@ -128,8 +127,8 @@ export function schrittText(schluessel) {
 }
 
 /**
- * Anteil des Segmentbalkens (0…1) — Entwurf 14 zeigt auf Schritt 1 von 6
- * bereits ein Sechstel (`58` von `350` px).
+ * Anteil des Segmentbalkens (0…1) — auf Schritt 1 von 5
+ * bereits ein Fünftel.
  */
 export function segmentAnteil(schluessel) {
   const i = schrittIndex(schluessel)

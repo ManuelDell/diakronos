@@ -23,12 +23,12 @@ async function assistentRegeln() {
   return EINRICHTUNG_REGELN
 }
 
-/** N9: Gemeinde-, Modul- und Datenschutz-Einstellungen in EINEM Ort. */
+/** N9: Gemeinde- und Datenschutz-Einstellungen in EINEM Ort. */
 const API = 'diakronos.diakonos.api.gemeinde.'
 
 /**
  * Gemeinde-Abschnitt: Gemeindename, Kontakt, öffentliche Adresse,
- * Willkommenstext, Vorgaben für neue Links und Modul-Sichtbarkeit.
+ * Willkommenstext und Vorgaben für neue Links.
  *
  * Geladen wird einmal; gespeichert wird je Karte. Das Formular bleibt
  * bedienbar, aber ohne geladene Werte wird nichts geschrieben — so entsteht
@@ -47,8 +47,6 @@ export function useGemeinde() {
   const willkommenstext = ref('')
   const linkLaufzeitTage = ref(30)
   const linkMaxAnmeldungen = ref(0)
-  const module = ref([])
-  const modulSpeichert = ref('')
   // ON-4 (Nachtrag Orchestrator 2026-11-03): Die Angaben aus dem Assistenten
   // werden nach der Ersteinrichtung AUSSCHLIESSLICH hier gepflegt — Kurzname,
   // Anschrift, Telefon, Website, Logo und die Zeitzone (nur Anzeige).
@@ -79,7 +77,6 @@ export function useGemeinde() {
       willkommenstext.value = d.willkommenstext || ''
       linkLaufzeitTage.value = Number(d.link_laufzeit_tage ?? 30)
       linkMaxAnmeldungen.value = Number(d.link_max_anmeldungen ?? 0)
-      module.value = d.module || []
       kurzname.value = d.kurzname || ''
       strasse.value = d.strasse || ''
       plz.value = d.plz || ''
@@ -245,26 +242,11 @@ export function useGemeinde() {
     }
   }
 
-  /** Modul-Sichtbarkeit sofort umschalten (eigene kleine Schreiboperation). */
-  async function modulSchalten(schluessel, sichtbar) {
-    if (!bedienbar.value) return
-    modulSpeichert.value = schluessel
-    fehler.value = ''
-    try {
-      await apiCall(API + 'gemeinde_setze_modul', { schluessel, sichtbar })
-      const m = module.value.find(x => x.schluessel === schluessel)
-      if (m) m.sichtbar = sichtbar
-    } catch (e) {
-      fehler.value = e.message || 'Das Modul konnte nicht geschaltet werden.'
-    } finally {
-      modulSpeichert.value = ''
-    }
-  }
+
 
   return { laedt, speichert, geladen, fehler, erfolg, gemeindename, kontaktEmail,
     oeffentlicheAdresse, willkommenstext, linkLaufzeitTage, linkMaxAnmeldungen,
-    module, modulSpeichert, bedienbar, laden, speichern, linkvorgabenSpeichern,
-    modulSchalten,
+    bedienbar, laden, speichern, linkvorgabenSpeichern,
     // ON-4: Angaben aus dem Assistenten, die jetzt hier gepflegt werden.
     kurzname, strasse, plz, ort, telefon, website, zeitzone, zeitzoneHinweis,
     logoUrl, logoLaeuft, logoFehler, logoHochladen, logoEntfernen }

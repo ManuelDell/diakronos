@@ -87,20 +87,21 @@ function status(zustaende = {}, extra = {}) {
 
 // ── Schrittfolge ────────────────────────────────────────────────────────────
 
-test('sechs Schritte in der Reihenfolge des Entwurfs (04–09, 14)', () => {
+test('fünf Schritte in der Reihenfolge des Entwurfs (04–09, 14)', () => {
   assert.deepEqual(SCHRITTE.map((s) => s.schluessel),
-    ['gemeinde', 'kontakt', 'mailversand', 'module', 'mitglieder_kalender', 'fertig'])
+    ['gemeinde', 'kontakt', 'mailversand', 'mitglieder_kalender', 'fertig'])
   assert.deepEqual(SCHRITTE.map((s) => s.anzeige), [
-    'Gemeinde', 'Kontakt', 'Mailversand', 'Module', 'Mitglieder & Kalender', 'Fertig',
+    'Gemeinde', 'Kontakt', 'Mailversand', 'Mitglieder & Kalender', 'Fertig',
   ])
-  assert.equal(SCHRITT_ANZAHL, 6)
+  assert.equal(SCHRITT_ANZAHL, 5)
 })
 
-test('„Schritt n von 6“ und der Segmentanteil folgen dem Entwurf', () => {
-  assert.equal(schrittText('gemeinde'), 'Schritt 1 von 6')
-  assert.equal(schrittText('fertig'), 'Schritt 6 von 6')
-  // Entwurf 14: 58 von 350 px auf Schritt 1 → ein Sechstel.
-  assert.equal(Math.round(segmentAnteil('gemeinde') * 350), 58)
+// EINR-1 (Manuel 28.11.): Schritt „Module“ entfallen → fünf statt sechs.
+test('„Schritt n von 5“ und der Segmentanteil folgen dem Entwurf', () => {
+  assert.equal(schrittText('gemeinde'), 'Schritt 1 von 5')
+  assert.equal(schrittText('fertig'), 'Schritt 5 von 5')
+  // Entwurf 14 (damals 6 Schritte): Schritt 1 = ein Anteil — jetzt ein Fünftel.
+  assert.equal(Math.round(segmentAnteil('gemeinde') * 350), 70)
   assert.equal(segmentAnteil('fertig'), 1)
 })
 
@@ -254,7 +255,6 @@ const NEUE_DATEIEN = [
   'frontend/src/diakonos/components/einrichtung/SchrittGemeinde.vue',
   'frontend/src/diakonos/components/einrichtung/SchrittKontakt.vue',
   'frontend/src/diakonos/components/einrichtung/SchrittMailversand.vue',
-  'frontend/src/diakonos/components/einrichtung/SchrittModule.vue',
   'frontend/src/diakonos/components/einrichtung/SchrittMitgliederKalender.vue',
   'frontend/src/diakonos/components/einrichtung/SchrittFertig.vue',
 ]
@@ -312,10 +312,3 @@ test('der Einrichtungs-Schritt „Mitglieder & Kalender“ benutzt die VORHANDEN
   assert.match(schritt, /#\/gruppen/, 'kein Verweis auf die Gruppenseite')
 })
 
-test('die Module des Schritts kommen aus dem SERVER (keine zweite Aufzählung)', () => {
-  const schritt = lies('frontend/src/diakonos/components/einrichtung/SchrittModule.vue')
-  assert.match(schritt, /props\.module|module\.value|module\b/, 'Modulliste fehlt')
-  assert.doesNotMatch(schritt, /schluessel:\s*'(kronos|diakonos|psalmos)'/, 'Module im Browser fest aufgezählt')
-  // Der Satz aus dem Entwurf steht am Schlüssel — Wortlaut Frame 07.
-  assert.match(schritt, /Gottesdienste, Termine und Räume/, 'Sat des Entwurfs fehlt')
-})

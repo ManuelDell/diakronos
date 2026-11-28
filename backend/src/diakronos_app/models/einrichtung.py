@@ -107,7 +107,8 @@ SCHRITT_SCHLUESSEL = (
     "gemeinde",
     "kontakt",
     "mailversand",
-    "module",
+    # EINR-1 (28.11.): "module" entfallen — die Spalte ``schritt_module`` bleibt
+    # (keine Migration), wird aber weder gelesen noch geschrieben.
     "mitglieder_kalender",
 )
 

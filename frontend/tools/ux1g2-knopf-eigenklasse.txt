@@ -11,7 +11,7 @@
 # (components/ui/DkButton.vue). Beheben: node tools/ux1g2-knopf-bestand.mjs --schreiben
 # Geprueft von frontend/tests/ux1g2-knopf-element.test.mjs.
 #
-# Stand (UX1g2): 54 rohe Knoepfe mit Eigenklasse in 38 Dateien.
+# Stand (UX1g2): 53 rohe Knoepfe mit Eigenklasse in 37 Dateien.
 frontend/src/diakonos/App.vue	2
 frontend/src/diakonos/components/AppBottomNav.vue	1
 frontend/src/diakonos/components/AppMenueSchublade.vue	3
@@ -27,7 +27,6 @@ frontend/src/diakonos/components/devmodus/Rahmen.vue	2
 frontend/src/diakonos/components/einrichtung/AssistentSchritte.vue	2
 frontend/src/diakonos/components/einrichtung/EinrichtungsKarte.vue	2
 frontend/src/diakonos/components/einrichtung/MitgliederLeerzustand.vue	1
-frontend/src/diakonos/components/einrichtung/SchrittModule.vue	1
 frontend/src/diakonos/components/lieder/LiedBearbeiten.vue	3
 frontend/src/diakonos/components/planrahmen/PrFelderEditor.vue	1
 frontend/src/diakonos/components/planrahmen/PrInfo.vue	1

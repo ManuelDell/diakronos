@@ -64,7 +64,6 @@ const speichert = ref(false)
 const fehler = ref('')
 const feldFehler = reactive({})
 const eingaben = reactive(leereEingaben())
-const moduleEingaben = reactive({})
 const mitgliederWahl = ref('spaeter')
 // ON-3: Vorschläge sind vorausgewählt (Entwurf 08: „Sie können das abwählen“).
 const KALENDER_VORAUSWAHL = { Gottesdienste: true, Gemeindekalender: true }
@@ -84,7 +83,6 @@ export function setzeAssistentZurueck() {
   fehler.value = ''
   for (const feld of Object.keys(feldFehler)) delete feldFehler[feld]
   Object.assign(eingaben, leereEingaben())
-  for (const feld of Object.keys(moduleEingaben)) delete moduleEingaben[feld]
   mitgliederWahl.value = 'spaeter'
   for (const feld of Object.keys(kalenderAuswahl)) delete kalenderAuswahl[feld]
   Object.assign(kalenderAuswahl, KALENDER_VORAUSWAHL)
@@ -113,9 +111,6 @@ const fortschrittText = computed(() => {
   if (!gesamt) return ''
   return `${gesamt - offen} von ${gesamt} erledigt`
 })
-
-/** Die Kacheln des Modul-Schritts — NUR Module, die es tatsächlich gibt. */
-const moduleListe = computed(() => (Array.isArray(gemeinde.value?.module) ? gemeinde.value.module : []))
 
 /** Adresse für die Logo-Vorschau (oder `null` → Monogramm). */
 const logoQuelle = computed(() => logoVorschau(gemeinde.value))
@@ -165,11 +160,6 @@ export async function ladeAssistent({ start = false } = {}) {
     for (const [feld, wert] of Object.entries(gelesen)) {
       if (!String(eingaben[feld] ?? '').trim() && wert) eingaben[feld] = wert
     }
-    for (const modul of (g?.module || [])) {
-      if (!(modul.schluessel in moduleEingaben)) {
-        moduleEingaben[modul.schluessel] = modul.sichtbar === true
-      }
-    }
     if (start) {
       schritt.value = startSchritt(status.value)
       if (schritt.value === 'fertig' && !status.value?.assistent_abgeschlossen) {
@@ -199,7 +189,7 @@ export function geheZu(schluessel) {
 
 /** `einrichtung.schritt_setzen` — Prozessstand, keine Fachdaten. */
 async function setzeSchrittZustand(schluessel, zustand) {
-  if (!['gemeinde', 'kontakt', 'mailversand', 'module', 'mitglieder_kalender'].includes(schluessel)) {
+  if (!['gemeinde', 'kontakt', 'mailversand', 'mitglieder_kalender'].includes(schluessel)) {
     return true
   }
   const antwort = await apiCall(EINRICHTUNG + 'schritt_setzen', { schluessel, zustand })
@@ -241,16 +231,6 @@ export async function weiter() {
         const antwort = await apiCall(GEMEINDE + 'gemeinde_get_einstellungen', {})
         gemeinde.value = antwort?.message || antwort
       } catch { /* Anzeige bleibt auf dem alten Stand; kein Schreibweg */ }
-    } else if (aktuell === 'module') {
-      // Nur was sich geändert hat — jeder Schalter ist ein eigener Aufruf.
-      for (const modul of moduleListe.value) {
-        const gewuenscht = moduleEingaben[modul.schluessel] === true
-        if (gewuenscht === (modul.sichtbar === true)) continue
-        await apiCall(GEMEINDE + 'gemeinde_setze_modul', {
-          schluessel: modul.schluessel, sichtbar: gewuenscht,
-        })
-        modul.sichtbar = gewuenscht
-      }
     } else if (aktuell === 'mitglieder_kalender') {
       const namen = Object.entries(kalenderAuswahl)
         .filter(([, gewaehlt]) => gewaehlt === true)
@@ -292,8 +272,8 @@ export async function weiter() {
     const naechster = naechsterSchritt(aktuell)
     if (naechster) {
       schritt.value = naechster
-      // Nachgelagerte Schritte hängen an echten Daten (Mitglieder, Kalender,
-      // Module) — nach jedem Schritt leise nachladen.
+      // Nachgelagerte Schritte hängen an echten Daten (Mitglieder, Kalender)
+      // — nach jedem Schritt leise nachladen.
       ladeAssistentNebenher()
     }
     return true
@@ -357,7 +337,6 @@ export function zurueck() {
  * Was je Schritt gesichert wird:
  *  - gemeinde/kontakt: `gemeinde_speichern` mit dem VOLLSTÄNDIGEN Satz
  *    (`speicherRumpf`) — der Server löscht leere Felder.
- *  - module: nur die geänderten Schalter (`gemeinde_setze_modul`).
  *  - mitglieder_kalender: NICHT der Kalender-Vorschlag. Kalender anlegen ist
  *    eine Fachentscheidung, die erst „Weiter“ auslöst (`weiter()`); „später
  *    fortsetzen“ ist ausdrücklich der Abbruch ohne Entscheidung.
@@ -398,15 +377,6 @@ export async function spaeterSichern() {
           const antwort = await apiCall(GEMEINDE + 'gemeinde_get_einstellungen', {})
           gemeinde.value = antwort?.message || antwort
         } catch { /* Anzeige bleibt auf dem alten Stand; kein Schreibweg */ }
-      }
-    } else if (aktuell === 'module') {
-      for (const modul of moduleListe.value) {
-        const gewuenscht = moduleEingaben[modul.schluessel] === true
-        if (gewuenscht === (modul.sichtbar === true)) continue
-        await apiCall(GEMEINDE + 'gemeinde_setze_modul', {
-          schluessel: modul.schluessel, sichtbar: gewuenscht,
-        })
-        modul.sichtbar = gewuenscht
       }
     }
     // KEIN `setzeSchrittZustand`: der Schritt bleibt offen (das ist der Sinn
@@ -536,10 +506,10 @@ export function meldungZu(feld) {
 export function useEinrichtungsAssistent() {
   return {
     status, gemeinde, schritt, laedt, speichert, fehler, eingaben, feldFehler,
-    moduleEingaben, mitgliederWahl, kalenderAuswahl, gruppeSpater,
+    mitgliederWahl, kalenderAuswahl, gruppeSpater,
     logoFehler, logoLaeuft, logoDatei,
     schritte, abgeschlossen, punkte, offenePunkte, fortschrittText,
-    moduleListe, logoQuelle, monogramm,
+    logoQuelle, monogramm,
     ladeAssistent, geheZu, weiter, ueberspringen, zurueck, abschliessen,
     spaeterSichern, ladeLogoHoch, entferneLogo,
   }

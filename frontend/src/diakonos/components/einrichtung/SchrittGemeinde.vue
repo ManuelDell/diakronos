@@ -83,7 +83,7 @@
             Entfernen
           </DkButton>
         </div>
-        <p class="logo-hinweis">PNG, JPEG, WebP oder SVG, quadratisch empfohlen, max. 2 MB</p>
+        <p class="logo-hinweis">PNG, JPEG, WebP oder SVG, quadratisch empfohlen, max.&nbsp;2&nbsp;MB</p>
         <p v-if="logoFehler" class="logo-fehler" role="alert">{{ logoFehler }}</p>
       </div>
     </div>

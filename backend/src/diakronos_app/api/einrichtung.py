@@ -23,7 +23,6 @@ Die sieben Punkte (Entwurf Frame 09/10)
 ``logo``                      Logo-Datei hinterlegt UND vorhanden
 ``kontakt``                   Kontakt-E-Mail ODER Anschrift (Strasse+PLZ+Ort)
 ``mailversand``               ``smtp_einstellungen.eingerichtet`` (und ladbar)
-``module``                    mindestens ein Modul sichtbar (bewusste Bestaetigung)
 ``mitglieder``                Mitglieder > 0 — OHNE den Systemadministrator selbst
 ``kalender``                  mindestens ein Kalender angelegt
 ============================  ====================================================
@@ -69,8 +68,6 @@ PUNKTE = (
      "Kontakt hinterlegt"),
     ("mailversand", "Mailversand", "#/einstellungen/mailversand",
      "Mailversand eingerichtet"),
-    ("module", "Module", "#/einstellungen",
-     "Module festgelegt"),
     ("mitglieder", "Mitglieder", "#/mitglieder/liste",
      "Mitglieder vorhanden"),
     ("kalender", "Kalender", "#/kalender/verwalten",
@@ -82,7 +79,6 @@ SCHRITTE = (
     ("gemeinde", "Gemeinde"),
     ("kontakt", "Kontakt"),
     ("mailversand", "Mailversand"),
-    ("module", "Module"),
     ("mitglieder_kalender", "Mitglieder & Kalender"),
 )
 
@@ -232,27 +228,6 @@ def _mailversand_eingerichtet(sess) -> bool:
         return False
 
 
-def _module_bestaetigt(sess) -> bool:
-    """Entscheidung des Betreibers ueber die Module (F2, Orchestrator 2026-11-01).
-
-    **Erledigt ist der Punkt, wenn der Assistent den Modul-Schritt abgeschlossen
-    hat** — ``einrichtung_stand.schritt_module == "erledigt"`` — **oder** wenn
-    der Assistent insgesamt abgeschlossen ist (``assistent_abgeschlossen``).
-
-    Bewusst NICHT „mindestens ein Modul sichtbar“: die Karte „Module“ erlaubt
-    auch die bewusste Entscheidung, ALLE Module abzuschalten (eine Gemeinde
-    ohne Diakronos-Bereich ist ein gueltiger Betrieb). „Sichtbar“ ist damit
-    kein Mass fuer „erledigt“ — der Vorgang ist es.
-
-    ``uebersprungen`` zaehlt NICHT: uebersprungen heisst genau, dass die
-    Entscheidung offen bleibt (wie bei allen anderen Punkten).
-    """
-    zeile = _stand_lesen(sess)
-    if bool(getattr(zeile, "assistent_abgeschlossen", False)):
-        return True
-    return str(getattr(zeile, "schritt_module", "") or "").strip() == "erledigt"
-
-
 def _systemadministrator_namen(sess) -> set[str]:
     """Namen, die den Systemadministrator SELBST bezeichnen.
 
@@ -336,7 +311,6 @@ _PRUEFUNGEN = {
     "logo": _logo_hinterlegt,
     "kontakt": _kontakt_hinterlegt,
     "mailversand": _mailversand_eingerichtet,
-    "module": _module_bestaetigt,
     "mitglieder": _mitglieder_vorhanden,
     "kalender": _kalender_vorhanden,
 }
@@ -356,7 +330,6 @@ def _hinweis(schluessel: str, erledigt: bool) -> str:
             "logo": "Logo hinterlegt.",
             "kontakt": "Kontakt hinterlegt.",
             "mailversand": "Mailversand ist eingerichtet.",
-            "module": "Module sind festgelegt.",
             "mitglieder": "Mitglieder sind vorhanden.",
             "kalender": "Mindestens ein Kalender ist angelegt.",
         }[schluessel]
@@ -369,7 +342,6 @@ def _hinweis(schluessel: str, erledigt: bool) -> str:
         "mitglieder": "Noch keine Mitglieder angelegt",
         "gemeindename": "Noch kein Gemeindename gesetzt",
         "kontakt": "Weder Kontakt-E-Mail noch Anschrift hinterlegt",
-        "module": "Module noch nicht festgelegt",
         "kalender": "Noch kein Kalender angelegt",
     }[schluessel]
 

@@ -151,10 +151,10 @@ def seite_anlegen(*, api: str, login: str, csrf_token: str = "") -> str:
 <label class="dk-feld" for="passwort">Passwort <span class="dk-pflicht" aria-hidden="true">*</span></label>
 <div class="dk-eingabe">
 <input id="passwort" name="passwort" type="password" autocomplete="new-password"
-       minlength="8" maxlength="1024" required class="dk-passwort">
+       minlength="12" maxlength="1024" required class="dk-passwort">
 <button type="button" class="dk-auge" data-auge="passwort"
         aria-controls="passwort" aria-pressed="false"
-        aria-label="Passwort anzeigen" title="Passwort anzeigen">&#x25C9;</button>
+        aria-label="Passwort anzeigen" title="Passwort anzeigen"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg></button>
 </div>
 <div id="staerke" class="dk-staerke" data-stufe="0" aria-hidden="true" hidden>
 <span></span><span></span><span></span><span></span>
@@ -164,10 +164,10 @@ def seite_anlegen(*, api: str, login: str, csrf_token: str = "") -> str:
 <label class="dk-feld" for="wiederholung">Passwort wiederholen <span class="dk-pflicht" aria-hidden="true">*</span></label>
 <div class="dk-eingabe">
 <input id="wiederholung" name="wiederholung" type="password" autocomplete="new-password"
-       minlength="8" maxlength="1024" required>
+       minlength="12" maxlength="1024" required>
 <button type="button" class="dk-auge" data-auge="wiederholung"
         aria-controls="wiederholung" aria-pressed="false"
-        aria-label="Passwort anzeigen" title="Passwort anzeigen">&#x25C9;</button>
+        aria-label="Passwort anzeigen" title="Passwort anzeigen"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg></button>
 </div>
 <button id="anlegen" class="dk-knopf dk-knopf-weit" type="submit">Administrator anlegen</button>
 </form>

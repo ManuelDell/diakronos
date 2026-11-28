@@ -31,7 +31,7 @@
             />
           </template>
         </DkField>
-        <DkField label="Port" required help="STARTTLS meist 587, SSL/TLS meist 465.">
+        <DkField label="Port" required :error="fehlerFeld('port')" help="STARTTLS meist 587, SSL/TLS meist 465.">
           <template #default="{ id, ariaDescribedby }">
             <input
               :id="id"
@@ -49,7 +49,7 @@
       </div>
 
       <div class="schritt-raster">
-        <DkField label="Benutzer" help="Meist die vollständige Adresse des Postfachs.">
+        <DkField label="Benutzer" :error="fehlerFeld('benutzer')" help="Meist die vollständige Adresse des Postfachs.">
           <template #default="{ id, ariaDescribedby }">
             <input
               :id="id"
@@ -62,7 +62,7 @@
             />
           </template>
         </DkField>
-        <DkField label="Passwort" :help="hilfePasswort">
+        <DkField label="Passwort" :error="fehlerFeld('passwort')" :help="hilfePasswort">
           <template #default="{ id, ariaDescribedby }">
             <input
               :id="id"
@@ -105,7 +105,7 @@
         </DkField>
       </div>
 
-      <DkField label="Absenderadresse" required help="Diese Adresse sehen die Empfänger.">
+      <DkField label="Absenderadresse" required :error="fehlerFeld('absender')" help="Diese Adresse sehen die Empfänger.">
         <template #default="{ id, ariaDescribedby, ariaInvalid }">
           <input
             :id="id"
@@ -141,7 +141,7 @@
       </p>
     </template>
 
-    <p v-if="ladeFehler" class="schritt-fehler" role="alert">{{ ladeFehler }}</p>
+    <p v-if="ladeFehler || sonstFehler" class="schritt-fehler" role="alert">{{ ladeFehler || sonstFehler }}</p>
   </section>
 </template>
 
@@ -185,12 +185,32 @@ const hilfeSicherheit = computed(() => {
 })
 const ladeFehler = computed(() => (geladen.value ? '' : fehler.value))
 
-/** Feldfehler: `useMailversand` meldet einen Satz, kein Feld — hier nur `host`. */
+/**
+ * Feldfehler: `useMailversand` meldet einen Satz, kein Feld. Der Satz wird dem
+ * Feld zugeordnet, um das es geht (EINR-1: vorher nur `host` — ein Fehler bei
+ * Port, Absender oder Passwort blieb unsichtbar, „Weiter“ tat scheinbar nichts).
+ */
+const FELD_MUSTER = Object.freeze({
+  host: /Mailserver|mail\.example\.org/i,
+  port: /\bPort\b/,
+  absender: /Absender|@|Adresse/,
+  benutzer: /ohne Anmeldung/i,
+  passwort: /Passwort/,
+})
+
 function fehlerFeld(feld) {
   const text = String(fehler.value || '')
-  if (feld === 'host' && /Mailserver/i.test(text)) return text
-  return ''
+  if (!text || !geladen.value) return ''
+  const treffer = Object.keys(FELD_MUSTER).find((f) => FELD_MUSTER[f].test(text))
+  return treffer === feld ? text : ''
 }
+
+/** Ein Satz, der zu keinem Feld passt (z. B. Serverfehler), steht unten. */
+const sonstFehler = computed(() => {
+  const text = String(fehler.value || '')
+  if (!text || !geladen.value) return ''
+  return Object.values(FELD_MUSTER).some((m) => m.test(text)) ? '' : text
+})
 
 function sicherheitGeaendert() {
   const art = SICHERHEIT_ARTEN.find((a) => a.wert === form.value.sicherheit)

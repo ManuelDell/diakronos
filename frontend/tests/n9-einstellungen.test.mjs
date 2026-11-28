@@ -50,7 +50,6 @@ test('N9 Gemeinde: Laden liefert Werte, Speichern ist EIN Aufruf', async () => {
   await g.laden()
   assert.equal(g.geladen.value, true)
   assert.equal(g.linkLaufzeitTage.value, 14)
-  assert.equal(g.module.value.length, 1)
   assert.equal(await g.speichern(), true)
   assert.equal(calls.length, 2)
   assert.equal(calls[1][0], 'diakronos.diakonos.api.gemeinde.gemeinde_speichern')
@@ -97,25 +96,6 @@ test('N9 Gemeinde: Ladefehler bleibt gesperrt, erneutes Laden geht', async () =>
   kaputt = false
   await g.laden()
   assert.equal(g.bedienbar.value, true)
-})
-
-test('N9 Gemeinde: Modulschalter schreibt gezielt, Fehler erhält Zustand', async () => {
-  const calls = []
-  let kaputt = false
-  const { g } = start(async (m, d) => {
-    calls.push([m, d])
-    if (m.endsWith('gemeinde_get_einstellungen')) return gemeindeAntwort
-    if (kaputt) throw Error('Speichern fehlgeschlagen')
-    return { schluessel: d.schluessel, sichtbar: d.sichtbar }
-  })
-  await g.laden()
-  await g.modulSchalten('kronos', true)
-  assert.equal(calls.at(-1)[0], 'diakronos.diakonos.api.gemeinde.gemeinde_setze_modul')
-  assert.equal(g.module.value[0].sichtbar, true)
-  kaputt = true
-  await g.modulSchalten('kronos', false)
-  assert.match(g.fehler.value, /Speichern fehlgeschlagen/)
-  assert.equal(g.module.value[0].sichtbar, true)  // Zustand bleibt bei Fehler
 })
 
 test('N9 Registrierung: nur die Link-Vorgaben werden geschrieben', async () => {

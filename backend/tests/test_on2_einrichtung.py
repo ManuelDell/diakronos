@@ -470,13 +470,15 @@ def test_status_leere_datenbank_alle_punkte_offen(admin_umgebung):
     schluessel = [p["schluessel"] for p in d["punkte"]]
     assert schluessel == [
         "gemeindename", "logo", "kontakt", "mailversand",
-        "module", "mitglieder", "kalender",
+        "mitglieder", "kalender",
     ]
-    assert d["gesamt_anzahl"] == 7
-    assert d["offen_anzahl"] == 7
+    # EINR-1 (Manuel 28.11.): der Punkt/Schritt „Module“ ist entfallen — die
+    # Schalter wirkten nicht (das Menue folgt allein den Rechten).
+    assert d["gesamt_anzahl"] == 6
+    assert d["offen_anzahl"] == 6
     assert d["assistent_abgeschlossen"] is False
     assert [s["schluessel"] for s in d["schritte"]] == [
-        "gemeinde", "kontakt", "mailversand", "module", "mitglieder_kalender",
+        "gemeinde", "kontakt", "mailversand", "mitglieder_kalender",
     ]
     assert {s["zustand"] for s in d["schritte"]} == {"offen"}
     assert all(p["erledigt"] is False for p in d["punkte"])
@@ -493,9 +495,6 @@ def test_status_punkte_aus_echten_daten(admin_umgebung, patched_db):
           kurzname="VK",
           strasse="Kirchplatz 1", plz="74072", ort="Heilbronn",
           kontakt_email="buero@example.org")
-    _post(admin_umgebung, GEMEINDE + "gemeinde_setze_modul",
-          schluessel="kronos", sichtbar=True)
-
     sess = _sitzung(patched_db)
     sess.add(Mitglied(name="M-0001", vorname="Anna", nachname="Beispiel",
                       email="anna@example.org", status="Mitglied", docstatus=0, idx=0))
@@ -511,56 +510,25 @@ def test_status_punkte_aus_echten_daten(admin_umgebung, patched_db):
     p = _punkte(admin_umgebung)
     assert p["gemeindename"]["erledigt"] is True
     assert p["kontakt"]["erledigt"] is True
-    # F2: „Module“ haengt NICHT an ``*_sichtbar`` — nur am Assistenten-Schritt.
-    assert p["module"]["erledigt"] is False
+    assert "module" not in p
     assert p["mitglieder"]["erledigt"] is True
     assert p["kalender"]["erledigt"] is True
     assert p["logo"]["erledigt"] is False
     assert p["mailversand"]["erledigt"] is False
 
     d = _status(admin_umgebung)
-    assert d["offen_anzahl"] == 3
-    assert d["gesamt_anzahl"] == 7
+    assert d["offen_anzahl"] == 2
+    assert d["gesamt_anzahl"] == 6
 
 
-# ── F2: „Module“ = Entscheidung im Assistenten, nicht „etwas sichtbar“ ──────
+# ── EINR-1: kein Schritt „Module“ mehr ─────────────────────────────────────
 
 
-def test_module_punkt_folgt_dem_schritt_nicht_der_sichtbarkeit(admin_umgebung):
-    """F2 (Orchestrator): ``schritt_module == "erledigt"`` ODER abgeschlossen.
-
-    Eine Gemeinde, die bewusst ALLE Module abschaltet, hat den Punkt trotzdem
-    erledigt — der Vorgang zaehlt, nicht die Zahl der sichtbaren Module.
-    """
-    assert _punkte(admin_umgebung)["module"]["erledigt"] is False
-
-    # Alle Module AUS lassen: der Punkt bleibt offen, solange nichts entschieden ist.
-    for prefix in ("diakronos", "kronos", "diakonos", "psalmos", "seelsorge"):
-        _post(admin_umgebung, GEMEINDE + "gemeinde_setze_modul",
-              schluessel=prefix, sichtbar=False)
-    assert _punkte(admin_umgebung)["module"]["erledigt"] is False
-
-    # Schritt „Module“ erledigt -> Punkt erledigt, auch ohne sichtbares Modul.
+def test_schritt_module_gibt_es_nicht_mehr(admin_umgebung):
+    """Der alte Schluessel wird abgewiesen, statt still einen Stand zu setzen."""
     r = _post(admin_umgebung, EINRICHTUNG + "schritt_setzen",
               schluessel="module", zustand="erledigt")
-    assert r.status_code == 200, r.text
-    p = _punkte(admin_umgebung)["module"]
-    assert p["erledigt"] is True
-    assert p["titel"] == "Module festgelegt"
-    assert p["hinweis"] == "Module sind festgelegt."
-
-
-def test_module_punkt_uebersprungen_zaehlt_nicht(admin_umgebung):
-    """``uebersprungen`` heisst „Entscheidung offen“ — Punkt bleibt offen."""
-    _post(admin_umgebung, EINRICHTUNG + "schritt_setzen",
-          schluessel="module", zustand="uebersprungen")
-    assert _punkte(admin_umgebung)["module"]["erledigt"] is False
-
-
-def test_module_punkt_erledigt_wenn_assistent_abgeschlossen(admin_umgebung):
-    """Zweiter Weg (F2): der abgeschlossene Assistent schliesst den Punkt mit ein."""
-    _post(admin_umgebung, EINRICHTUNG + "abschliessen")
-    assert _punkte(admin_umgebung)["module"]["erledigt"] is True
+    assert r.status_code >= 400, r.text
 
 
 def test_kontakt_punkt_akzeptiert_email_oder_anschrift(admin_umgebung):

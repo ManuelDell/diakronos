@@ -63,7 +63,7 @@
                   Entfernen
                 </DkButton>
               </div>
-              <p class="gem-hilfe">PNG, JPEG, WebP oder SVG, quadratisch empfohlen, max. 2 MB</p>
+              <p class="gem-hilfe">PNG, JPEG, WebP oder SVG, quadratisch empfohlen, max.&nbsp;2&nbsp;MB</p>
               <p v-if="logoFehler" class="gem-logo-fehler" role="alert">{{ logoFehler }}</p>
             </div>
           </div>
@@ -141,19 +141,6 @@
     </form>
     <DkErfolgsmeldung :text="erfolg" />
 
-    <DkCard title="Module">
-      <p class="gem-hilfe">Zeigt an, welche Bereiche in der Navigation erscheinen.
-        Die Anzeigenamen stammen aus der Einrichtung.</p>
-      <ul class="gem-module">
-        <li v-for="m in module" :key="m.schluessel" class="gem-modul">
-          <label class="gem-schalter">
-            <input type="checkbox" :checked="m.sichtbar" :disabled="!bedienbar || modulSpeichert === m.schluessel"
-              @change="modulSchalten(m.schluessel, $event.target.checked)" />
-            <span><strong>{{ m.anzeige }}</strong><span class="gem-hilfe">{{ m.schluessel }}</span></span>
-          </label>
-        </li>
-      </ul>
-    </DkCard>
   </div>
 </template>
 
@@ -182,7 +169,7 @@ defineProps({ embedded: Boolean })
 
 const { laedt, speichert, geladen, fehler, erfolg, gemeindename, kontaktEmail,
   oeffentlicheAdresse, willkommenstext, linkLaufzeitTage, linkMaxAnmeldungen,
-  module, modulSpeichert, bedienbar, laden, speichern, modulSchalten,
+  bedienbar, laden, speichern,
   kurzname, strasse, plz, ort, telefon, website, zeitzone, zeitzoneHinweis,
   logoUrl, logoLaeuft, logoFehler, logoHochladen, logoEntfernen } = useGemeinde()
 
@@ -284,17 +271,6 @@ onMounted(laden)
 .gem-felder { padding: 0; border: 0; margin: 0; }
 .gem-felder:disabled { opacity: .65; }
 .gem-hilfe { display: block; color: var(--muted); font-size: var(--fs-sm); }
-.gem-module { list-style: none; padding: 0; margin: var(--sp-3) 0 0; display: grid; gap: var(--sp-2); }
-/* UX1c/C3 (Nacharbeit 07.11.): Das Kaestchen ist selbst das Tippziel und war
-   am Handy nur 13x44 breit (native Kaestchen sind ~13 px). Die Trefferflaeche
-   bekommt darum das Mindestmass des Zeigers aus dem Token; die Zeile selbst
-   (`.gem-schalter`) ist schon Flaeche genug. */
-.gem-schalter { display: flex; align-items: flex-start; gap: var(--sp-2); min-height: var(--control-h); }
-.gem-schalter input {
-  flex-shrink: 0;
-  margin: 0;
-  align-self: center;
-}
 /* ON-4: Logo-Vorschau + Aktionen (wie im Assistenten, hier im Einstellungs-Satz). */
 .gem-logo { display: flex; gap: var(--sp-4); align-items: flex-start; flex-wrap: wrap; }
 .gem-logo-aktionen { display: flex; flex-direction: column; gap: var(--sp-2); min-width: 0; }

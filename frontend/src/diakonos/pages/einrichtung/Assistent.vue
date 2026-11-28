@@ -1,7 +1,7 @@
 <template>
   <!-- ON-3 (W1/W4): Einrichtungs-Assistent. Eigene Kopfzeile (Logo/Monogramm +
        „Einrichtung“ + „Speichern und später fortsetzen“), links die
-       Schrittleiste (Desktop) bzw. „Schritt n von 6“ + Segment (Handy), unten
+       Schrittleiste (Desktop) bzw. „Schritt n von 5“ + Segment (Handy), unten
        die Fußleiste „Überspringen · Zurück · Weiter“. Nur Admin-Rollen — der
        Router schickt alle anderen auf die Übersicht, der Server prüft erneut. -->
   <div class="assistent">
@@ -67,13 +67,6 @@
 
           <SchrittMailversand v-else-if="schritt === 'mailversand'" ref="mailversand" />
 
-          <SchrittModule
-            v-else-if="schritt === 'module'"
-            :module="moduleListe"
-            :auswahl="moduleEingaben"
-            :laedt="laedt"
-            @schalten="modulSchalten"
-          />
 
           <SchrittMitgliederKalender
             v-else-if="schritt === 'mitglieder_kalender'"
@@ -93,7 +86,7 @@
             :gesamt-anzahl="gesamtAnzahl"
             :abgeschlossen="abgeschlossen"
             :speichert="speichert"
-            @abschliessen="abschliessen"
+            @abschliessen="abschliessenUndZurUebersicht"
             @uebersicht="zurUebersicht"
           />
         </div>
@@ -141,7 +134,7 @@
  *
  * Ablauf (Kartenvorgabe):
  *  - W1  Route `#/einrichtung`, nur Admin (Router-Guard), Layout wie Entwurf.
- *  - W2  sechs Schritte; gespeichert wird mit den VORHANDENEN Endpunkten.
+ *  - W2  fünf Schritte (EINR-1: „Module“ entfallen); gespeichert wird mit den VORHANDENEN Endpunkten.
  *  - W3  „Überspringen“ setzt `uebersprungen`, „Weiter“ `erledigt`;
  *        Wiedereinstieg beim ersten offenen Schritt.
  *  - W4  Nach dem Abschluss zeigt dieselbe Adresse die Checkliste.
@@ -156,7 +149,6 @@ import AssistentSchritte from '../../components/einrichtung/AssistentSchritte.vu
 import SchrittGemeinde from '../../components/einrichtung/SchrittGemeinde.vue'
 import SchrittKontakt from '../../components/einrichtung/SchrittKontakt.vue'
 import SchrittMailversand from '../../components/einrichtung/SchrittMailversand.vue'
-import SchrittModule from '../../components/einrichtung/SchrittModule.vue'
 import SchrittMitgliederKalender from '../../components/einrichtung/SchrittMitgliederKalender.vue'
 import SchrittFertig from '../../components/einrichtung/SchrittFertig.vue'
 import {
@@ -170,9 +162,9 @@ import { merkeEinrichtungGesehen } from '../../einrichtungLeitung.mjs'
 
 const {
   status, gemeinde, schritt, laedt, speichert, fehler, eingaben, feldFehler,
-  moduleEingaben, mitgliederWahl, kalenderAuswahl, gruppeSpater,
+  mitgliederWahl, kalenderAuswahl, gruppeSpater,
   logoFehler, logoLaeuft,
-  schritte, abgeschlossen, punkte, fortschrittText, moduleListe, monogramm,
+  schritte, abgeschlossen, punkte, fortschrittText, monogramm,
   ladeAssistent, geheZu, weiter, ueberspringen, zurueck: zurueckSchritt,
   abschliessen, ladeLogoHoch, entferneLogo, spaeterSichern,
 } = useEinrichtungsAssistent()
@@ -193,9 +185,6 @@ function feldSetzen({ feld, wert }) {
   if (feldFehler[feld]) delete feldFehler[feld]
 }
 
-function modulSchalten({ schluessel, sichtbar }) {
-  moduleEingaben[schluessel] = sichtbar
-}
 
 function kalenderWaehlen({ name, gewaehlt }) {
   kalenderAuswahl[name] = gewaehlt
@@ -264,6 +253,16 @@ async function spaeter() {
 
 function zurUebersicht() {
   navigate(UEBERSICHT_ROUTE)
+}
+
+/**
+ * EINR-1: „Zur Übersicht“ auf der Fertig-Seite ist EIN Klick. Vorher schloss
+ * der erste Klick nur ab (die Seite blieb stehen, der Knopf hieß gleich), erst
+ * der zweite führte zur Übersicht. Scheitert das Speichern, bleibt die Seite
+ * mit der Fehlermeldung stehen.
+ */
+async function abschliessenUndZurUebersicht() {
+  if (await abschliessen()) zurUebersicht()
 }
 
 /** Mitglieder-Weg: vorhandene Seite öffnen (kein zweiter Weg). */
@@ -419,7 +418,7 @@ onMounted(() => {
 .assistent-fuss-platz { flex: 1; }
 
 /* Handy (Entwurf 14): kompaktere Abstände, Fußleiste mit zwei Knöpfen. Der
-   Körper wird zur SPALTE — Kopf der Schrittleiste („Schritt n von 6" +
+   Körper wird zur SPALTE — Kopf der Schrittleiste („Schritt n von 5" +
    Segmentbalken) steht dann ÜBER der Karte, nicht daneben. */
 @media (max-width: 900px) {
   .assistent-kopf { padding: 0 var(--sp-alt-20); height: auto; min-height: var(--assistent-kopf); }
