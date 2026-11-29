@@ -64,7 +64,7 @@ test('CHAT-H1: offenes Gespräch ohne Tab-Leiste, Liste und Suche mit', () => {
 test('CHAT-H1: Neuer Chat — „+“ öffnet die Personenliste, leer steht sie direkt da', () => {
   assert.match(tpl, /<ChatNeuKnopf @neu="neuDialogOffen = true" \/>/)
   assert.match(tpl, /<ChatNeuDialog v-model="neuDialogOffen" @neue-runde="rundeDialogOeffnen" \/>/)
-  assert.match(tpl, /v-if="!gruppen\.length" class="dk-chat-leerstart"[\s\S]{0,400}<ChatPersonenListe/)
+  assert.match(tpl, /v-if="!gespraeche\.length" class="dk-chat-leerstart"[\s\S]{0,400}<ChatPersonenListe/)
   const dialog = lies('components/chat/ChatNeuDialog.vue')
   assert.match(dialog, /<ChatPersonenListe/)
   assert.match(dialog, /NEUE_RUNDE/)

@@ -106,6 +106,7 @@ tests/austritt-*.test.mjs
 tests/loesch1-*.test.mjs
 # CHAT-H1 (29.11.): Nachrichten am Handy (Eingabe, „+“, Tab-Leiste)
 tests/chath1-*.test.mjs
+tests/chath2-*.test.mjs
 tests/bk1-*.test.mjs
 tests/dsgvo2b-*.test.mjs
 tests/dsgvo2c-*.test.mjs

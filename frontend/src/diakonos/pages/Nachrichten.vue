@@ -106,7 +106,7 @@
               <template v-if="!sucheOffen">
                 <!-- CHAT-H1 (Entwurf H2): ohne Gespräche stehen die Personen
                      DIREKT da — ein Tipp öffnet das Gespräch. -->
-                <div v-if="!gruppen.length" class="dk-chat-leerstart">
+                <div v-if="!gespraeche.length" class="dk-chat-leerstart">
                   <h2 class="dk-chat-leerstart-titel">{{ LISTE_LEER.titel }}</h2>
                   <p class="dk-chat-leerstart-text">{{ LISTE_LEER.text }}</p>
                   <ChatPersonenListe feld-id="chat-leer-personen" />
@@ -122,6 +122,9 @@
                   :ungelesen="ungelesen"
                   :kopf="false"
                   :neue-runde="!istHandyLage"
+                  :filter-chips="filterChips"
+                  :filter="listenFilter"
+                  @filter="listenFilter = $event"
                   @neue-runde="rundeDialogOeffnen"
                   @neue-nachricht="neuDialogOffen = true"
                 />
@@ -144,7 +147,7 @@
               <template #aktion>
                 <!-- HAUPTKNOPF (27.11.): gefüllt nur, solange links KEINE Liste mit
                      eigenem „Neue Nachricht“-Hauptknopf steht — höchstens einer je Ansicht. -->
-                <DkButton v-if="!sucheOffen && gruppen.length" variant="secondary" @click="neuDialogOffen = true">{{ NEUE_NACHRICHT }}</DkButton>
+                <DkButton v-if="!sucheOffen && gespraeche.length" variant="secondary" @click="neuDialogOffen = true">{{ NEUE_NACHRICHT }}</DkButton>
                 <DkButton
                   v-if="!sucheOffen"
                   variant="secondary"
@@ -714,7 +717,7 @@ import { fehlertext } from '../../shared/fehlertexte.js'
 import {
   BEREICH, EINGABE_PLUS, EINGABE_PLUS_DATEI, LISTE_LEER, MODUL_AUS, NACHRICHT_MAX, SENDEN_TEXT, TAKT_MS, VERLAUF_LEER,
   aelterStand, backoffMs, eingabePlatzhalter,
-  fehlerZustand, folgeStarten, fremdeNeue, gespraechAusHash, gespraechHash, gruppierteListe,
+  fehlerZustand, folgeStarten, fremdeNeue, gefilterteGespraeche, gespraechAusHash, gespraechHash, gruppierteListe, listenFilterChips,
   lesestandFaellig, mitTagesmarken, pruefeText, seiteEinordnen, taktGeber, tasteImFeld,
   ungelesenSumme, verlaufsZeile, zeilenSchluessel,
 } from '../composables/nachrichtenLogik.mjs'
@@ -900,7 +903,10 @@ const listenFehler = computed(() => {
   if (zustand) return zustand
   return { art: 'allgemein', titel: 'Die Gespräche konnten nicht geladen werden', text: fehlertext(roh) }
 })
-const gruppen = computed(() => gruppierteListe(gespraeche.value))
+// CHAT-H2: die Filterzeile — Auswahl und Chips aus EINER Regel-Liste.
+const listenFilter = ref('alle')
+const filterChips = computed(() => listenFilterChips(gespraeche.value))
+const gruppen = computed(() => gruppierteListe(gefilterteGespraeche(gespraeche.value, listenFilter.value)))
 const ungelesen = computed(() => ungelesenSumme(gespraeche.value))
 /** Sind wir noch da? Ein Abruf, der nach dem Abbau zurückkommt, darf nichts mehr
  *  schreiben und nichts mehr starten (Review R1, MUSS 3). */

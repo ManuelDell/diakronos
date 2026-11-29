@@ -55,6 +55,19 @@
     <DkSkelett v-if="laedt" form="zeilen" :anzahl="5" />
 
     <template v-else>
+      <!-- CHAT-H2: die Filterzeile (Entwurf H1) — dieselben Chips wie überall
+           (DkFilterChips), am Handy seitlich schiebbar statt umbrechend. -->
+      <DkFilterChips
+        v-if="filterChips.length"
+        class="dk-chat-filter"
+        :chips="filterChips"
+        :model-value="filter"
+        :mit-zahl="false"
+        scrollbar
+        aria-label="Gespräche filtern"
+        @waehlen="$emit('filter', $event)"
+      />
+      <p v-if="filterLeerText && !gruppen.length" class="dk-chat-filter-leer">{{ filterLeerText }}</p>
       <section v-for="abschnitt in gruppen" :key="abschnitt.id" class="dk-chat-abschnitt">
         <h3 class="dk-chat-abschnitt-titel">{{ abschnitt.label }}</h3>
         <ul class="dk-chat-zeilen">
@@ -131,13 +144,14 @@
 import { computed } from 'vue'
 import { initialen as initialenAus } from '../../composables/anzeigename.mjs'
 import {
-  gespraechHash, listenkopfSichtbar, zeilenAdresse, zeilenSchluessel,
+  LISTEN_FILTER_LEER, gespraechHash, listenkopfSichtbar, zeilenAdresse, zeilenSchluessel,
 } from '../../composables/nachrichtenLogik.mjs'
 import { NEUE_NACHRICHT, direktTitel } from '../../composables/nachrichtenDirekt.mjs'
 import {
   NEUE_RUNDE, istRunde, rundenTitel, rundenZeilenText,
 } from '../../composables/nachrichtenRunden.mjs'
 import DkButton from '../ui/DkButton.vue'
+import DkFilterChips from '../ui/DkFilterChips.vue'
 import DkSkelett from '../ui/DkSkelett.vue'
 import DkSymbol from '../ui/DkSymbol.vue'
 
@@ -160,7 +174,13 @@ const props = defineProps({
    * Kopf der Seite — zweimal derselbe Weg wäre einer zu viel.
    */
   neueRunde: { type: Boolean, default: true },
+  /** CHAT-H2: Chips der Filterzeile (leer = keine Zeile) und die Auswahl. */
+  filterChips: { type: Array, default: () => [] },
+  filter: { type: String, default: 'alle' },
 })
+
+/** Der Satz, wenn die Auswahl nichts übrig lässt (nie ein leerer Streifen). */
+const filterLeerText = computed(() => LISTEN_FILTER_LEER[props.filter] || '')
 
 const kopfSichtbar = computed(() => listenkopfSichtbar({
   kopf: props.kopf, ungelesen: props.ungelesen,
@@ -170,7 +190,7 @@ const kopfSichtbar = computed(() => listenkopfSichtbar({
  * CHAT-7b-UI: „Neue Runde“ öffnet den Dialog der SEITE — das Ereignis geht
  * nach oben, gesendet wird dort (ein Weg, wie beim Umfrage-Dialog).
  */
-defineEmits(['neueRunde', 'neueNachricht'])
+defineEmits(['neueRunde', 'neueNachricht', 'filter'])
 
 /**
  * Der Titel einer Zeile — im 1:1 ohne Namen „Unbekannte Person“ (Punkt 6),
@@ -323,6 +343,8 @@ function vorschau(zeile) {
 }
 /* Das Rundensymbol sitzt in der Avatar-Fläche, ohne Bild — Strichzeichnung. */
 .dk-chat-av--runde { color: var(--muted); }
+.dk-chat-filter { margin: var(--sp-2) 0 var(--sp-3); }
+.dk-chat-filter-leer { margin: var(--sp-4) 0; color: var(--muted); font-size: var(--fs-14); }
 .dk-chat-abschnitt-titel {
   margin: 0;
   padding: var(--sp-3) var(--sp-4) var(--sp-1);

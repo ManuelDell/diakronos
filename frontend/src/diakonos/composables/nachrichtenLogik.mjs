@@ -328,6 +328,41 @@ export function gruppierteListe(gespraeche, jetzt = new Date()) {
     .filter((abschnitt) => abschnitt.eintraege.length > 0)
 }
 
+/**
+ * CHAT-H2 (Entwurf H1, Manuel 29.11.): die Filterzeile über der Liste —
+ * „Alle · Ungelesen · Gruppen · Direkt“. EINE Quelle für Chips und Auswahl.
+ *
+ * „Gruppen“ = Gruppen und Untergruppen (Orte), „Direkt“ = Direktnachrichten
+ * und Runden (Gespräche zwischen Menschen) — so teilt auch die Liste selbst.
+ */
+export const LISTEN_FILTER = [
+  { id: 'alle', label: 'Alle', passt: () => true },
+  { id: 'ungelesen', label: 'Ungelesen', passt: (e) => (Number(e?.ungelesen) || 0) > 0 },
+  { id: 'gruppen', label: 'Gruppen', passt: (e) => ['gruppe', 'untergruppe'].includes(abschnittVon(e)) },
+  { id: 'direkt', label: 'Direkt', passt: (e) => ['direkt', 'runde'].includes(abschnittVon(e)) },
+]
+
+/** Was die Liste sagt, wenn ein Filter nichts übrig lässt. */
+export const LISTEN_FILTER_LEER = {
+  ungelesen: 'Alles gelesen.',
+  gruppen: 'Noch kein Gruppengespräch.',
+  direkt: 'Noch keine Direktnachricht.',
+}
+
+/** Die Gespräche einer Auswahl; unbekannte oder leere Auswahl = alle. */
+export function gefilterteGespraeche(gespraeche, filter = 'alle') {
+  const liste = Array.isArray(gespraeche) ? gespraeche : []
+  const regel = LISTEN_FILTER.find((f) => f.id === filter) || LISTEN_FILTER[0]
+  return liste.filter((e) => e && regel.passt(e))
+}
+
+/** Die Chips der Filterzeile (Form von `DkFilterChips`): Zahl = Gespräche. */
+export function listenFilterChips(gespraeche) {
+  return LISTEN_FILTER.map((f) => ({
+    id: f.id, label: f.label, anzahl: gefilterteGespraeche(gespraeche, f.id).length,
+  }))
+}
+
 /** Summe aller ungelesenen Nachrichten — der Zähler am Tab „Nachrichten“. */
 export function ungelesenSumme(gespraeche) {
   return (Array.isArray(gespraeche) ? gespraeche : [])
