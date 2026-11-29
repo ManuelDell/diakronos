@@ -771,6 +771,16 @@ export function tasteImFeld({ key, shiftKey = false, isComposing = false } = {})
 /** Vorlesetext des Sende-Knopfes (N8: beschriften statt nur Symbol). */
 export const SENDEN_TEXT = 'Nachricht senden'
 
+/** CHAT-H1: Texte der Personenliste hinter „Neue Nachricht“ und im Leerzustand. */
+export const PERSONEN_FILTER = 'Name suchen'
+export const PERSONEN_KEINE = 'Noch hat niemand sonst ein Konto. Sobald weitere Personen angemeldet sind, stehen sie hier.'
+export const PERSONEN_NICHTS = 'Niemand gefunden. Prüfe die Schreibweise.'
+export const NEU_FRAGE = 'Wem möchtest du schreiben?'
+
+/** CHAT-H1: Name des „+“ links in der Eingabezeile und seines ersten Eintrags. */
+export const EINGABE_PLUS = 'Datei, Foto oder Umfrage anhängen'
+export const EINGABE_PLUS_DATEI = 'Datei oder Foto'
+
 /** Beschriftung des Eingabefelds. */
 export function eingabePlatzhalter(titel) {
   const t = String(titel || '').trim()
@@ -1017,13 +1027,13 @@ export const MODUL_AUS = {
 /** Leerzustand der Liste. */
 export const LISTE_LEER = {
   titel: 'Noch keine Gespräche',
-  text: 'Sobald der Chat in einer deiner Gruppen eingeschaltet ist, steht das Gespräch hier.',
+  text: 'Tipp eine Person an – das Gespräch öffnet sich sofort.',
 }
 
 /** Leerzustand im Verlauf (Gespräch ohne Nachricht). */
 export const VERLAUF_LEER = {
   titel: 'Noch keine Nachrichten',
-  text: 'Schreib die erste Nachricht — alle im Gespräch sehen sie.',
+  text: 'Schreib die erste Nachricht.',
 }
 
 /**

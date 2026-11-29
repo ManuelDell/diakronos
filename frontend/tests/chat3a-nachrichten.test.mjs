@@ -793,8 +793,10 @@ test('CHAT-3a · Barrierefreiheit: role="log" + aria-live="polite", Fokus nach W
   assert.match(skript, /verlaufEl\.value\.focus\(\)/)
   // Das Eingabefeld hat ein Label (nicht nur einen Platzhalter).
   assert.match(t, /<label[^>]*for="chat-eingabe"[^>]*>Nachricht schreiben<\/label>/)
-  // Der Sende-Knopf trägt Text (N8) — kein nacktes Symbol.
-  assert.match(t, /\{\{ SENDEN_TEXT \}\}/)
+  // CHAT-H1 (Manuel 29.11.: „Beim Button kein Text!“): Senden ist ein
+  // Symbolknopf — der Name steht als `aria-label` (N8 für Vorlesehilfen).
+  assert.match(t, /type="submit"[\s\S]{0,260}:aria-label="SENDEN_TEXT"/)
+  assert.doesNotMatch(t, /\{\{ SENDEN_TEXT \}\}/, 'der Sende-Knopf trägt wieder sichtbaren Text')
   // Die Tastatur ist verdrahtet: Enter sendet (keydown), Shift+Enter nicht.
   assert.match(t, /@keydown="beimTasten"/)
   assert.match(skript, /tasteImFeld\(\{[\s\S]{0,200}shiftKey: ereignis\.shiftKey/)

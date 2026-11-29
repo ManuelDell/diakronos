@@ -1635,9 +1635,17 @@ def _update_doc(
                 # gilt nur, wenn es zur Kalendergruppe passt — sonst bleibt
                 # der Wert der Zeile (Kalender ist die Wahrheit).
                 data = ergaenze_gruppe(sess, data, vorher=alt)
+        konto_nachziehen = None
+        if doctype == "Mitglied" and "email" in data:
+            konto_nachziehen = _konto_adresse_nachziehen(
+                sess, obj.user, obj.email, data.get("email"))
         for feld, wert in data.items():
             setattr(obj, feld, wert)
         _abschluss(sess, eigene)
+        if konto_nachziehen:
+            from diakronos_app.frappe_compat.benutzer_status import vergiss
+
+            vergiss(konto_nachziehen)
     except FrappeCompatError:
         _ruecknahme(sess, eigene)
         raise
@@ -1647,6 +1655,56 @@ def _update_doc(
     finally:
         if eigene:
             sess.close()
+
+
+def _konto_adresse_nachziehen(sess, konto: Any, alt: Any, neu: Any) -> str | None:
+    """KONTO-1: Die Anmeldeadresse folgt der korrigierten Personenadresse.
+
+    DER BEFUND (Manuel, 29.11.): Vertippt sich jemand bei der Registrierung
+    („…@gmail.con“), liess sich danach nur die Personenadresse korrigieren —
+    das Konto behielt die falsche Adresse, und mit der richtigen kam niemand
+    mehr hinein.
+
+    DIE REGEL: Jede Person hat EINE Adresse (Fachentscheidung 19.10.). Fuehrte
+    das verknuepfte Konto bisher dieselbe Adresse wie die Person, zieht
+    `user.email` mit. Der Kontoschluessel `user.name` bleibt — auf ihn zeigen
+    rund 40 Tabellen; er ist ab hier nur noch eine Kennung. Angemeldet wird
+    ueber `user.email` (`api/auth.login`), dort ist die alte Adresse danach
+    nicht mehr gueltig.
+
+    Nicht nachgezogen wird, wenn die Person keine Adresse mehr hat (das Konto
+    behaelt seine), wenn das Konto eine EIGENE, abweichende Adresse fuehrt
+    (z. B. aus Authentik) oder wenn die neue Adresse schon an einem anderen
+    Konto haengt — dann wird abgelehnt, sonst gaebe es zwei Konten mit
+    derselben Anmeldeadresse.
+
+    Rueckgabe: der Kontoschluessel, wenn nachgezogen wurde (fuer den Cache).
+    """
+    from sqlalchemy import or_, select
+
+    from diakronos_app.email_belegung import normalisiere
+    from diakronos_app.models.core import User
+
+    konto = str(konto or "").strip()
+    neu_n = normalisiere(neu)
+    alt_n = normalisiere(alt)
+    if not konto or not neu_n or neu_n == alt_n:
+        return None
+    zeile = sess.get(User, konto)
+    if zeile is None:
+        return None
+    if normalisiere(zeile.email or zeile.name) != alt_n:
+        return None
+    for name, email in sess.execute(
+        select(User.name, User.email).where(User.name != konto).where(
+            or_(User.email.is_not(None), User.name.is_not(None)))
+    ).all():
+        if neu_n in (normalisiere(email), normalisiere(name)):
+            raise ValidationError(
+                "Diese E-Mail-Adresse gehört bereits zu einem anderen Konto."
+            )
+    zeile.email = neu_n
+    return konto
 
 
 def _beitrag_kommentare_loeschen(sess, name: str) -> None:

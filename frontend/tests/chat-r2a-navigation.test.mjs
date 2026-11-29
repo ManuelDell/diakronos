@@ -422,7 +422,11 @@ test('CHAT-R2a · Nachrichten-Seite: Design-System, keine erfundenen Inhalte', (
   // LEISTE-1 (Manuel 23.11.): Nachrichten läuft im Vollbild — KEIN Seitenkopf
   // mehr; die Köpfe sind Bausteine (Suche, Glocke, Menü-Knopf, Verlaufskopf).
   assert.doesNotMatch(quelle, /<DkPageHeader/, 'der Seitenkopf ist zurück (LEISTE-1: Vollbild ohne Kopf)')
-  assert.match(quelle, /<MenueKnopf\b/, 'der Handy-Kopf nutzt den einen Menü-Knopf')
+  // CHAT-H1 (Manuel 29.11.: „Entweder Icons unten oder das Sidepanel, nicht
+  // beides“): KEIN ☰ im Handy-Kopf — die Tab-Leiste navigiert („Mehr“ öffnet
+  // das Menü). Dafür steht dort das sichtbare „+“ für „Neue Nachricht“.
+  assert.doesNotMatch(quelle, /<MenueKnopf\b/, 'das ☰ steht wieder im Handy-Kopf (doppelte Navigation)')
+  assert.match(quelle, /<ChatNeuKnopf\b/, 'der Handy-Kopf trägt das „+“ für „Neue Nachricht“')
   assert.match(quelle, /DkCard|DkEmpty|DkSkelett/, 'Flächen/Leerzustände aus dem Design-System')
   assert.ok(!/Nachrichten kommen in Kürze/.test(quelle), 'der Platzhalter ist abgelöst (CHAT-3a)')
   // Keine erfundenen Gespräche/Nachrichten: aller Inhalt kommt aus den

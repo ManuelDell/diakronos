@@ -221,7 +221,10 @@ test('CHAT-7a · Vorlage Nachrichten.vue: Eingabe weicht dem Hinweis, Einstieg i
   // Einstieg „Neue Nachricht“ führt in die VORHANDENE Suche (CHAT-3c) —
   // es gibt nur EINE Suche, keine zweite PersonenSuche-Komponente.
   assert.match(tpl, /NEUE_NACHRICHT/, 'der Einstieg ist benannt')
-  assert.match(tpl, /:href="SUCHE"/, 'und führt in die eine Suche')
+  // CHAT-H1: „Neue Nachricht“ öffnet die Personenliste (2 Klicks bis zum
+  // Gespräch) — nicht mehr den Umweg über Suche und Profil.
+  assert.match(tpl, /<ChatNeuDialog v-model="neuDialogOffen"/, 'und öffnet die Personenliste')
+  assert.doesNotMatch(tpl, /:href="SUCHE"/, 'der Einstieg führt wieder in die Suche (Umweg)')
   assert.doesNotMatch(tpl, /PersonenSuche/, 'die zweite Suche (Review R1) ist weg')
   assert.match(tpl, /<ChatSuche/, 'die 3c-Suche trägt die Treffer')
 
@@ -245,7 +248,7 @@ test('CHAT-7a · Vorlage Nachrichten.vue: Eingabe weicht dem Hinweis, Einstieg i
 
 test('CHAT-7a · Vorlage ChatListe.vue: „Neue Nachricht“, Bild statt „1:1“-Kennzeichen', () => {
   const { tpl, skript } = teile(lies('components/chat/ChatListe.vue'))
-  assert.match(tpl, /:href="SUCHE"/, 'der Einstieg führt in die Personensuche')
+  assert.match(tpl, /@click="\$emit\('neueNachricht'\)"/, 'der Einstieg öffnet „Neue Nachricht“ der Seite (CHAT-H1)')
   assert.match(tpl, /NEUE_NACHRICHT/, 'er ist benannt')
   // CHAT-7a-UI-2 Punkt 7: kein Kennzeichen „1:1“ mehr — der Abschnitt sagt es.
   assert.doesNotMatch(tpl, /class="dk-chat-direkt"/, 'das Kennzeichen „1:1“ ist entfallen')
@@ -266,8 +269,10 @@ test('CHAT-7a · Vorlage MitgliedDetail.vue: Knopf mit direkt_oeffnen am Profil'
   assert.match(tpl, /:disabled="profilKnopf\.deaktiviert"/, 'ohne Konto ist er ausgegraut')
   assert.match(tpl, /\{\{ profilKnopf\.text \}\}/, 'der Text kommt aus der Regel')
   assert.match(tpl, /profilKnopf\.hinweis/, 'der Hinweis „hat kein Konto“ steht dabei')
-  assert.match(skript, /apiCall\('chat\.direkt_oeffnen', \{ mitglied: mitgliedId\.value \}\)/,
-    'der Klick ruft direkt_oeffnen (POST über apiCall)')
+  // CHAT-H1: EINE Stelle öffnet Direktgespräche (`useDirektOeffnen.js`).
+  assert.match(skript, /await direktKennung\(mitgliedId\.value\)/, 'der Klick ruft den gemeinsamen Weg')
+  assert.match(lies('composables/useDirektOeffnen.js'), /apiCall\('chat\.direkt_oeffnen', \{ mitglied \}\)/,
+    'der gemeinsame Weg ruft direkt_oeffnen (POST über apiCall)')
   assert.match(skript, /apiGet\('chat\.personen_suchen'/, 'der Zustand kommt aus der Personensuche')
   assert.match(skript, /window\.location\.hash = chatAdresse\(kennung\)/,
     'danach steht die Adresse auf dem Gespräch')

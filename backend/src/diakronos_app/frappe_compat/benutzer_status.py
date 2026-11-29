@@ -391,6 +391,22 @@ def konto_ist_aktiv(doc) -> bool:
     return not _mitglied_ausgeschlossen(str(name))
 
 
+def ist_abgeloeste_adresse(konto: Any, eingabe: str) -> bool:
+    """KONTO-1: Meldet sich jemand mit der ALTEN Adresse eines Kontos an?
+
+    Seit KONTO-1 folgt `user.email` einer korrigierten Personenadresse,
+    der Schluessel `user.name` bleibt die alte Adresse. Ein Treffer ueber den
+    Schluessel zaehlt deshalb nur, solange das Konto keine andere Adresse
+    fuehrt — sonst oeffnete die vertippte Adresse das Konto weiter.
+    Kontonamen ohne „@“ (technische Konten) sind nicht betroffen.
+    """
+    if konto is None or "@" not in str(eingabe or ""):
+        return False
+    adresse = str(getattr(konto, "email", None) or "").strip().lower()
+    schluessel = str(getattr(konto, "name", None) or "").strip().lower()
+    return bool(adresse) and adresse != schluessel and str(eingabe).strip().lower() != adresse
+
+
 def vergiss(user: str) -> None:
     """Wirft den Cache-Eintrag eines Benutzers weg.
 

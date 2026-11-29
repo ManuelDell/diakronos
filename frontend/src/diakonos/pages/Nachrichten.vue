@@ -26,7 +26,6 @@
       class="dk-chat-leiste"
       :class="{ 'is-suche': sucheOffen }"
     >
-      <MenueKnopf @oeffnen="$emit('open-menu')" />
       <!-- Am Handy sitzt die eine Suche hier, am Desktop oben in der Liste —
            je Lage genau EINE Instanz (dieselbe `ref`), nie beide. Mit offenem
            Gespräch trägt am Handy der Verlaufskopf (Zurück, Titel) die Zeile. -->
@@ -39,12 +38,11 @@
         @springen="springen"
       />
       <Glocke gross />
-      <DkAktionen
-        :eintraege="neueEintraege"
-        label="Neue Nachricht oder neue Runde"
-        menue-label="Neue Nachricht oder neue Runde"
-        kennung="chat-neu"
-      />
+      <!-- CHAT-H1 (Manuel 29.11.): EIN sichtbarer „+“-Knopf statt des „⋯“ —
+           er öffnet „Neue Nachricht“ (Personenliste, darin „Neue Runde“).
+           Das ☰ steht hier nicht mehr: am Handy navigiert die Tab-Leiste
+           („Mehr“ öffnet das Menü), nicht beides. -->
+      <ChatNeuKnopf @neu="neuDialogOffen = true" />
     </div>
 
     <!-- Modul aus (oder kein Leserecht): EIN Hinweis, keine leere Liste. -->
@@ -106,12 +104,13 @@
                 @springen="springen"
               />
               <template v-if="!sucheOffen">
-                <DkEmpty
-                  v-if="!gruppen.length"
-                  icon="✉"
-                  :title="LISTE_LEER.titel"
-                  :text="LISTE_LEER.text"
-                />
+                <!-- CHAT-H1 (Entwurf H2): ohne Gespräche stehen die Personen
+                     DIREKT da — ein Tipp öffnet das Gespräch. -->
+                <div v-if="!gruppen.length" class="dk-chat-leerstart">
+                  <h2 class="dk-chat-leerstart-titel">{{ LISTE_LEER.titel }}</h2>
+                  <p class="dk-chat-leerstart-text">{{ LISTE_LEER.text }}</p>
+                  <ChatPersonenListe feld-id="chat-leer-personen" />
+                </div>
                 <!-- LEISTE-1: Der Kopf „Alle Gespräche“ entfällt (der Befund
                      zählte ihn als dritte Zeile derselben Aussage); die zwei
                      Einstiege hängen am Plus im Handy-Kopf und stehen am
@@ -124,6 +123,7 @@
                   :kopf="false"
                   :neue-runde="!istHandyLage"
                   @neue-runde="rundeDialogOeffnen"
+                  @neue-nachricht="neuDialogOffen = true"
                 />
               </template>
             </template>
@@ -144,7 +144,7 @@
               <template #aktion>
                 <!-- HAUPTKNOPF (27.11.): gefüllt nur, solange links KEINE Liste mit
                      eigenem „Neue Nachricht“-Hauptknopf steht — höchstens einer je Ansicht. -->
-                <DkButton v-if="!sucheOffen" :variant="gruppen.length ? 'secondary' : 'primary'" as="a" :href="SUCHE">{{ NEUE_NACHRICHT }}</DkButton>
+                <DkButton v-if="!sucheOffen && gruppen.length" variant="secondary" @click="neuDialogOffen = true">{{ NEUE_NACHRICHT }}</DkButton>
                 <DkButton
                   v-if="!sucheOffen"
                   variant="secondary"
@@ -479,19 +479,28 @@
               <p v-if="anhangHinweis" class="dk-chat-fehler" role="alert">{{ anhangHinweis }}</p>
               <div class="dk-chat-eingabe-zeile">
                 <label class="dk-chat-nur-vorlesen" for="chat-eingabe">Nachricht schreiben</label>
-                <!-- CHAT-12b: „Datei anhängen“ — die Büroklammer öffnet die
-                     Dateiauswahl des Systems. „accept“ bietet auch die Kamera
-                     an („image/*“); geprüft wird der Typ erst im Server (an
-                     den ersten Bytes), hier ist es nur eine Vorauswahl.
-                     „multiple“, weil bis zu drei Anhänge je Nachricht gehen. -->
+                <!-- CHAT-H1 (Manuel 29.11., Entwurf H4–H6): EIN „+“ links
+                     bündelt „Datei oder Foto“ und „Umfrage“ — vorher standen
+                     Büroklammer und ein Textknopf „Umfrage“ in der Zeile und
+                     drückten am Handy das Eingabefeld auf null Breite. Die
+                     Dateiauswahl bietet auch die Kamera an („image/*“);
+                     geprüft wird der Typ erst im Server. -->
                 <DkButton
+                  ref="plusKnopf"
                   variant="secondary"
-                  size="sm"
-                  class="dk-chat-anhang-knopf"
-                  :aria-label="ANHANG_TEXTE.anhaengen"
-                  :title="ANHANG_TEXTE.anhaengen"
-                  @click="dateiWaehlen"
-                ><template #icon><DkSymbol name="klammer" :groesse="16" /></template></DkButton>
+                  class="dk-chat-rundknopf dk-chat-plus"
+                  :aria-label="EINGABE_PLUS"
+                  :title="EINGABE_PLUS"
+                  aria-haspopup="menu"
+                  @click="plusOeffnen"
+                ><template #icon><DkSymbol name="hinzufuegen" :groesse="20" /></template></DkButton>
+                <DkAktionen
+                  ref="plusMenue"
+                  ohne-ausloeser
+                  :eintraege="plusEintraege"
+                  :label="EINGABE_PLUS"
+                  kennung="chat-plus"
+                />
                 <input
                   ref="dateiFeld"
                   type="file"
@@ -502,15 +511,6 @@
                   aria-hidden="true"
                   @change="dateienGewaehlt"
                 >
-                <!-- CHAT-5-UI: Umfrage starten — neben dem Senden, als
-                     DkButton. Steht nur, wenn das Senden selbst möglich ist
-                     (`darfSenden`, dieselbe Quelle wie das Eingabefeld). -->
-                <DkButton
-                  v-if="darfSenden"
-                  variant="secondary"
-                  size="sm"
-                  @click="umfrageDialog = true"
-                >{{ UMFRAGE_TEXTE.neu }}</DkButton>
                 <!-- CHAT-9b: „@“ öffnet die Auswahl der Beteiligten. Die
                      Listen-Eigenschaften hängen am EINGABEFELD (dort steht
                      der Fokus, dort wird getippt); die Liste selbst steht
@@ -544,15 +544,18 @@
                   @click="erwaehnungPruefen"
                   @keyup="erwaehnungPruefenNachTaste"
                 ></textarea>
+                <!-- CHAT-H1: Senden als runder Symbolknopf (kein Text in der
+                     Zeile); der Name steht als `aria-label`, der Sperrgrund
+                     weiter als `title`. -->
                 <DkButton
                   type="submit"
                   variant="primary"
+                  class="dk-chat-rundknopf"
                   :loading="sendet"
                   :disabled="!darfSendenJetzt"
-                  :title="sendenSperrgrund"
-                >
-                  {{ SENDEN_TEXT }}
-                </DkButton>
+                  :aria-label="SENDEN_TEXT"
+                  :title="sendenSperrgrund || SENDEN_TEXT"
+                ><template #icon><DkSymbol name="senden" :groesse="20" /></template></DkButton>
                 <!-- R1/3: `offen` ist das OFFENE „@“ (nicht `auswahlSichtbar`):
                      bei 0 Treffern steht kein `listbox` da, aber der
                      „weiter tippen“-Hinweis schon — er ist ein `<p>`
@@ -587,6 +590,8 @@
 
     <!-- CHAT-7b-UI: „Neue Runde“ — Name und 2–7 Personen aus der einen
          Personensuche (Karte Punkt 1). -->
+    <ChatNeuDialog v-model="neuDialogOffen" @neue-runde="rundeDialogOeffnen" />
+
     <ChatRundeDialog
       v-model="rundeDialogOffen"
       :laeuft="rundeAnlegenLaeuft"
@@ -707,7 +712,7 @@ import { bestaetigen } from '../composables/useBestaetigen.js'
 import { modulChatErlaubt } from '../modulRechte.mjs'
 import { fehlertext } from '../../shared/fehlertexte.js'
 import {
-  BEREICH, LISTE_LEER, MODUL_AUS, NACHRICHT_MAX, SENDEN_TEXT, TAKT_MS, VERLAUF_LEER,
+  BEREICH, EINGABE_PLUS, EINGABE_PLUS_DATEI, LISTE_LEER, MODUL_AUS, NACHRICHT_MAX, SENDEN_TEXT, TAKT_MS, VERLAUF_LEER,
   aelterStand, backoffMs, eingabePlatzhalter,
   fehlerZustand, folgeStarten, fremdeNeue, gespraechAusHash, gespraechHash, gruppierteListe,
   lesestandFaellig, mitTagesmarken, pruefeText, seiteEinordnen, taktGeber, tasteImFeld,
@@ -731,7 +736,7 @@ import {
 // `nachrichtenSuche.mjs` gilt nur dem Vergleich im Browser.
 import { naechsteReaktion } from '../composables/nachrichtenReaktionen.mjs'
 import {
-  NICHT_ERREICHBAR, NEUE_NACHRICHT, SPERR_AKTION, SUCHE, direktTitel, istDirekt, istGesperrt,
+  NICHT_ERREICHBAR, NEUE_NACHRICHT, SPERR_AKTION, direktTitel, istDirekt, istGesperrt,
   sendbar, sendeFehlerZustand, sperrBestaetigung, sperrErfolg, sperrHinweis, sperrListe,
   sperrName, verlaufUnterzeile,
 } from '../composables/nachrichtenDirekt.mjs'
@@ -746,7 +751,9 @@ import ChatListe from '../components/chat/ChatListe.vue'
 // LEISTE-1: die Glocke der App (derselbe Baustein wie in Kopfzeile und
 // Seitenleiste) und der Name des Menue-Knopfs.
 import Glocke from '../components/Glocke.vue'
-import MenueKnopf from '../components/MenueKnopf.vue'
+import ChatNeuDialog from '../components/chat/ChatNeuDialog.vue'
+import ChatNeuKnopf from '../components/chat/ChatNeuKnopf.vue'
+import ChatPersonenListe from '../components/chat/ChatPersonenListe.vue'
 import ChatBlase from '../components/chat/ChatBlase.vue'
 // CHAT-12b: Anhänge — die Regeln in `anhaenge.mjs`, gezeichnet in zwei
 // Bausteinen (Chips über der Eingabe, Anhänge in der Blase).
@@ -1088,10 +1095,8 @@ async function sperren() {
  */
 
 /** Die zwei Einstiege als „⋯“-Menü im Handy-Kopf (Entwurf „02“: nur ein +). */
-const neueEintraege = computed(() => [
-  { text: NEUE_NACHRICHT, href: SUCHE },
-  { text: NEUE_RUNDE, aktion: rundeDialogOeffnen },
-])
+/** CHAT-H1: „Neue Nachricht“ — der Dialog mit der Personenliste (2 Klicks). */
+const neuDialogOffen = ref(false)
 
 // ── Suche (CHAT-3c) ────────────────────────────────────────────────────────
 
@@ -1399,7 +1404,19 @@ const sendenSperrgrund = computed(() => {
   return ''
 })
 
-/** Die Büroklammer öffnet die Dateiauswahl des Systems. */
+// CHAT-H1: das „+“ der Eingabezeile — EIN Menü für Datei/Foto und Umfrage.
+const plusKnopf = ref(null)
+const plusMenue = ref(null)
+const plusEintraege = computed(() => [
+  { key: 'datei', label: EINGABE_PLUS_DATEI, icon: 'klammer', aktion: dateiWaehlen },
+  { key: 'umfrage', label: UMFRAGE_TEXTE.neu, icon: 'umfrage', aktion: () => { umfrageDialog.value = true } },
+])
+function plusOeffnen() {
+  const el = plusKnopf.value?.$el || plusKnopf.value
+  if (el && plusMenue.value) plusMenue.value.oeffnenAn(el)
+}
+
+/** „Datei oder Foto“ öffnet die Dateiauswahl des Systems. */
 function dateiWaehlen() {
   const feld = dateiFeld.value
   if (!feld || typeof feld.click !== 'function') return
@@ -2247,6 +2264,15 @@ function erwaehnungSchliessen({ unterdruecken = false } = {}) {
   erwaehnungStelle.value = null
   erwaehnungAktiv.value = 0
 }
+
+/** CHAT-H1: Höhe des Eingabefelds an den Text anpassen (CSS deckelt bei 132 px). */
+function feldAnpassen() {
+  const el = eingabeEl.value
+  if (!el || !el.style) return
+  el.style.height = 'auto'
+  if (el.scrollHeight) el.style.height = `${el.scrollHeight}px`
+}
+watch(text, () => { nextTick(feldAnpassen) })
 
 function beimTasten(ereignis) {
   // R1/3: Eine laufende Eingabemethode (IME) gehört dem Feld: Enter bestätigt
@@ -3928,14 +3954,27 @@ watch(suchBegriff, (neu) => {
      der Zeile und schiebt den Verlauf nicht. */
   position: relative;
 }
-/* CHAT-12b: Die Büroklammer ist so hoch wie das Eingabefeld (44 px) — am Handy
-   mit dem Finger zu treffen, am Desktop unauffällig. */
-.dk-chat-anhang-knopf { min-height: 44px; min-width: 44px; flex: none; }
+/* CHAT-H1: „+“ und Senden sind runde 44-px-Ziele (K4) links und rechts vom
+   Feld; das Feld bekommt die ganze restliche Breite (`min-width: 0`, sonst
+   kann es in der Flex-Zeile nicht schrumpfen und wird überdeckt). */
+.dk-chat-rundknopf {
+  flex: none;
+  width: 44px;
+  min-width: 44px;
+  height: 44px;
+  min-height: 44px;
+  padding: 0;
+  border-radius: var(--badge-r);
+}
 .dk-chat-feld {
   flex: 1;
-  min-height: var(--control-h);
-  max-height: calc(var(--sp-8) * 2);
-  resize: vertical;
+  min-width: 0;
+  min-height: 44px;
+  /* CHAT-H1: das Feld wächst mit dem Text (`feldAnpassen`) bis ~5 Zeilen,
+     danach scrollt es innen. Kein Ziehgriff — die Höhe folgt dem Inhalt. */
+  max-height: 132px;
+  overflow-y: auto;
+  resize: none;
   padding: var(--sp-2) var(--sp-3);
   border: var(--rahmen-breite) solid var(--rahmen-farbe);
   border-radius: var(--radius);
@@ -3945,6 +3984,9 @@ watch(suchBegriff, (neu) => {
   font-size: var(--fs-14);
   line-height: var(--lh-text);
 }
+/* CHAT-H1: am Handy 16 px Schrift im Feld — unter 16 px zoomt iOS beim
+   Antippen in die Seite. */
+.dk-app--handy .dk-chat .dk-chat-feld { font-size: var(--fs-16); }
 .dk-chat-feld:focus-visible { outline: var(--rahmen-breite) solid var(--focus-ring); outline-offset: var(--rahmen-breite); }
 .dk-chat-feld-gross { width: 100%; }
 .dk-chat-antwortzeile {
@@ -4053,7 +4095,14 @@ watch(suchBegriff, (neu) => {
    ihren Seitenrand. */
 .dk-app--handy .dk-chat.is-gespraech {
   padding: 0;
+  /* CHAT-H1: im offenen Gespräch gibt es KEINE Tab-Leiste (router.js
+     `ohneFussleiste`) — die Eingabe sitzt am unteren Rand, nur die
+     Sicherheitszone des Geräts bleibt frei. */
+  padding-bottom: env(safe-area-inset-bottom) !important; /* schlägt den Fußabstand von `.dk-app--handy .dk-screen` (index.css, ebenfalls !important) */
 }
+.dk-chat-leerstart { display: flex; flex-direction: column; gap: var(--sp-2); padding: var(--sp-3) 0; min-height: 0; }
+.dk-chat-leerstart-titel { margin: 0; font-size: var(--fs-20); font-weight: var(--fw-mittel); }
+.dk-chat-leerstart-text { margin: 0 0 var(--sp-2); font-size: var(--fs-14); color: var(--muted); }
 .dk-app--handy .dk-chat .dk-chat-bereich {
   border-radius: 0;
   box-shadow: none;

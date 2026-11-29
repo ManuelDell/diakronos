@@ -43,7 +43,7 @@
       <!-- Konto vorhanden -->
       <template v-else>
         <dl class="zug-daten">
-          <dt>Konto</dt><dd>{{ konto.user }}</dd>
+          <dt>Anmeldung mit</dt><dd>{{ konto.email || konto.user }}</dd>
           <dt>Zustand</dt>
           <dd>
             <DkBadge :variant="konto.enabled ? 'ok' : 'err'">

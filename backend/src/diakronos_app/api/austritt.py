@@ -453,3 +453,287 @@ def mitglied_reaktivieren(mitglied_id: str) -> dict[str, Any]:
 
 
 __all__ = ["BEGRUENDUNG_MAX", "STATUS_AUSGETRETEN", "mitglied_austritt", "mitglied_reaktivieren"]
+
+
+# ── LOESCH-1: Endgueltig loeschen statt Austritt (Manuel 29.11.) ─────────────
+#
+# Befund: „Es muss noch eine Option geben, statt Austritt auch komplettes
+# Löschen eines Kontos, wenn er sich beispielsweise noch nie eingeloggt hat.“
+# Entscheidung Manuel 29.11.: NUR OHNE SPUREN. Die Person (und ihr Konto)
+# verschwindet ganz, solange sie nichts hinterlassen hat; sonst bleibt es beim
+# Austritt bzw. der DSGVO-Loeschung auf Antrag.
+#
+# WIE „OHNE SPUREN“ GEPRUEFT WIRD — ohne Liste, die veralten kann
+# ----------------------------------------------------------------
+# Jede Text-Spalte jeder Tabelle wird auf den EXAKTEN Wert der Personen-
+# kennung bzw. des Kontonamens durchsucht. Treffer in den Spalten aus
+# ``_MITLOESCHEN`` (Zugehoerigkeiten, Einstellungen, Rollen …) und
+# ``_LEEREN`` (Verweise anderer auf die Person, Protokollspalten) werden
+# aufgeraeumt. JEDER andere Treffer ist eine Spur und verhindert die
+# Loeschung. Eine neue Tabelle mit Personenbezug ist damit automatisch eine
+# Spur — sie kann nie still mitgeloescht werden oder stehen bleiben.
+
+#: (Tabelle, Spalte) -> Zeilen mit der Person werden geloescht.
+_MITLOESCHEN: frozenset[tuple[str, str]] = frozenset({
+    ("gruppenmitgliedschaft", "mitglied"),
+    ("untergruppenmitgliedschaft", "mitglied"),
+    ("mitglied_bereich", "parent"),
+    ("mitglied_beziehung", "parent"),
+    ("mitglied_beziehung", "beziehung_zu"),
+    ("dsgvo_einwilligung", "mitglied"),
+    ("id1_mitglied_kennung", "neu"),
+    ("id1_mitglied_kennung", "alt"),
+    ("loeschantrag", "mitglied"),
+    ("has_role", "parent"),
+    ("user_role", "parent"),
+    ("nutzereinzelrechte", "nutzer"),
+    ("nutzereinzelrechte", "parent"),
+    ("passwortzugang", "user"),
+    ("auth_oidc_identitaet", "user"),
+    ("user_notification_preference", "user"),
+    ("user_notification_preference", "name"),
+    ("dashboard_widget_user_config", "user"),
+    ("kronos_kanban_zustand", "user"),
+    ("notification_log", "for_user"),
+    ("push_abonnement", "benutzer"),
+    ("rechte_freigabe", "benutzer"),
+    ("rechte_kontaktsperre", "benutzer"),
+    ("rechte_kontaktsperre", "gesperrt"),
+    ("chat_teilnehmer", "benutzer"),
+    ("chat_glocke", "benutzer"),
+    # Protokollzeilen UEBER die Person (Anlegen, Profilaenderung — sie tragen
+    # alte/neue Werte, also Personendaten). Schon das Anlegen schreibt eine;
+    # ohne diese Zeile waere „ohne Spuren“ nie erfuellt (Probe gegen PostgreSQL).
+    ("audit_log", "target_name"),
+    ("audit_log", "target_user"),
+})
+
+#: (Tabelle, Spalte) -> Verweis wird geleert (die Zeile gehoert jemand anderem).
+_LEEREN: frozenset[tuple[str, str]] = frozenset({
+    ("mitglied", "elternteil"),
+    ("mitglied", "ehepartner"),
+    ("audit_log", "actor"),
+})
+
+#: Wertspalten des Protokolls: ein Treffer dort ist keine Spur (die Zeilen ueber
+#: die Person fallen ohnehin; in fremden Zeilen steht hoechstens die Kennung).
+_KEINE_SPUR: frozenset[tuple[str, str]] = frozenset({
+    ("audit_log", "old_value"),
+    ("audit_log", "new_value"),
+})
+
+#: Protokollspalten, die auf jeder Tabelle den Kontonamen tragen koennen.
+_PROTOKOLL_SPALTEN = ("owner", "modified_by", "created_by", "from_user")
+
+#: Verstaendliche Namen fuer haeufige Spuren (sonst der Tabellenname).
+_SPUR_TEXT = {
+    "chat_nachricht": "geschriebene Nachrichten",
+    "beitrag": "Beiträge",
+    "beitrag_kommentar": "Kommentare",
+    "anmeldung": "Veranstaltungsanmeldungen",
+    "element_mitarbeiter": "Termine",
+    "dienstplan_teilnehmer": "Dienstpläne",
+    "dienstplan_position_mitglied": "Dienstpläne",
+    "dienstplan_mitwirkender": "Dienstpläne",
+    "rollenbesetzung": "Dienstpläne",
+    "gruppe_verantwortlicher": "Gruppenverantwortung",
+    "untergruppe_verantwortlicher": "Gruppenverantwortung",
+    "gruppen_aufgabe": "Aufgaben",
+    "ressourcen_buchung": "Buchungen",
+    "gruppe_datei": "Dateien",
+    "chat_anhang": "Dateien im Chat",
+    "wiki_artikel": "Wiki-Artikel",
+    "bug_report": "Fehlermeldungen",
+}
+
+
+def _direktgespraeche(s, konto: str) -> tuple[list[str], bool]:
+    """Direktgespraeche der Person; zweiter Wert: hat sie darin etwas hinterlassen?"""
+    from sqlalchemy import text as _text
+
+    namen = [r[0] for r in s.execute(_text(
+        "SELECT g.name FROM chat_gespraech g JOIN chat_teilnehmer t ON t.gespraech = g.name "
+        "WHERE g.art = 'direkt' AND t.benutzer = :k"), {"k": konto}).all()]
+    if not namen:
+        return [], False
+    spuren = False
+    for tabelle in ("chat_anhang", "chat_umfrage", "chat_runde_vorschlag"):
+        anzahl = s.execute(_text(
+            f"SELECT count(*) FROM {tabelle} WHERE gespraech IN :g").bindparams(
+                _bindparam_liste("g")), {"g": namen}).scalar()
+        spuren = spuren or bool(anzahl)
+    return namen, spuren
+
+
+def _bindparam_liste(name: str):
+    from sqlalchemy import bindparam
+
+    return bindparam(name, expanding=True)
+
+
+def _treffer(s, werte: set[str], *, mitglied: str, konto: str) -> dict[tuple[str, str], int]:
+    """Alle exakten Vorkommen von ``werte`` in Text-Spalten, ohne die eigenen Zeilen."""
+    from sqlalchemy import String, Text, func, select
+
+    from diakronos_app.dsgvo_anonymisierung import _tabellen
+
+    ergebnis: dict[tuple[str, str], int] = {}
+    for tabelle in _tabellen():
+        for spalte in tabelle.c:
+            if not isinstance(spalte.type, (String, Text)):
+                continue
+            abfrage = select(func.count()).select_from(tabelle).where(spalte.in_(werte))
+            if tabelle.name == "mitglied" and "name" in tabelle.c:
+                abfrage = abfrage.where(tabelle.c.name != mitglied)
+            if tabelle.name == "user" and "name" in tabelle.c and konto:
+                abfrage = abfrage.where(tabelle.c.name != konto)
+            anzahl = s.execute(abfrage).scalar() or 0
+            if anzahl:
+                ergebnis[(tabelle.name, spalte.name)] = anzahl
+    return ergebnis
+
+
+def _spuren(treffer: dict[tuple[str, str], int], direkt: list[str]) -> list[str]:
+    """Treffer, die NICHT aufgeraeumt werden duerfen -> verstaendliche Namen."""
+    namen: set[str] = set()
+    for (tabelle, spalte), _anzahl in treffer.items():
+        if (tabelle, spalte) in _MITLOESCHEN or (tabelle, spalte) in _LEEREN:
+            continue
+        if (tabelle, spalte) in _KEINE_SPUR:
+            continue
+        if spalte in _PROTOKOLL_SPALTEN:
+            continue
+        if tabelle == "chat_gespraech" and spalte == "angelegt_von" and direkt:
+            continue  # die eigenen Direktgespraeche fallen ganz weg (unten geprueft)
+        namen.add(_spur_name(tabelle))
+    return sorted(namen)
+
+
+#: Tabellen-Anfang -> verstaendlicher Name (fuer alles, was ``_SPUR_TEXT``
+#: nicht einzeln nennt). Die Meldung liest ein Mensch, kein Entwickler.
+_SPUR_ANFANG = (
+    ("dienstplan", "Dienstpläne"), ("ablaufplan", "Dienstpläne"), ("pr_", "Dienstpläne"),
+    ("dienstbereich", "Dienstbereiche"), ("rollenbesetzung", "Dienstpläne"),
+    ("chat_", "Nachrichten"), ("gruppe", "Gruppen"), ("untergruppe", "Gruppen"),
+    ("rechte_", "vergebene Rechte"), ("kalender", "Kalender"), ("element", "Termine"),
+    ("lied", "Lieder"), ("wiki", "Wiki-Artikel"), ("beitrag", "Beiträge"),
+    ("ressource", "Buchungen"), ("website", "Website"),
+)
+
+
+def _spur_name(tabelle: str) -> str:
+    if tabelle in _SPUR_TEXT:
+        return _SPUR_TEXT[tabelle]
+    for anfang, name in _SPUR_ANFANG:
+        if tabelle.startswith(anfang):
+            return name
+    return "weitere Einträge"
+
+
+@whitelist(methods=["POST"], allow_guest=False)
+def mitglied_endgueltig_loeschen(mitglied_id: str, bestaetigt: bool = False) -> dict[str, Any]:
+    """LOESCH-1: Person samt Konto endgueltig loeschen — nur ohne Spuren.
+
+    Fuer den Fall „vertippt / nie benutzt“: Gruppen-, Rollen- und
+    Einstellungszeilen gehen mit, Direktgespraeche ohne eigene Beitraege
+    ebenso. Hat die Person etwas hinterlassen (Nachrichten, Dienste, Termine,
+    Beitraege …), wird abgelehnt und benannt, was es gibt — dann bleibt der
+    Austritt (umkehrbar) oder die DSGVO-Loeschung auf Antrag.
+    """
+    from uuid import uuid4
+
+    from sqlalchemy import delete, select, update
+    from sqlalchemy import text as _text
+
+    from diakronos_app.db import SessionLocal
+    from diakronos_app.dsgvo_anonymisierung import _tabelle, _tabellen
+    from diakronos_app.frappe_compat.benutzer_status import vergiss, widerrufe_sitzungen
+    from diakronos_app.models.diakonos import AuditLog
+
+    if not _ist_admin():
+        _kein_admin_melden("Personen endgültig löschen")
+    if bestaetigt is not True and str(bestaetigt).lower() not in ("1", "true"):
+        throw("Bitte das endgültige Löschen bestätigen.", ValidationError)
+    mitglied_id = str(mitglied_id or "").strip()
+    if not mitglied_id or not get_value("Mitglied", mitglied_id, "name"):
+        throw("Mitglied nicht gefunden.", ValidationError)
+    konto = _konto_pruefen(mitglied_id, "gelöscht")
+    if konto and konto == str(session.user or ""):
+        throw("Das eigene Konto kann hier nicht gelöscht werden.", ValidationError)
+
+    werte = {mitglied_id} | ({konto} if konto else set())
+    foto = None
+    with SessionLocal.begin() as s:
+        direkt, direkt_spuren = _direktgespraeche(s, konto) if konto else ([], False)
+        treffer = _treffer(s, werte, mitglied=mitglied_id, konto=konto)
+        spuren = _spuren(treffer, direkt)
+        if direkt_spuren:
+            spuren = sorted(set(spuren) | {"Dateien oder Umfragen im Chat"})
+        if spuren:
+            throw(
+                "Diese Person hat bereits Spuren hinterlassen ("
+                + ", ".join(spuren)
+                + "). Endgültiges Löschen geht nur ohne Spuren — bitte "
+                "„Austritt / Deaktivieren“ verwenden.",
+                ValidationError,
+            )
+
+        # Direktgespraeche ohne eigene Beitraege: ganz weg.
+        if direkt:
+            nachrichten = select(_tabelle("chat_nachricht").c.name).where(
+                _tabelle("chat_nachricht").c.gespraech.in_(direkt))
+            for tabelle_name in ("chat_reaktion", "chat_meldung", "chat_erwaehnung"):
+                t = _tabelle(tabelle_name)
+                if t is not None and "nachricht" in t.c:
+                    s.execute(delete(t).where(t.c.nachricht.in_(nachrichten)))
+            t = _tabelle("chat_glocke")
+            if t is not None:
+                s.execute(delete(t).where(t.c.gespraech.in_(direkt)))
+            s.execute(_text("UPDATE chat_nachricht SET antwort_auf = NULL WHERE gespraech IN :g")
+                      .bindparams(_bindparam_liste("g")), {"g": direkt})
+            for tabelle_name in ("chat_nachricht", "chat_teilnehmer"):
+                t = _tabelle(tabelle_name)
+                s.execute(delete(t).where(t.c.gespraech.in_(direkt)))
+            t = _tabelle("chat_gespraech")
+            s.execute(delete(t).where(t.c.name.in_(direkt)))
+
+        for tabelle_name, spalte_name in sorted(_MITLOESCHEN):
+            t = _tabelle(tabelle_name)
+            if t is not None and spalte_name in t.c:
+                s.execute(delete(t).where(t.c[spalte_name].in_(werte)))
+        for tabelle_name, spalte_name in sorted(_LEEREN):
+            t = _tabelle(tabelle_name)
+            if t is not None and spalte_name in t.c:
+                s.execute(update(t).where(t.c[spalte_name].in_(werte))
+                          .values({spalte_name: None}))
+        if konto:
+            for t in _tabellen():
+                for spalte_name in _PROTOKOLL_SPALTEN:
+                    spalte = t.c.get(spalte_name)
+                    if spalte is not None and spalte.nullable:
+                        s.execute(update(t).where(spalte == konto).values({spalte_name: None}))
+
+        m = _tabelle("mitglied")
+        foto = s.execute(select(m.c.foto).where(m.c.name == mitglied_id)).scalar()
+        s.execute(delete(m).where(m.c.name == mitglied_id))
+        if konto:
+            u = _tabelle("user")
+            s.execute(delete(u).where(u.c.name == konto))
+        s.add(AuditLog(
+            name=uuid4().hex, actor=session.user, zeitstempel=datetime.utcnow(),
+            action_typ="Endgültig gelöscht", target_doctype="Mitglied",
+            target_name=mitglied_id,
+            consequence="Person und Konto ohne Spuren vollständig entfernt",
+        ))
+
+    if konto:
+        widerrufe_sitzungen(konto)
+        vergiss(konto)
+    if foto:
+        try:
+            from diakronos_app.papierkorb import bild_datei_entfernen
+
+            bild_datei_entfernen(foto)
+        except Exception as exc:  # noqa: BLE001 — Datei darf die Loeschung nicht zuruecknehmen
+            log_error(f"Profilbild nicht entfernt: {type(exc).__name__}", "mitglied_endgueltig_loeschen")
+    return {"success": True, "mitglied": mitglied_id, "konto_geloescht": bool(konto)}

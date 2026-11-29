@@ -196,9 +196,18 @@
                     (Fehlverhalten): es setzt den Status <em>Passiver Gast</em>
                     mit Vermerk und Datum, die Person bleibt in den Listen
                     voll sichtbar, und aufgehoben wird es über den Status im
-                    Profil. Die endgültige Löschung auf Antrag
-                    (DSGVO) folgt als eigener Weg.
+                    Profil. „Endgültig löschen“ entfernt Person und Konto
+                    ganz — nur solange die Person noch keine Spuren
+                    hinterlassen hat (z.&nbsp;B. vertippte Adresse, nie
+                    benutzt). Sonst bitte „Austritt / Deaktivieren“.
                 </p>
+                <DkButton
+                    v-if="canEdit"
+                    variant="danger"
+                    size="sm"
+                    :loading="loeschtLaeuft"
+                    @click="endgueltigLoeschenFragen"
+                >Endgültig löschen</DkButton>
             </div>
         </DkCard>
 
@@ -419,7 +428,7 @@ import { serverZeitText } from '../../shared/zeit.mjs'
 import { useFormularSchutz } from '../composables/useFormularSchutz.js'
 import { useVerlassenSchutz } from '../composables/useVerlassenSchutz.js'
 import { bestaetigen } from '../composables/useBestaetigen.js'
-import { lage as austrittLageAus, datumDeutsch, austrittErfassen, reaktivieren } from '../composables/useAustritt.js'
+import { lage as austrittLageAus, datumDeutsch, austrittErfassen, reaktivieren, endgueltigLoeschen } from '../composables/useAustritt.js'
 import AustrittDialog from '../components/austritt/AustrittDialog.vue'
 import DkPageHeader from '../components/ui/DkPageHeader.vue'
 import DkButton from '../components/ui/DkButton.vue'
@@ -444,6 +453,7 @@ import { useRueckgaengigAktion } from '../composables/useRueckgaengigAktion.js'
 import { PROFIL_NICHT_MOEGLICH, SPERR_AKTION, chatAdresse, istGesperrt, profilZustand,
     sperrBestaetigung, sperrErfolg, sperrHinweis, sperrListe, sperrName } from '../composables/nachrichtenDirekt.mjs'
 import { modulChatErlaubt } from '../modulRechte.mjs'
+import { direktKennung } from '../composables/useDirektOeffnen.js'
 
 // UI-R10: Die Personenseite ist Personenbereich — seit R-11a darf die
 // Mitgliederverwaltung bearbeiten (`ist_mitgliederverwaltung`), nicht mehr nur
@@ -515,8 +525,7 @@ async function zumGespraech() {
         // Vorhandenes Gespräch: kein Serverweg nötig (die Kennung kennt der
         // Server schon) — trotzdem `direkt_oeffnen`, damit die Teilnahme und
         // der Rechte-Stand im Server aktuell sind (idempotent, ein Aufruf).
-        const gespraech = await apiCall('chat.direkt_oeffnen', { mitglied: mitgliedId.value })
-        const kennung = String(gespraech?.name || profilKnopf.value.gespraech || '').trim()
+        const kennung = (await direktKennung(mitgliedId.value)) || String(profilKnopf.value.gespraech || '').trim()
         if (!kennung) {
             chatFehler.value = 'Das Gespräch konnte nicht geöffnet werden. Bitte versuche es noch einmal.'
             return
@@ -1101,6 +1110,31 @@ function generateIdempotencyKey() {
    Zwei Wege, beide umkehrbar und beide nur fuer Administratoren. Der Server
    entscheidet ueber das Recht; hier wird nur gesendet und die Antwort
    angezeigt. Das endgueltige Loeschen (DSGVO) ist eine eigene Karte. */
+
+// LOESCH-1: endgültig löschen (nur ohne Spuren; der Server entscheidet).
+const loeschtLaeuft = ref(false)
+async function endgueltigLoeschenFragen() {
+    if (loeschtLaeuft.value) return
+    const name = [mitglied.value?.vorname, mitglied.value?.nachname].filter(Boolean).join(' ') || 'diese Person'
+    if (!await bestaetigen({
+        titel: `${name} endgültig löschen?`,
+        text: 'Person, Konto, Gruppenzugehörigkeiten und Rollen werden vollständig entfernt. Das lässt sich nicht rückgängig machen.',
+        aktion: 'Endgültig löschen',
+        gefahr: true,
+    })) return
+    loeschtLaeuft.value = true
+    try {
+        await endgueltigLoeschen(mitgliedId.value || getRouteParam('id'))
+        isEditing.value = false
+        showToast(`${name} wurde endgültig gelöscht.`, 'success')
+        window.location.hash = '#/personen/liste'
+    } catch (err) {
+        console.error('[MitgliedDetail] Endgültig löschen fehlgeschlagen:', err)
+        showToast(err?.message || 'Die Person konnte nicht gelöscht werden.', 'error')
+    } finally {
+        loeschtLaeuft.value = false
+    }
+}
 
 async function austrittBestaetigen({ begruendung, datum }) {
     if (austrittLaeuft.value) return

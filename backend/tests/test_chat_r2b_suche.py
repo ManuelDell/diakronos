@@ -512,3 +512,37 @@ def test_viele_ausgetretene_schneiden_treffer_nicht_ab(welt, monkeypatch):
     welt.commit()
     _set_user(ANNA)
     assert _kennungen(_suche(q="zora")) == ["M-Zora"]
+
+
+# ── CHAT-H1 (Manuel 29.11.): die Liste hinter „Neue Nachricht“ ──────────────
+
+
+def test_alle_ohne_begriff_liefert_nur_schreibbare(welt):
+    """``alle=1`` ohne Suchbegriff: alle, denen man schreiben KANN — sonst niemand."""
+    _set_user(ANNA)
+    namen = [t["mitglied"] for t in _suche(alle=1)["treffer"]]
+    # Bert hat ein Konto; Olaf keins, Clara ist ausgetreten, Achim ausgeschlossen,
+    # Anna ist man selbst.
+    assert namen == ["M-Bert"]
+    assert all(t["darf_schreiben"] for t in _suche(alle="true")["treffer"])
+
+
+def test_ohne_alle_bleibt_leere_suche_leer(welt):
+    """Der bisherige Vertrag: ohne Begriff und ohne ``alle`` gibt es nichts."""
+    _set_user(ANNA)
+    assert _suche()["treffer"] == []
+    assert _suche(q="")["treffer"] == []
+    assert _suche(q="b", alle=1)["treffer"] == []  # zu kurzer Begriff ist KEINE Liste
+
+
+def test_alle_aendert_die_suche_mit_begriff_nicht(welt):
+    _set_user(ANNA)
+    mit = [t["mitglied"] for t in _suche(q="oh", alle=1)["treffer"]]
+    ohne = [t["mitglied"] for t in _suche(q="oh")["treffer"]]
+    assert mit == ohne == ["M-Ohne"]
+
+
+def test_alle_fuer_gast_und_nichtmitglied_leer(welt):
+    for konto in ("Guest", DUMP, AUSG):
+        _set_user(konto)
+        assert _suche(alle=1)["treffer"] == []

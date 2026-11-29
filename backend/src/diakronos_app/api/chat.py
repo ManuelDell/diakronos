@@ -1628,8 +1628,14 @@ def direkt_oeffnen(mitglied=None):
 
 
 @whitelist(allow_guest=False)
-def personen_suchen(q=None, limit=None):
+def personen_suchen(q=None, limit=None, alle=None):
     """Personen für „Nachrichten“ suchen — rein lesend (GET), fail closed.
+
+    CHAT-H1 (Manuel 29.11.: „Neuer Chat sollte zwei offensichtliche Klicks
+    sein“): ``alle=1`` OHNE Suchbegriff liefert die ersten Personen, denen
+    man schreiben KANN (alphabetisch, dieselbe Grenze) — die Liste hinter dem
+    „+“. Mit Suchbegriff ändert ``alle`` nichts. Dieselben Rechte, derselbe
+    Treffer-Aufbau; es gibt keinen zweiten Endpunkt.
 
     ``q`` ist der NAME (Vor- oder Nachname, Teilstring, ab 2 Zeichen; leer →
     leere Liste). ``limit`` ist die Trefferzahl: Vorgabe ``SUCHE``, höchstens
@@ -1655,7 +1661,9 @@ def personen_suchen(q=None, limit=None):
     try:
         benutzer = _benutzer()
         begriff = _suche_begriff(q)
-        if not begriff or not rechte.ist_gemeindemitglied(benutzer):
+        nur_schreibbare = (not begriff and not str(q or "").strip()
+                           and str(alle).strip().lower() in ("1", "true"))
+        if not (begriff or nur_schreibbare) or not rechte.ist_gemeindemitglied(benutzer):
             return leer
         treffer: list[dict[str, Any]] = []
         kandidaten: list = []
@@ -1693,6 +1701,8 @@ def personen_suchen(q=None, limit=None):
             schreibbar = darf_direktnachricht(benutzer, kennung)
             gesperrt = (not schreibbar
                         and getattr(schreibbar, "grund", "") == "gesperrt")
+            if nur_schreibbare and not schreibbar:
+                continue  # die „+“-Liste zeigt nur, wem man schreiben kann
             treffer.append(_suche_treffer(
                 kennung=kennung,
                 roh=m,

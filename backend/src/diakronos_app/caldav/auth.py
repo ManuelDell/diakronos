@@ -136,6 +136,9 @@ def _benutzer_aus_db(username: str):
     sess = SessionLocal()
     try:
         doc = sess.get(User, username)
+        # KONTO-1: die alte (abgeloeste) Adresse oeffnet das Konto nicht mehr.
+        if benutzer_status.ist_abgeloeste_adresse(doc, username):
+            doc = None
         if doc is None and "@" in username:
             doc = sess.query(User).filter(User.email == username).one_or_none()
         if doc is None:

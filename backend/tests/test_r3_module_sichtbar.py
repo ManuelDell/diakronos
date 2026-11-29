@@ -11,8 +11,19 @@ from test_r1_rechte_kern import ADMIN, CHORSAENGER, FREMD, REBEKKA, SAMUEL, welt
 def test_module_ueber_gruppen(welt):
     assert "lieder" in R.sichtbare_module(CHORSAENGER)
     assert "lieder" not in R.sichtbare_module(SAMUEL)
-    # FREMD ist in keiner Gruppe, liest aber den gemeindeweit freigegebenen Jugendkalender
-    assert R.sichtbare_module(FREMD) == {"kalender"}
+    # FREMD ist in keiner Gruppe, liest aber den gemeindeweit freigegebenen
+    # Jugendkalender; Nachrichten hat jedes Mitglied (CHAT-ALLE)
+    assert R.sichtbare_module(FREMD) == {"kalender", "chat"}
+
+
+def test_jedes_mitglied_mit_konto_sieht_nachrichten(welt):
+    """CHAT-ALLE (Manuel 29.11.): ohne Gruppe mit Chat-Modul trotzdem Nachrichten."""
+    from diakronos_app.models.rechte import RechteModul
+
+    welt.query(RechteModul).filter(RechteModul.modul == "chat").delete()
+    welt.commit()
+    for wer in (FREMD, SAMUEL, CHORSAENGER):
+        assert "chat" in R.sichtbare_module(wer)
 
 
 def test_gemeinde_inhalte_machen_modul_fuer_alle_mitglieder_sichtbar(welt):

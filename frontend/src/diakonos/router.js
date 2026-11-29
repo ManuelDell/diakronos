@@ -505,6 +505,17 @@ export function vollbildRoute(hash) {
 }
 
 /**
+ * CHAT-H1 (Manuel 29.11.): Adressen OHNE untere Tab-Leiste am Handy. Ein
+ * offenes Gespräch (`#/nachrichten/<gespraech>`) gehört ganz dem Schreiben —
+ * „Zurück“ führt zur Liste, dort steht die Leiste wieder. Die Suche
+ * (`#/nachrichten/suche`) ist eine Liste und behält sie.
+ */
+export function ohneFussleiste(hash) {
+    const pfad = String(hash || '').split('?')[0]
+    return /^#\/nachrichten\/(?!suche$).+$/.test(pfad)
+}
+
+/**
  * Bleibt die App-Seitenleiste im Vollbild stehen? Beim Assistenten NICHT (er
  * hat seine eigene Kopf- und Fußleiste, Entwurf 04/09); bei Nachrichten und
  * Kalender JA (Entwürfe Variante A, 23.11.) — die Fläche der weggefallenen

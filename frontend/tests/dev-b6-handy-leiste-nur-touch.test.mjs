@@ -115,6 +115,7 @@ export function navigate() {}
 export function routeNeuLaden() {}
 export const vollbildModus = { get value() { const p = String(currentHash.value || '').split('?')[0]; return p === '#/einrichtung' || p === '#/nachrichten' || p.startsWith('#/nachrichten/') }, __v_isRef: true }
 export function darfSeitenleiste(h) { const p = String(h || '').split('?')[0]; return p === '#/nachrichten' || p.startsWith('#/nachrichten/') }
+export function ohneFussleiste(h) { return /^#\\/nachrichten\\/(?!suche$).+$/.test(String(h || '').split('?')[0]) }
 export function getRouteParam() { return '' }
 export function onBeforeEach() { return () => {} }
 `)

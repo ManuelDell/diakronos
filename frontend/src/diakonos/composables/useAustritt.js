@@ -51,6 +51,17 @@ export function reaktivieren(mitgliedId) {
 }
 
 /**
+ * LOESCH-1: Person samt Konto endgueltig loeschen — der Server erlaubt es nur
+ * ohne Spuren und nennt sonst, was die Person hinterlassen hat.
+ */
+export function endgueltigLoeschen(mitgliedId) {
+    return apiCall(`${API}.mitglied_endgueltig_loeschen`, {
+        mitglied_id: mitgliedId,
+        bestaetigt: true,
+    })
+}
+
+/**
  * Lage einer Person aus der Detail-Antwort (`get_mitglied_detail.daten.austritt`).
  *
  * `art` kommt vom SERVER (AUSTRITT-d/NB3): `'austritt'`, `'ausschluss'` oder

@@ -351,7 +351,8 @@ test('N4: der App-Rahmen blendet Seitenleiste, Kopfzeile und untere Leiste im As
   assert.match(app, /const vollbildRahmenLos = computed\(\(\) => isVollbildMode\.value\s*&& !darfSeitenleiste\(currentHash\.value\)\)/,
     'es gibt keine Unterscheidung „Vollbild ohne Seitenleiste“')
   for (const baustein of ['AppSidebar', 'AppBottomNav']) {
-    assert.match(app, new RegExp(`<${baustein}\\s+v-if="!vollbildRahmenLos"`),
+    // CHAT-H1: die untere Leiste hat eine ZWEITE Bedingung (offenes Gespräch).
+    assert.match(app, new RegExp(`<${baustein}\\s+v-if="!vollbildRahmenLos(?: && !ohneFussleiste\\(currentHash\\))?"`),
       `${baustein} wird im Assistenten weiterhin gerendert`)
   }
   assert.match(app, /<AppTopbar\s+v-if="!isVollbildMode"/, 'AppTopbar wird im Vollbild weiterhin gerendert')

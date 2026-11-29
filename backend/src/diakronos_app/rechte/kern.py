@@ -1260,6 +1260,7 @@ def sichtbare_module(benutzer: str | None) -> set[str]:
       * ihm bzw. einer seiner Gruppen ist ein Objekt des Moduls freigegeben, oder
       * es gibt ein Objekt des Moduls, das allen Mitgliedern der Gemeinde
         freigegeben ist (und er ist einem Mitglied zugeordnet).
+    Nachrichten (``chat``) sieht JEDES zugeordnete Mitglied (CHAT-ALLE).
     """
     if not _ist_angemeldetes_mitglied(benutzer):
         return set()
@@ -1279,6 +1280,12 @@ def sichtbare_module(benutzer: str | None) -> set[str]:
             ergebnis.add(modul)
     if ist_mitglied:
         ergebnis |= {TYP_MODUL[t] for t in gemeinde_typen if t in TYP_MODUL}
+        # CHAT-ALLE (Manuel 29.11.): „Jedes Mitglied mit Konto muss schreiben
+        # können. Punkt.“ Direktnachrichten haengen an keiner Gruppe
+        # (`darf_direktnachricht`) — der Menuepunkt darf es deshalb auch nicht.
+        # Vorher sah ein Mitglied ohne Gruppe mit Chat-Modul „Nachrichten“ gar
+        # nicht (church: noch keine Gruppen -> niemand ausser Admins).
+        ergebnis.add("chat")
     for typ, fbenutzer, fgruppe in freigaben:
         modul = TYP_MODUL.get(typ)
         if not modul or modul in ergebnis:

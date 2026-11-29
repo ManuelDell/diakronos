@@ -206,6 +206,19 @@ async function mounten(baustein, props = {}, { horcher = null } = {}) {
   return { host, app, warnungen, offen, propSetzen, abbaum }
 }
 
+/**
+ * CHAT-H1: „Umfrage starten“ steht im „+“ der Eingabezeile (Menü im Teleport).
+ * Öffnet das „+“ und liefert den Eintrag — `null`, wenn es kein „+“ gibt.
+ */
+async function umfrageEintrag(s) {
+  const plus = s.host.querySelector('.dk-chat-plus')
+  if (!plus) return null
+  plus.dispatchEvent(new dom.window.MouseEvent('click', { bubbles: true, cancelable: true }))
+  await new Promise((r) => setTimeout(r, 0))
+  return [...dom.window.document.querySelectorAll('[data-fuer="chat-plus"] [role="menuitem"]')]
+    .find((b) => /Umfrage starten/.test(b.textContent)) || null
+}
+
 /** Ein Klick, wie ihn der Browser auslöst (Knöpfe sind echte <button>). */
 function klick(el) {
   assert.ok(el, 'das Element steht im DOM')
@@ -967,29 +980,29 @@ const VERLAUF = {
   ],
 }
 
-test('CHAT-5-UI/D: Umfrage steht als Karte im Verlauf, „Umfrage starten“ neben dem Senden', async () => {
+test('CHAT-5-UI/D: Umfrage steht als Karte im Verlauf, „Umfrage starten“ im „+“ der Eingabe', async () => {
   const s = await seiteMontieren()
   const karte = s.host.querySelector('.dk-umfrage')
   assert.ok(karte, 'die Umfrage steht als Karte im Verlauf')
   assert.equal(karte.closest('.dk-chat-blase'), null, 'statt der Blase, nicht daneben')
   assert.match(karte.textContent, /Wann proben wir\?/)
-  const start = [...s.host.querySelectorAll('button')].find((b) => /Umfrage starten/.test(b.textContent))
-  assert.ok(start, 'der Knopf steht im Eingabebereich')
-  assert.equal(start.classList.contains('dk-ui-btn'), true, 'als DkButton, keine Eigenklasse')
+  const plus = s.host.querySelector('#chat-eingabe-form .dk-chat-plus')
+  assert.ok(plus, 'das „+“ steht im Eingabebereich')
+  assert.equal(plus.classList.contains('dk-ui-btn'), true, 'als DkButton, keine Eigenklasse')
+  assert.ok(await umfrageEintrag(s), '„Umfrage starten“ steht im „+“')
   s.abbaum()
 })
 
 test('CHAT-5-UI/D: ohne Senderecht (darf_senden false) gibt es keinen Umfrage-Knopf', async () => {
   const ohne = GESPRAECHE.map((g) => (g.name === 'CHAT-1' ? { ...g, darf_senden: false } : g))
   const s = await seiteMontieren({ server: { meine_gespraeche: () => ({ gespraeche: ohne.map((g) => ({ ...g })) }) } })
-  assert.equal([...s.host.querySelectorAll('button')].filter((b) => /Umfrage starten/.test(b.textContent)).length,
-    0, 'kein Knopf ohne Senderecht')
+  assert.equal(s.host.querySelector('.dk-chat-plus'), null, 'kein „+“ ohne Senderecht')
   assert.ok(s.host.querySelector('.dk-umfrage'), 'die vorhandene Umfrage bleibt lesbar')
   // Und das Senden selbst sagt, warum es nicht geht (dieselbe Quelle).
   assert.ok(s.host.querySelector('.dk-chat-gesperrt'), 'die Eingabe weicht dem Hinweis')
   assert.equal(s.host.querySelector('#chat-eingabe'), null, 'kein Eingabefeld')
   assert.equal(s.host.textContent.includes('Diese Person ist nicht mehr erreichbar.'), true)
-  assert.ok(![...s.host.querySelectorAll('button')].some((b) => /Umfrage starten/.test(b.textContent)))
+  assert.equal(await umfrageEintrag(s), null)
   s.abbaum()
 })
 
@@ -1001,8 +1014,7 @@ test('CHAT-5-UI/D: ohne Feld darf_senden ist Senden und Umfrage möglich', async
     return rest
   })
   const s = await seiteMontieren({ server: { meine_gespraeche: () => ({ gespraeche: ohne.map((g) => ({ ...g })) }) } })
-  assert.ok([...s.host.querySelectorAll('button')].some((b) => /Umfrage starten/.test(b.textContent)),
-    'ohne Feld gilt „ja“')
+  assert.ok(await umfrageEintrag(s), 'ohne Feld gilt „ja“')
   assert.ok(s.host.querySelector('#chat-eingabe'), 'die Eingabe steht')
   s.abbaum()
 })
@@ -1084,7 +1096,7 @@ test('CHAT-5-UI/D: „Umfrage starten“ legt über chat.umfrage_anlegen an', as
       },
     },
   })
-  klick([...s.host.querySelectorAll('button')].find((b) => /Umfrage starten/.test(b.textContent)))
+  klick(await umfrageEintrag(s))
   await rendern(8)
   const form = document.querySelector('form.dk-umfrage-form')
   assert.ok(form, 'der Dialog steht offen')

@@ -5,10 +5,10 @@ Grundlage: das lebende Register `diakronos_app.frappe_compat.registry`
 nach dem Import aller API-Module, dazu der Funktionsrumpf aus dem AST
 (`tools/whitelist_lesen.py`).
 
-* registrierte Pfade: **2482**
-* eindeutige Funktionen: **443**
-* lesend: **193**, schreibend: **250**
-* Rumpfbefund: schreibend 239, lesend 204, unbekannt 0
+* registrierte Pfade: **2487**
+* eindeutige Funktionen: **444**
+* lesend: **193**, schreibend: **251**
+* Rumpfbefund: schreibend 240, lesend 204, unbekannt 0
 
 ## Einstufung
 
@@ -80,6 +80,7 @@ Ausnahmen OHNE Wirkung (die Funktion ist ohnehin schreibend — Eintrag entferne
 | `diakronos_app.api.admin_hub.update_anmeldeformular_felder` | ['POST'] | nein |
 | `diakronos_app.api.audit.mark_notifications_read` | ['POST'] | nein |
 | `diakronos_app.api.austritt.mitglied_austritt` | ['POST'] | nein |
+| `diakronos_app.api.austritt.mitglied_endgueltig_loeschen` | ['POST'] | nein |
 | `diakronos_app.api.austritt.mitglied_reaktivieren` | ['POST'] | nein |
 | `diakronos_app.api.auth.login` | ['POST'] | ja |
 | `diakronos_app.api.auth.logout` | ['POST'] | ja |

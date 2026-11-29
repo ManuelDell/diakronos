@@ -128,7 +128,7 @@
          schaltet die Geruest-Klasse `dk-app--dev` an der Wurzel. -->
     <DevStart v-if="devStartZeigen && (!istHandyLage || isVollbildMode)" />
     <AppBottomNav
-      v-if="!vollbildRahmenLos"
+      v-if="!vollbildRahmenLos && !ohneFussleiste(currentHash)"
       :seite="currentPageName"
       :menue-offen="menueOffen"
       :ungelesen="nachrichtenUngelesen"
@@ -188,7 +188,7 @@ import AppMenueSchublade from './components/AppMenueSchublade.vue'
 import { currentComponent, currentHash, currentPageName, navigate, pageLadefehler, routeNeuLaden, seitenLadend, vollbildModus } from './router.js'
 // LEISTE-1: EINE Liste, welche Adresse Vollbild läuft und wo die Seitenleiste
 // trotzdem stehen bleibt (router.js) — App.vue rechnet das nicht nach.
-import { darfSeitenleiste } from './router.js'
+import { darfSeitenleiste, ohneFussleiste } from './router.js'
 import { useImpersonation } from './composables/useImpersonation.js'
 import { devmodusAn, devmodusAutostart, devmodusPruefen } from './composables/useDevmodus.js'
 import { useSession } from './composables/useSession.js'

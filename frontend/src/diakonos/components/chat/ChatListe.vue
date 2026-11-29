@@ -26,11 +26,10 @@
          Personensuche. -->
     <DkButton
       v-if="neueRunde"
-      as="a"
       variant="primary"
       class="dk-chat-neu dk-chat-neu--haupt"
-      :href="SUCHE"
-      :aria-label="`${NEUE_NACHRICHT} — Personen suchen`"
+      :aria-label="`${NEUE_NACHRICHT} — Person wählen`"
+      @click="$emit('neueNachricht')"
     >
       <span class="dk-chat-neu-zeichen" aria-hidden="true">+</span>
       <span>{{ NEUE_NACHRICHT }}</span>
@@ -134,7 +133,7 @@ import { initialen as initialenAus } from '../../composables/anzeigename.mjs'
 import {
   gespraechHash, listenkopfSichtbar, zeilenAdresse, zeilenSchluessel,
 } from '../../composables/nachrichtenLogik.mjs'
-import { NEUE_NACHRICHT, SUCHE, direktTitel } from '../../composables/nachrichtenDirekt.mjs'
+import { NEUE_NACHRICHT, direktTitel } from '../../composables/nachrichtenDirekt.mjs'
 import {
   NEUE_RUNDE, istRunde, rundenTitel, rundenZeilenText,
 } from '../../composables/nachrichtenRunden.mjs'
@@ -171,7 +170,7 @@ const kopfSichtbar = computed(() => listenkopfSichtbar({
  * CHAT-7b-UI: „Neue Runde“ öffnet den Dialog der SEITE — das Ereignis geht
  * nach oben, gesendet wird dort (ein Weg, wie beim Umfrage-Dialog).
  */
-defineEmits(['neueRunde'])
+defineEmits(['neueRunde', 'neueNachricht'])
 
 /**
  * Der Titel einer Zeile — im 1:1 ohne Namen „Unbekannte Person“ (Punkt 6),

@@ -367,6 +367,9 @@ def login(usr: str | None = None, pwd: str | None = None, request=None, **kwargs
         doc = None
         if benutzer:
             doc = sess.get(User, benutzer)
+            # KONTO-1: die alte (abgeloeste) Adresse oeffnet das Konto nicht mehr.
+            if benutzer_status.ist_abgeloeste_adresse(doc, benutzer):
+                doc = None
             # Frappe akzeptiert auch die E-Mail als Login-Name.
             if doc is None and "@" in benutzer:
                 doc = sess.query(User).filter(User.email == benutzer).one_or_none()

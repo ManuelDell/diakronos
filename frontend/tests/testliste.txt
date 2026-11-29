@@ -102,6 +102,10 @@ tests/rest1-*.test.mjs
 tests/des-rest-*.test.mjs
 tests/rest3-*.test.mjs
 tests/austritt-*.test.mjs
+# LOESCH-1/KONTO-1 (29.11.): Endgültig löschen + Anmeldeadresse
+tests/loesch1-*.test.mjs
+# CHAT-H1 (29.11.): Nachrichten am Handy (Eingabe, „+“, Tab-Leiste)
+tests/chath1-*.test.mjs
 tests/bk1-*.test.mjs
 tests/dsgvo2b-*.test.mjs
 tests/dsgvo2c-*.test.mjs

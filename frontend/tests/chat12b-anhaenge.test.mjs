@@ -716,9 +716,10 @@ test('CHAT-12b/C: Auswahl → Upload mit FormData (gespraech + datei), Chip „b
   assert.match(feld.getAttribute('accept'), /image\/\*/, 'die Kamera wird angeboten')
   assert.ok(feld.hasAttribute('multiple'), 'mehrere Dateien auf einmal')
   assert.equal(feld.hasAttribute('disabled'), false)
-  const klammer = s.host.querySelector('.dk-chat-anhang-knopf')
-  assert.ok(klammer, 'die Büroklammer steht in der Eingabezeile')
-  assert.equal(klammer.getAttribute('aria-label'), 'Datei anhängen', 'mit aria-label (Karte Punkt 4)')
+  // CHAT-H1: die Dateiauswahl hängt am „+“ der Eingabezeile (mit Umfrage).
+  const plus = s.host.querySelector('#chat-eingabe-form .dk-chat-plus')
+  assert.ok(plus, 'das „+“ steht in der Eingabezeile')
+  assert.equal(plus.getAttribute('aria-label'), 'Datei, Foto oder Umfrage anhängen', 'mit aria-label (Karte Punkt 4)')
 
   await auswaehlen(s.host, [dateiEcht('probe.jpg', 2048, 'image/jpeg')])
   assert.equal(s.uploads.length, 1, 'genau EIN Upload')
