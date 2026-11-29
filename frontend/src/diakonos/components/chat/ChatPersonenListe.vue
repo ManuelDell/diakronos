@@ -166,6 +166,8 @@ onBeforeUnmount(() => { aktiv = false; clearTimeout(timer) })
 .dk-chat-personen .dk-chat-personen-zeile :deep(.dk-ui-btn-label) {
   display: flex;
   align-items: center;
+  /* `.dk-ui-btn-label` zentriert von Haus aus – hier beginnt die Zeile links. */
+  justify-content: flex-start;
   gap: var(--sp-3);
   flex: 1;
   min-width: 0;
