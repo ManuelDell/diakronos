@@ -121,12 +121,6 @@ export function tabArt(tab) {
 /** Vorlesetext des „Mehr“-Platzes (N8: beschriften, nicht nur ein Zahnrad). */
 export const MEHR_TEXT = 'Mehr — Menü öffnen'
 
-/**
- * Vorlesetext des Menü-Knopfes oben links (Prinzip N8 „beschriften statt nur
- * Symbole“: das Symbol allein ist am Handy mehrdeutig).
- */
-export const MENUE_KNOPF_TEXT = 'Menü'
-
 /** Sichtbare Beschriftung des Schubladenkopfes. */
 export const SCHUBLADE_KOPF_TEXT = 'Menü'
 

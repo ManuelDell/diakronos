@@ -1037,19 +1037,8 @@ h1, h2, h3, h4 {
    44 px am Finger“) hatte damit nur noch EINEN Zweig und ist entfallen: die
    Fläche kommt aus `--control-h` — 40 px am feinen Zeiger, 44 px am Finger
    (`@media (pointer: coarse)` in tokens.css). */
-/* specificity of the base rule must BEAT DkButton's own `display: inline-flex`
-   on the same element (`.dk-topbar-symbol.dk-menue-knopf` = 2 classes, the
-   component's class rule = 1) — measured in the DEV-B6 throwaway stack: the
-   knob stayed visible at 1440 px. */
-.dk-topbar-symbol.dk-menue-knopf {
-  display: none;   /* Handy-Lage/Schublade: siehe die Regel darunter */
-  width: var(--control-h);
-  height: var(--control-h);
-  margin-left: calc(var(--sp-1) * -1);
-}
-/* Handy-Lage (Klasse aus `useHandyLage()`) — EINE Quelle mit dem Skript.
-   MT-1: KEIN zweiter Sichtbar-Schalter (`.dk-app.is-collapsed`) mehr. */
-.dk-app--handy .dk-topbar-symbol.dk-menue-knopf { display: inline-flex; }
+/* MENUE-WEG (Manuel 29.11.): Das ☰ der Kopfzeile ist entfallen — in der
+   Handy-Lage öffnet „Mehr“ in der unteren Leiste die Schublade. */
 .dk-notify-dot { position: absolute; top: 7px; right: 7px; width: 6px; height: 6px; border-radius: 50%; background: var(--dk-danger); }
 .dk-notify-badge { position: absolute; top: 5px; right: 5px; min-width: 16px; height: 16px; padding: 0 var(--sp-1); border-radius: 8px; background: var(--dk-danger); color: #fff; font-size: var(--fs-12); font-weight: var(--fw-fett); display: flex; align-items: center; justify-content: center; }
 /* OP-HANDY-6: Benachrichtigungs-Liste — Klick auf die Glocke zeigt sie an. */

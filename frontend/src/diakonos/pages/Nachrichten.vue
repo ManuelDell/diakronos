@@ -805,7 +805,6 @@ import {
  * im eigenen Kopf (`.dk-chat-leiste`) die Schublade — der EINE Zustand dafür
  * gehört der App-Wurzel, hier nur das Ereignis.
  */
-defineEmits(['open-menu'])
 
 // ── Sitzung und Adresse ────────────────────────────────────────────────────
 

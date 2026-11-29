@@ -175,9 +175,6 @@ const LAYOUT_STELLEN = [
     ['pages/Kalender.vue', '.kronos-page-content', 'padding-bottom', 'Fußabstand der Kalenderseite'],
     ['components/kronos/KronosTopbar.vue', '.header-right', null, 'Werkzeugzeile der Kalender-Kopfzeile'],
     ['components/AppBottomNav.vue', '.dk-bottom-nav', null, 'untere Leiste'],
-    // DEV-B6: Selektor mit zwei Klassen — sonst verliert die Grundregel
-    // `display: none` gegen die eigene `display: inline-flex` des DkButton.
-    ['index.css', '.dk-topbar-symbol.dk-menue-knopf', null, 'Menü-Knopf im schmalen Fenster'],
     ['pages/Kalender.vue', '.kal-karte-titel', null, 'Monatstitel im Kartenkopf (mit der Karte)'],
 ]
 

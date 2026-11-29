@@ -453,13 +453,9 @@ test('MT-1b: der Menü-Knopf wird nirgends als Mausziel am Laptop beschrieben', 
     'auch index.css setzt das Token nirgends mehr')
 })
 
-test('MT-1b: der Menü-Knopf nimmt --control-h (40 am Zeiger, 44 am Finger)', () => {
+test('MT-1b / MENUE-WEG: der Menü-Knopf der Kopfzeile ist entfallen', () => {
   const css = ohneCssKommentare(lies('index.css'))
-  const regel = /\.dk-topbar-symbol\.dk-menue-knopf\s*\{([^}]*)\}/.exec(css)
-  assert.ok(regel, 'Grundregel `.dk-topbar-symbol.dk-menue-knopf` fehlt')
-  assert.match(regel[1], /width:\s*var\(--control-h\)/, 'Breite aus --control-h')
-  assert.match(regel[1], /height:\s*var\(--control-h\)/, 'Höhe aus --control-h')
-  assert.match(regel[1], /display:\s*none/, 'ohne Handy-Lage bleibt der Knopf aus')
+  assert.ok(!/\.dk-menue-knopf/.test(css), 'keine Regel für den entfallenen Menü-Knopf')
 })
 
 test('MT-1b: die Handy-Grenze bleibt EINE Quelle (kein neues Media im Gerüst)', () => {

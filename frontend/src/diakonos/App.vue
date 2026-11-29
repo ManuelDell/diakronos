@@ -27,17 +27,13 @@
            als einklappbares Feld IN der Seite (Kalender.vue). -->
       <AppSidebar v-if="!vollbildRahmenLos" :glocke="isVollbildMode" :collapsed="sidebarCollapsed" :theme="theme" @toggle-collapse="sidebarCollapsed = !sidebarCollapsed" @toggle-theme="toggleTheme" />
       <div class="dk-main-wrap">
-        <!-- UX3f (@suche) und UX3e (@open-menu) stehen NEBENeinander: das
-             Suchfeld oeffnet die Befehlspalette, der Menue-Knopf (nur
-             Mobil-Lage) die Schublade. -->
+        <!-- UX3f: das Suchfeld öffnet die Befehlspalette. -->
         <AppTopbar
           v-if="!isVollbildMode"
           :collapsed="sidebarCollapsed"
-          :menue-offen="menueOffen"
           :rollen-marke="rollenMarke"
           :dev-knopf="devStartZeigen && istHandyLage"
           @toggle-collapse="sidebarCollapsed = !sidebarCollapsed"
-          @open-menu="menueOeffnen"
           @suche="befehlspalette?.oeffnen()"
         >
           <!-- DEVBADGE-1: der Dev-Einschaltknopf als EINTRAG DER KOPFZEILE in
@@ -68,14 +64,8 @@
                P3-1b (W2/UXD-R20): Seiten, die ihre Adresse IM BETRIEB nur zum
                Teilen nachführen (Wiki-Artikel), schreiben sie mit
                `history.replaceState` und loesen damit keinen Routenwechsel und
-               keinen Neuaufbau aus — der Schluessel bleibt hier der Hash.
-
-               LEISTE-1: `@open-menu` geht an JEDE Seite, aber nur die
-               Vollbild-Seiten (Nachrichten) tragen einen Knopf, der es
-               auslöst — ihre eigene Kopfzeile ersetzt die App-Kopfzeile.
-               Seiten ohne `open-menu` im `defineEmits` ignorieren das
-               Ereignis still. -->
-          <component :is="currentComponent" :key="currentHash" v-if="currentComponent" @open-menu="menueOeffnen" />
+               keinen Neuaufbau aus — der Schluessel bleibt hier der Hash. -->
+          <component :is="currentComponent" :key="currentHash" v-if="currentComponent" />
           <!-- Nachladen fehlgeschlagen: verstaendliche Meldung statt ewiger
                Spinner (Dev-Befund #/planrahmen/meine-dienste, 16.10.). -->
           <div v-else-if="pageLadefehler" class="dk-screen dk-screen-enter" style="padding:40px 24px;">
@@ -134,19 +124,12 @@
       :ungelesen="nachrichtenUngelesen"
       @open-menu="menueOeffnen"
     />
-    <!-- UX3e (Entwurf A9): Menü-Schublade — nur wenn es einen Menü-Knopf gibt,
-         der sie öffnet: in der LEISTEN-Lage (`istHandyLage`). MT-1 (Manuel
-         11.11., „nur EIN Seitenmenü“): am Laptop/Desktop gibt es sie NICHT
-         mehr. Vorher stand sie bei eingeklappter Seitenleiste im DOM, geöffnet
-         von einem zweiten Hamburger der Kopfzeile — daneben lag der
-         Ausklapp-Knopf der Leiste selbst, zwei Einstiege für dasselbe Panel.
-         Eingeklappt ist der Einstieg jetzt allein `.dk-sb-collapse` in der
-         Leiste (index.css blendet den Kopfzeilen-Knopf dort aus). Damit es
-         keinen Navigationsweg ohne sichtbaren Einstieg im Tab-Ring gibt,
-         hängt das `v-if` an GENAU der Bedingung des Knopfes — seit LEISTE-1
-         auch auf Vollbild-Seiten: dort führt das ☰ der Seite (Nachrichten)
-         die Schublade, und im Assistenten gibt es keinen Menü-Knopf, also
-         öffnet ihn auch niemand. -->
+    <!-- UX3e (Entwurf A9): Menü-Schublade — nur in der LEISTEN-Lage
+         (`istHandyLage`); am Laptop/Desktop gibt es sie nicht (MT-1, „nur EIN
+         Seitenmenü“). MENUE-WEG (Manuel 29.11.): Ihr EINER Einstieg ist
+         „Mehr“ in der unteren Leiste — das ☰ der Kopfzeilen ist entfallen.
+         Wo die Leiste fehlt (Assistent, offenes Gespräch), öffnet sie
+         niemand. -->
     <AppMenueSchublade
       v-if="!vollbildRahmenLos && istHandyLage"
       :offen="menueOffen"

@@ -27,7 +27,7 @@ import { MENUE, FUSS_EINTRAEGE, sichtbareEintraege } from '../src/diakonos/menue
 import { FUSSTAB_TABS, fusstabs } from '../src/diakonos/components/fusstabs.mjs'
 import {
   schubladeMenue, sichtbarerFuss, istEintragAktiv, istTabAktiv,
-  MENUE_KNOPF_TEXT, SCHUBLADE_KOPF_TEXT, SCHUBLADE_SCHLIESSEN_TEXT,
+  SCHUBLADE_KOPF_TEXT, SCHUBLADE_SCHLIESSEN_TEXT,
 } from '../src/diakonos/components/handyMenue.mjs'
 
 const WURZEL = new URL('../src/diakonos/', import.meta.url)
@@ -315,45 +315,23 @@ test('UX3e · Schublade beschriftet ihre Ziele (N8 „beschriften statt nur Symb
   assert.match(tpl, /<template v-if="theme === 'dark'">[\s\S]{0,400}circle cx="12" cy="12" r="5"/,
     'im Dunkelmodus zeigt das Symbol die Sonne (Ziel: hell)')
   assert.match(tpl, /<span class="dk-schublade-profil-rolle">Profil<\/span>/, 'Profil ist beschriftet')
-  assert.equal(MENUE_KNOPF_TEXT, 'Menü')
   assert.equal(SCHUBLADE_KOPF_TEXT, 'Menü')
   assert.match(SCHUBLADE_SCHLIESSEN_TEXT, /schlie(ß|ss)en/i)
 })
 
 // ── 4. Der Weg hinein: Menü-Symbol oben links ──────────────────────────────
-test('UX3e · der Menü-Knopf steht links in der Kopfzeile und meldet seinen Zustand', () => {
+test('UX3e / MENUE-WEG · die Kopfzeile trägt KEINEN Menü-Knopf mehr', () => {
+  // Manuel 29.11.: „Mehr“ in der unteren Leiste ist der eine Einstieg.
   const { tpl } = teile(TOPBAR)
-  const links = tpl.slice(tpl.indexOf('dk-topbar-left'), tpl.indexOf('dk-topbar-right'))
-  // UX1g: Die Kopfzeilen-Knöpfe sind DkButtons (ghost) mit
-  // `.dk-topbar-symbol` — die Altklasse `.dk-icon-btn` gibt es nicht mehr.
-  // LEISTE-1/2: der Knopf ist der eine Baustein `MenueKnopf.vue`; die
-  // Kopfzeile reicht den Zustand hinein und nimmt das Ereignis entgegen.
-  assert.match(links, /<MenueKnopf :offen="menueOffen" @oeffnen="\$emit\('open-menu'\)" \/>/,
-    'Knopf liegt im linken Bereich und öffnet die Schublade')
-  const knopf = readFileSync(new URL('../src/diakonos/components/MenueKnopf.vue', import.meta.url), 'utf8')
-  assert.match(knopf, /class="dk-topbar-symbol dk-menue-knopf"/, 'Klassen der Sichtbarkeitsregel')
-  assert.match(knopf, /:aria-label="MENUE_KNOPF_TEXT"/, 'beschriftet für Screenreader')
-  assert.match(knopf, /:aria-expanded="offen === null \? undefined : \(offen \? 'true' : 'false'\)"/, 'sagt, ob er offen ist')
-  assert.match(knopf, /aria-haspopup="dialog"/, 'kündigt einen Dialog an')
-  // Der frühere tote Knopf (ohne Funktion, per Inline-Stil versteckt) ist weg.
+  assert.doesNotMatch(ohneKommentare(tpl), /MenueKnopf|dk-menue-knopf|open-menu/)
   assert.ok(!/style="display:none"/.test(ohneKommentare(tpl)),
-    'kein totes Inline-verstecktes Menü-Symbol mehr')
+    'kein totes Inline-verstecktes Menü-Symbol')
 })
 
-test('UX3e · Menü-Knopf sichtbar in der Mobil-Lage, versteckt am Desktop', () => {
+test('UX3e / MENUE-WEG · kein Menü-Knopf der Kopfzeile; eingeklappt führt die Leiste selbst', () => {
   const css = ohneKommentare(INDEX_CSS)
-  // Nur die Regel am SELEKTORANFANG (`.dk-menue-knopf {`), nicht
-  // `.dk-topbar-symbol.dk-menue-knopf` im Template — und mehrzeilig, denn
-  // DEV-B6 schreibt eine Deklaration je Zeile.
-  const grund = /(?:^|\})\s*\.dk-topbar-symbol\.dk-menue-knopf\s*\{([^}]*?)\}/.exec(css)
-  assert.ok(grund, 'Regel .dk-menue-knopf in index.css')
-  assert.match(grund[1], /display:\s*none/, 'am Desktop ausgeblendet (dort führt die Seitenleiste)')
-  // DEV-B6 (Manuel 09.11.; Nacharbeit 10.11.): DIESELBE Bedingung wie das
-  // Handy-Gerüst — jetzt als KLASSE `.dk-app--handy` (Quelle
-  // `composables/handyLage.mjs`, identisch mit Token `--layout-mobil`). Es
-  // gibt damit keinen eigenen 720-px-/Querformat-Block für den Knopf mehr.
-  assert.match(css, /\.dk-app--handy \.dk-topbar-symbol\.dk-menue-knopf\s*\{\s*display:\s*inline-flex/,
-    'in der Handy-Lage sichtbar (Klasse aus useHandyLage)')
+  // MENUE-WEG (Manuel 29.11.): den Knopf gibt es in KEINER Lage mehr.
+  assert.ok(!/\.dk-menue-knopf/.test(css), 'keine Regel für den entfallenen Menü-Knopf')
   // Bei eingeklappter Seitenleiste ist der Einstieg die LEISTE SELBST
   // (`.dk-sb-collapse`) — MT-1 (Manuel 11.11., „nur EIN Seitenmenü“): der
   // frühere zweite Sichtbar-Schalter `.dk-app.is-collapsed` für den
@@ -374,13 +352,8 @@ test('UX3e · Menü-Knopf sichtbar in der Mobil-Lage, versteckt am Desktop', () 
     'der Ausklapp-Knopf öffnet die Leiste')
   assert.match(css, /\.dk-sidebar \.dk-sb-top \.dk-sb-collapse\s*\{/,
     'der Ausklapp-Knopf ist als DkButton immer sichtbar; seine Form trägt eine Drei-Klassen-Regel (MT-1b2)')
-  // Trefferfläche aus dem Token (UX1c: kein Literal in der Komponente):
-  // 40 px am feinen Zeiger, 44 px am Finger (tokens.css).
-  // MT-1b: Das eigene Token `--dk-menue-knopf-h` ist entfallen — der Knopf
-  // existiert nur noch in der Handy-Lage, also gibt es keinen zweiten Zweig.
-  const masse = grund[1]
-  assert.match(masse, /width:\s*var\(--control-h\)/, 'Breite aus --control-h')
-  assert.match(masse, /height:\s*var\(--control-h\)/, 'Höhe aus --control-h')
+  // Die Trefferfläche der Steuerelemente bleibt aus dem Token: 40 px am
+  // feinen Zeiger, 44 px am Finger (tokens.css).
   const tokens = readFileSync(new URL('../src/diakonos/tokens.css', import.meta.url), 'utf8')
   assert.match(tokens, /--control-h:\s*40px/, 'Maus: 40 px')
   assert.match(tokens.slice(tokens.indexOf('@media (pointer: coarse)')), /--control-h:\s*44px/,

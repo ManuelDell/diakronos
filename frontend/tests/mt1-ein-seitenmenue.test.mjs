@@ -57,19 +57,11 @@ const APP = ohneHtmlKommentare(lies('App.vue'))
 const TOKENS = lies('tokens.css')
 
 // ── 1. CSS: EIN Sichtbar-Schalter, und zwar die Handy-Lage ────────────────
-test('MT-1 · der Kopfzeilen-Knopf hängt AUSSCHLIESSLICH an der Handy-Lage', () => {
-  const grund = block(INDEX_CSS, '.dk-topbar-symbol.dk-menue-knopf')
-  assert.ok(grund, 'Grundregel `.dk-topbar-symbol.dk-menue-knopf` fehlt (zwei Klassen — sonst gewinnt DkButton)')
-  assert.match(grund, /display:\s*none/, 'ohne Handy-Lage ist der Knopf AUS')
-
-  // Genau EINE Regel schaltet ihn sichtbar — und die trägt die Handy-Klasse.
-  assert.match(INDEX_CSS, /\.dk-app--handy \.dk-topbar-symbol\.dk-menue-knopf\s*\{\s*display:\s*inline-flex/,
-    'in der Handy-Lage sichtbar (Klasse aus useHandyLage)')
-  const sichtbar = [...INDEX_CSS.matchAll(/([^{}]*\.dk-topbar-symbol\.dk-menue-knopf[^{}]*)\{([^}]*)\}/g)]
-    .filter((m) => /display:\s*(inline-)?flex/.test(m[2]))
-    .map((m) => m[1].trim())
-  assert.deepEqual(sichtbar, ['.dk-app--handy .dk-topbar-symbol.dk-menue-knopf'],
-    'genau EINE Sichtbar-Regel (Handy-Lage) — sonst gibt es wieder zwei Einstiege')
+test('MT-1 / MENUE-WEG · es gibt KEINEN Kopfzeilen-Knopf mehr (auch nicht am Handy)', () => {
+  // Manuel 29.11.: In der Handy-Lage ist „Mehr“ in der unteren Leiste der
+  // eine Einstieg in die Schublade; das ☰ der Kopfzeile ist entfallen.
+  assert.ok(!/\.dk-menue-knopf/.test(INDEX_CSS.replace(/\/\*[\s\S]*?\*\//g, '')),
+    'keine Regel für den entfallenen Menü-Knopf')
 })
 
 test('MT-1 · eingeklappte Leiste zeigt KEINEN Hamburger mehr (Befund)', () => {
@@ -124,14 +116,10 @@ test('MT-1 · die Schublade liegt nur in der Handy-Lage im DOM', () => {
     'die Schublade hängt nicht mehr an der eingeklappten Leiste')
 })
 
-test('MT-1 · Kopfzeilen-Knopf bedient die Schublade weiter (Handy unverändert)', () => {
-  const links = TOPBAR.slice(TOPBAR.indexOf('dk-topbar-left'), TOPBAR.indexOf('dk-topbar-right'))
-  // LEISTE-1/2: der Knopf ist der eine Baustein `MenueKnopf.vue`.
-  assert.match(links, /<MenueKnopf :offen="menueOffen" @oeffnen="\$emit\('open-menu'\)" \/>/,
-    'Knopf steht links in der Kopfzeile und öffnet die Schublade')
-  assert.match(lies('components/MenueKnopf.vue'), /class="dk-topbar-symbol dk-menue-knopf"/,
-    'der Baustein trägt die Klassen der Sichtbarkeitsregel')
-  assert.match(APP, /@open-menu="menueOeffnen"/, 'App.vue nimmt das Ereignis an')
+test('MT-1 / MENUE-WEG · die Schublade öffnet „Mehr“ der unteren Leiste, nicht die Kopfzeile', () => {
+  assert.doesNotMatch(TOPBAR, /MenueKnopf|open-menu/, 'die Kopfzeile trägt wieder einen Menü-Knopf')
+  assert.match(APP, /<AppBottomNav[\s\S]{0,400}@open-menu="menueOeffnen"/, 'App.vue nimmt „Mehr“ der Leiste an')
+  assert.equal((APP.match(/@open-menu=/g) || []).length, 1, 'genau EIN Einstieg in die Schublade')
 })
 
 // ── 3. Alle Seiten: kein zweiter Einstieg irgendwo ────────────────────────
@@ -154,7 +142,7 @@ test('MT-1 · keine Seite baut eine zweite Seitenleiste oder einen eigenen Menü
     // LEISTE-1/2: Der Knopf selbst ist EIN Baustein (`MenueKnopf.vue`), den
     // die Kopfzeile und die Vollbild-Seiten ohne Kopfzeile einsetzen.
     return rel !== 'App.vue' && rel !== 'components/AppTopbar.vue' && rel !== 'components/AppSidebar.vue'
-      && rel !== 'components/AppMenueSchublade.vue' && rel !== 'components/MenueKnopf.vue'
+      && rel !== 'components/AppMenueSchublade.vue'
   })
   assert.ok(seiten.length > 20, 'Seiten gefunden (Dashboard, Gruppen, Kalender, Mitglieder, Dienste …)')
   for (const pfad of seiten) {

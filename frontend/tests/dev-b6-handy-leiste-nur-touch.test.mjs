@@ -295,7 +295,7 @@ for (const breite of [702, 700, 400]) {
         `Maus bei ${breite} px erfüllt die Leisten-Bedingung NICHT`)
       // Seitenleiste (Weg zur Navigation) und Menü-Knopf stehen bereit.
       assert.ok($(ctx.host, 'aside.dk-sidebar'), 'Seitenleiste steht bereit')
-      assert.ok($(ctx.host, 'header.dk-topbar .dk-menue-knopf'), 'Menü-Knopf in der Kopfzeile')
+      assert.equal($(ctx.host, 'header.dk-topbar .dk-menue-knopf'), null, 'MENUE-WEG: kein ☰ in der Kopfzeile')
       // DEV-B6 (Nacharbeit): Die App-Hülle trägt die Gerüst-Klasse NICHT —
       // gemessen am gerenderten DOM (die Attrappe rechnet die Abfrage aus).
       const huelle = $(ctx.host, '.dk-app')
@@ -330,12 +330,9 @@ test('DEV-B6: der Menü-Knopf ist am Desktop auch dann aus, wenn DkButton ihn an
   // `display: inline-flex` (eine Klasse). Eine Grundregel mit EINER Klasse
   // (`.dk-menue-knopf`) verliert dagegen — der Knopf stand bei 1440 px im Bild.
   const css = geruestCss().index
-  const grund = /(?:^|\})\s*\.dk-topbar-symbol\.dk-menue-knopf\s*\{([^}]*?)\}/.exec(css)
-  assert.ok(grund, 'Grundregel `.dk-topbar-symbol.dk-menue-knopf` (zwei Klassen) fehlt')
-  assert.match(grund[1], /display:\s*none/,
-    'die Ausblend-Regel muss zwei Klassen tragen (sonst gewinnt DkButton)')
-  assert.ok(!/(?:^|\n)\.dk-menue-knopf\s*\{/.test(css.replace(/\.dk-topbar-symbol\.dk-menue-knopf/g, '')),
-    'keine konkurrierende Regel mit nur einer Klasse')
+  // MENUE-WEG (Manuel 29.11.): Den Knopf gibt es nicht mehr — also auch keine
+  // Regel, die verlieren könnte.
+  assert.ok(!/\.dk-menue-knopf/.test(css), 'keine Regel für den entfallenen Menü-Knopf')
   // Und der Verweis auf den Zustand in App.vue: die Schublade hängt NUR an
   // der Handy-Lage (MT-1, Manuel 11.11. „nur EIN Seitenmenü“) — nicht mehr an
   // `sidebarCollapsed`; dort ist der Ausklapp-Knopf der Leiste der Einstieg.
@@ -499,7 +496,9 @@ test('DEV-B6: die App-Hülle trägt die Gerüst-Klasse nur in der Handy-Lage', a
         `${breite}×${hoehe} ${grob ? 'grob' : 'fein'}: Klasse ${erwartet ? 'da' : 'nicht da'}`)
       // Schublade und Menü-Knopf: Weg zur Navigation in JEDER Lage
       // (Handy-Lage über den Kopfzeilen-Knopf, sonst die Seitenleiste).
-      assert.ok($(ctx.host, 'header.dk-topbar .dk-menue-knopf'), 'Menü-Knopf steht bereit')
+      // MENUE-WEG (Manuel 29.11.): das ☰ der Kopfzeile ist entfallen — in der
+      // Handy-Lage führt „Mehr“ der unteren Leiste in die Schublade.
+      assert.equal($(ctx.host, 'header.dk-topbar .dk-menue-knopf'), null, 'kein ☰ in der Kopfzeile')
     } finally { ctx.ende() }
   }
 })

@@ -1,18 +1,9 @@
 <template>
   <header class="dk-topbar">
     <div class="dk-topbar-left">
-      <!-- UX3e (Entwurf A8): Menü-Symbol OBEN LINKS öffnet die Schublade mit
-           der vollständigen Navigation. MT-1 (Manuel 11.11.): Es gehört
-           AUSSCHLIESSLICH zur Handy-Lage. Am Laptop/Desktop gibt es genau EINEN
-           Einstieg zur Navigation — die Seitenleiste selbst; eingeklappt ist
-           das ihr eigener Ausklapp-Knopf oben in der Leiste (S4/N5). Vorher
-           zeigte die Kopfzeile bei eingeklappter Leiste zusätzlich einen
-           Hamburger, der ein ZWEITES, identisches Panel öffnete; damit standen
-           beide Einstiege nebeneinander und der Hamburger lag direkt neben der
-           Überschrift. Die Sichtbarkeit regelt index.css: Grundregel `none`,
-           an nur noch `.dk-app--handy`. -->
-      <MenueKnopf :offen="menueOffen" @oeffnen="$emit('open-menu')" />
-
+      <!-- MENUE-WEG (Manuel 29.11.): Hier stand das ☰ der Handy-Lage. Die
+           untere Leiste führt mit „Mehr“ in dieselbe Schublade — ein
+           Einstieg, nicht zwei. -->
       <!-- Zurück (UX1f): ein Weg der Kopfzeile, kein Alt-Knopf — dieselbe
            Gestaltung wie die übrigen ghost-Knöpfe (Symbol + Wort, N8), aber in
            der Höhe der Kopfzeilenknöpfe (md statt sm). -->
@@ -100,8 +91,6 @@
 </template>
 
 <script setup>
-// LEISTE-1/2: der eine Menü-Knopf (auch auf Vollbild-Seiten verwendet).
-import MenueKnopf from './MenueKnopf.vue'
 import { computed } from 'vue'
 import { currentPageName, navigate } from '../router.js'
 import { rollenMarke } from '../composables/useBereichskopf.js'
@@ -120,9 +109,6 @@ import { useSession } from '../composables/useSession.js'
 
 const props = defineProps({
   collapsed: Boolean,
-  // UX3e: Zustand des Menü-Knopfes (`aria-expanded`) — er muss sagen, ob die
-  // Schublade offen ist, sonst kündigt er sie falsch an (Prinzip N4/S4).
-  menueOffen: { type: Boolean, default: false },
   // A10: Abzeichen neben dem Titel am Handy („Moderator“) — LEER, wenn die
   // Seite kein Recht gemeldet hat (dann gibt es kein Abzeichen und keinen
   // Platz dafür, Karte A10).
@@ -133,7 +119,7 @@ const props = defineProps({
   devKnopf: { type: Boolean, default: false },
 })
 // UX3f: `suche` öffnet die Befehlspalette (der Klick auf das Suchfeld).
-defineEmits(['toggle-collapse', 'open-menu', 'suche'])
+defineEmits(['toggle-collapse', 'suche'])
 
 const page = currentPageName
 

@@ -40,13 +40,10 @@ test('LEISTE-2 · K1: #/kalender läuft Vollbild mit Seitenleiste, Unterseiten n
   }
 })
 
-test('LEISTE-2 · K2: ☰ im Handy-Kopf des Kalenders öffnet die Schublade der App', () => {
+test('LEISTE-2 · K2 / MENUE-WEG: der Handy-Kopf des Kalenders trägt KEIN ☰ mehr', () => {
+  // Manuel 29.11.: Die untere Leiste führt mit „Mehr“ in die Schublade — ein
+  // zweiter Einstieg im Kopf entfällt auf allen Handy-Seiten.
   const seite = lies('pages/Kalender.vue')
-  const tpl = seite.slice(0, seite.indexOf('<script'))
-  const schmal = tpl.slice(tpl.indexOf('<template v-if="istSchmal">'), tpl.indexOf('<KalenderPruefZeile'))
-  assert.match(schmal, /<MenueKnopf @oeffnen="\$emit\('open-menu'\)" \/>/,
-    'kein Menü-Knopf im Handy-Kopf des Kalenders (der eine Baustein MenueKnopf.vue)')
-  assert.ok(schmal.indexOf('<MenueKnopf') < schmal.indexOf('<KalenderKopfMobil'),
-    'der Menü-Knopf steht nicht VOR dem Kalender-Kopf')
-  assert.match(seite, /defineEmits\(\['open-menu'\]\)/, 'Kalender meldet `open-menu` nicht an')
+  assert.doesNotMatch(seite, /MenueKnopf/, 'das ☰ steht wieder im Kalender-Kopf')
+  assert.doesNotMatch(seite, /open-menu/, 'Kalender meldet kein `open-menu` mehr')
 })
