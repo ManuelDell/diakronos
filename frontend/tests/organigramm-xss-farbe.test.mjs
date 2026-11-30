@@ -63,6 +63,7 @@ const useLadeSkelett = (laedt) => ({ skelettSichtbar: laedt });
 // genuegen, weil dieser Test nur die reinen Ausgabe-Funktionen prueft.
 const defineProps = () => ({});
 const defineExpose = () => {};
+const defineEmits = () => () => {};
 const defineAsyncComponent = () => ({});
 const OrgChart = function () {};
 const apiCall = async () => ({});
@@ -84,6 +85,7 @@ const computed = (f) => ({ get value() { return f() } });
 const onMounted = () => {};
 const defineProps = () => ({});
 const defineExpose = () => {};
+const defineEmits = () => () => {};
 const watch = () => {};
 const useLadeSkelett = (laedt) => ({ skelettSichtbar: laedt });
 const navigate = () => {};

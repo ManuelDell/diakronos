@@ -27,11 +27,17 @@ test('DEV-1 · Bereichs-Ansicht bietet „Neue Gruppe/Untergruppe“ im Seitenko
   assert.match(bereich, /<DkPageHeader[\s\S]*?<template #actions>/,
     'Bereich: der Seitenkopf hat einen Aktionen-Bereich')
   // UX2h: Knopftexte sind Verben („anlegen“) — kein „+ Neue …“ mehr.
-  assert.match(bereich, /Gruppe anlegen/, 'Bereich: Knopf „Gruppe anlegen“')
-  assert.match(bereich, /Untergruppe anlegen/, 'Bereich: Knopf „Untergruppe anlegen“')
-  assert.match(bereich, /rechte\.canCreateAny/, 'Bereich: Knopf hängt an den Server-Rechten')
-  assert.match(bereich, /rechte\.canCreateGruppe/, 'Bereich: „Neue Gruppe“ hängt am Einzelrecht')
-  assert.match(bereich, /rechte\.canCreateUntergruppe/, 'Bereich: „Neue Untergruppe“ hängt am Einzelrecht')
+  // ANGEPASST (GRUPPEN-LEER, Manuel 30.11.): EIN Knopf „Anlegen“; was er
+  // anbietet, entscheidet `anlegeEintraege` aus den Server-Rechten
+  // (Dienstbereich · Gruppe · Untergruppe) — die Texte stehen in ANLEGE_TEXTE.
+  assert.match(bereich, /anlegeEintraege\(rechte\.value,/, 'Bereich: Auswahl hängt an den Server-Rechten')
+  const logik = read('composables/gruppenAnlegen.mjs')
+  for (const text of ['Dienstbereich anlegen', 'Gruppe anlegen', 'Untergruppe anlegen']) {
+    assert.ok(logik.includes(`'${text}'`), `Eintrag „${text}“`)
+  }
+  for (const recht of ['canCreateDienstbereich', 'canCreateGruppe', 'canCreateUntergruppe']) {
+    assert.match(logik, new RegExp(`r\\.${recht} === true`), `${recht} entscheidet einzeln`)
+  }
 })
 
 test('DEV-1 · der Anlege-Dialog ist derselbe wie im Organigramm (geteilter Baustein)', () => {

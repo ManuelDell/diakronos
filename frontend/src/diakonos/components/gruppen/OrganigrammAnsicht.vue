@@ -17,9 +17,8 @@
         <div v-if="ladeSichtbar" class="org-zustand"><DkSpinner text="Organigramm wird geladen" /></div>
 
         <div v-else-if="nodes.length <= 1" class="org-leer">
-            <DkEmpty title="Noch keine Gruppen vorhanden"
-                     text="Sobald Gruppen angelegt sind, erscheint hier die Struktur der Gemeinde."
-                     icon="🌳" />
+            <!-- GRUPPEN-LEER: derselbe Platzhalter wie in der Liste. -->
+            <GruppenKonzept :eintraege="konzeptEintraege" @anlegen="$emit('anlegen', $event)" />
         </div>
 
         <div
@@ -161,10 +160,10 @@ import DkButton from '../ui/DkButton.vue'
 import DkDialog from '../ui/DkDialog.vue'
 import { baueTreffzeit, WOCHENTAGE } from '../../composables/treffzeit.mjs'
 // DEV-1: Methode und Feldnamen der drei Anlege-Aufrufe aus EINER Quelle.
-import { anlegeAufruf } from '../../composables/gruppenAnlegen.mjs'
+import { anlegeAufruf, anlegenRechte, anlegeEintraege } from '../../composables/gruppenAnlegen.mjs'
+import GruppenKonzept from './GruppenKonzept.vue'
 import DkField from '../ui/DkField.vue'
 import DkSelect from '../ui/DkSelect.vue'
-import DkEmpty from '../ui/DkEmpty.vue'
 import DkSpinner from '../ui/DkSpinner.vue'
 import { useLadeSkelett } from '../../composables/useLadeSkelett.js'
 
@@ -176,6 +175,9 @@ const props = defineProps({
     // Seitenkopf entfällt dann.
     embedded: { type: Boolean, default: false },
 })
+
+// GRUPPEN-LEER: der Platzhalter meldet den ersten Schritt an den Rahmen.
+defineEmits(['anlegen'])
 
 const loading = ref(true)
 // UX2d3a: Anzeige erst nach 300 ms (kein Flackern bei schneller Antwort).
@@ -190,6 +192,13 @@ function roherName(node) {
   if (!node) return ''
   return node.raw_name || node.id || ''
 }
+
+// GRUPPEN-LEER: was der Platzhalter anbietet — dieselbe Regel wie der Knopf
+// „Anlegen“ im Seitenkopf (Berechtigung + vorhandenes Übergeordnetes).
+const konzeptEintraege = computed(() => anlegeEintraege(anlegenRechte(perms.value), {
+    dienstbereiche: nodes.value.filter(n => n.type === 'dienstbereich'),
+    gruppen: nodes.value.filter(n => n.type === 'gruppe'),
+}))
 
 const hasEditableGroups = computed(() => perms.value.can_edit_ids?.length > 0)
 
@@ -569,6 +578,8 @@ async function loadData() {
 }
 
 onMounted(loadData)
+// GRUPPEN-LEER: der Rahmen lädt nach dem Anlegen die sichtbare Ansicht neu.
+defineExpose({ reload: loadData })
 
 /**
  * N13: das Organigramm ist jetzt eine Ansicht INNERHALB der Seite Gruppen.

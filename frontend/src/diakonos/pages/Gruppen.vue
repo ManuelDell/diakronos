@@ -151,12 +151,13 @@
         </div>
       </section>
 
-      <!-- OP-UI-19/S10: gar keine Gruppen sichtbar (dritter Leerfall). -->
-      <DkEmpty
+      <!-- OP-UI-19/S10: gar keine Gruppen sichtbar (dritter Leerfall).
+           GRUPPEN-LEER (Manuel 30.11.): statt eines Satzes erklärt der
+           Platzhalter die drei Ebenen und bietet den ersten Schritt an. -->
+      <GruppenKonzept
         v-if="!loading && meineGruppen.length === 0 && !(isAdmin && alleGruppenFlach.length > 0)"
-        icon="👥"
-        title="Noch keine Gruppe sichtbar"
-        text="Sobald du einer Gruppe zugeordnet bist oder eine eigene Gruppe entsteht, erscheint sie hier."
+        :eintraege="konzeptEintraege"
+        @anlegen="konzeptAnlegen"
       />
 
     </template>
@@ -172,7 +173,7 @@ import { showToast } from '../composables/useToast.js'
 import { adresseSchreiben, zustandAusAdresse, pfadOhneAbfrage } from '../composables/listenzustand.mjs'
 import { chipsAus, filtereNachChip } from '../composables/filterChips.mjs'
 // DEV-1: Bereichszahl für die Chip-Zeilen (Befund DMB-c6f79cf0f5c6).
-import { bereicheAus } from '../composables/gruppenAnlegen.mjs'
+import { bereicheAus, anlegenRechte, anlegeEintraege } from '../composables/gruppenAnlegen.mjs'
 import DkButton from '../components/ui/DkButton.vue'
 import DkEmpty from '../components/ui/DkEmpty.vue'
 import DkFilterChips from '../components/ui/DkFilterChips.vue'
@@ -180,12 +181,15 @@ import DkFilterChips from '../components/ui/DkFilterChips.vue'
 import DkAktionen from '../components/ui/DkAktionen.vue'
 import DkSkelett from '../components/ui/DkSkelett.vue'
 import GruppeAnlegenDialog from '../components/gruppen/GruppeAnlegenDialog.vue'
+import GruppenKonzept from '../components/gruppen/GruppenKonzept.vue'
 // ON-0b: EIN Standardwert für alle farbfähigen Datensätze (vorher standen
 // hier '#667eea', in KalenderVerwaltung '#3b82f6' — zwei Wahrheiten).
 import { STANDARD_FARBE } from '../../shared/sichere-ausgabe.js'
 
 // Im Gruppen-Bereich eingebettet: eigener Kopf entfällt.
-defineProps({ embedded: { type: Boolean, default: false } })
+const props = defineProps({ embedded: { type: Boolean, default: false } })
+// GRUPPEN-LEER: im Bereichs-Rahmen öffnet der RAHMEN den Anlege-Dialog.
+const emit = defineEmits(['anlegen'])
 
 const loading = ref(true)
 // UX2d2: Platzhalter erst nach 300 ms — schnelle Antworten flackern nicht.
@@ -301,6 +305,14 @@ onMounted(() => {
 })
 // DEV-1: der Bereichs-Rahmen lädt die Liste nach dem Anlegen neu (der Dialog
 // sitzt im Seitenkopf des Rahmens, die Daten gehören aber hierher).
+// GRUPPEN-LEER: was der Platzhalter als ersten Schritt anbietet.
+const konzeptEintraege = computed(() => anlegeEintraege(anlegenRechte(perms.value),
+  { dienstbereiche: alleDienstbereiche.value, gruppen: alleGruppenNamen.value }))
+function konzeptAnlegen(typ) {
+  if (props.embedded) emit('anlegen', typ)
+  else openCreate(typ)
+}
+
 defineExpose({ reload: loadData })
 
 /* ── UX2e · Aktionsmenü „⋯" an jeder Gruppe (Entwurf B1, N6/K4) ─────────────

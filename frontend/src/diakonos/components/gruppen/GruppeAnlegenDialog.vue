@@ -22,7 +22,16 @@
       >
         <input v-bind="feld.feldProps" type="text" placeholder="Name eingeben" />
       </DkField>
-      <DkField v-if="form.typ === 'gruppe'" label="Dienstbereich" required :error="fehler.parent">
+      <!-- GRUPPEN-LEER: ein Dienstbereich hat kein Übergeordnetes — nur Name
+           und (freiwillig) Farbe, wie im Organigramm-Dialog. -->
+      <DkField v-if="form.typ === 'dienstbereich'" label="Farbe (optional)"
+        help="Farbe im Farbwähler aussuchen — gespeichert wird ein Hex-Wert.">
+        <div class="gr-farbwahl">
+          <input v-model="form.farbe" type="color" class="gr-farbwahl-feld" aria-label="Farbe des Dienstbereichs" />
+          <span class="gr-farbwahl-wert">{{ form.farbe || 'Standardfarbe' }}</span>
+        </div>
+      </DkField>
+      <DkField v-else-if="form.typ === 'gruppe'" label="Dienstbereich" required :error="fehler.parent">
         <DkSelect v-model="form.parent" :options="dienstbereichOptionen" placeholder="Bitte wählen" />
       </DkField>
       <DkField v-else label="Gruppe" required :error="fehler.parent">
@@ -70,12 +79,13 @@ const props = defineProps({
 const emit = defineEmits(['update:modelValue', 'angelegt'])
 
 const sending = ref(false)
-const form = ref({ typ: props.typ, name: '', parent: '' })
+const form = ref({ typ: props.typ, name: '', parent: '', farbe: '' })
 // OP-UI-5/UXD-R22: der Knopf bleibt aktiv; der Klick prüft und benennt das
 // fehlende Feld, statt stumm nichts zu tun (vorher `:disabled`).
 const fehler = ref({ name: '', parent: '' })
 
-const titel = computed(() => (form.value.typ === 'untergruppe' ? 'Neue Untergruppe' : 'Neue Gruppe'))
+const TITEL = { dienstbereich: 'Neuer Dienstbereich', gruppe: 'Neue Gruppe', untergruppe: 'Neue Untergruppe' }
+const titel = computed(() => TITEL[form.value.typ] || TITEL.gruppe)
 
 // UX2f: Der Name ist Pflicht und höchstens 140 Zeichen lang (dieselbe Grenze,
 // die das Feld früher über maxlength hatte — jetzt mit Meldung statt stillem
@@ -90,7 +100,7 @@ const gruppenOptionen = computed(() =>
 // Beim Öffnen frisch beginnen; der Typ kommt vom angeklickten Knopf.
 watch(() => [props.modelValue, props.typ], ([offen]) => {
   if (!offen) return
-  form.value = { typ: props.typ, name: '', parent: '' }
+  form.value = { typ: props.typ, name: '', parent: '', farbe: '' }
   fehler.value = { name: '', parent: '' }
 })
 
@@ -105,7 +115,7 @@ function pruefe() {
   const nächste = { name: '', parent: '' }
   // UX2f: dieselben Regeln und Texte wie am Feld (eine Quelle).
   nächste.name = regelName(f.name, f)
-  if (!f.parent) {
+  if (f.typ !== 'dienstbereich' && !f.parent) {
     nächste.parent = f.typ === 'untergruppe'
       ? 'Bitte eine Gruppe wählen.'
       : 'Bitte einen Dienstbereich wählen.'
@@ -145,4 +155,7 @@ async function submit() {
 
 <style scoped>
 .gr-formular { display: flex; flex-direction: column; gap: var(--sp-3); }
+.gr-farbwahl { display: flex; align-items: center; gap: var(--sp-3); }
+.gr-farbwahl-feld { width: var(--control-h-lg); height: var(--control-h); padding: 0; border: 0; background: transparent; }
+.gr-farbwahl-wert { color: var(--muted); font-size: var(--fs-sm); }
 </style>

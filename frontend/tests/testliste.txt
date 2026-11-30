@@ -1133,3 +1133,4 @@ tests/asvs2-passwort-aendern.test.mjs
 # Schritt „Module“ entfallen).
 tests/einr1-*.test.mjs
 tests/einst-ordnung-*.test.mjs
+tests/gruppen-leer-*.test.mjs
