@@ -346,20 +346,23 @@ test('UX1h/H2 Ressourcen: „Buchen“ ist der eine gefüllte Knopf, „Buchung 
   // Moderations-Freigabe ist Arbeit des Moderators, nicht die Seitenhauptaktion.
   assert.doesNotMatch(text, /variant="primary"\s+size="md"\s+@click="approve/,
     'die Freigabe-Knöpfe der Anfragen sind secondary')
-  // Der Leerzustand wiederholt „Buchen“ abgestuft (kein zweiter Primary).
-  const leer = text.slice(text.indexOf('<DkEmpty'), text.indexOf('<!-- Offene Anfragen'))
-  assert.match(leer, /variant="ghost"[^>]*@click="openBookingModal\(\)"/,
-    'der Leerzustand bietet „Buchen“ als ghost an')
+  // RESS-ZUGANG (30.11.): Ohne Ressource gibt es nichts zu buchen — der
+  // Leerzustand bietet KEIN „Buchen“ mehr an und bleibt ohne Primärknopf.
+  const leer = text.slice(text.indexOf('<DkEmpty'), text.indexOf('</DkEmpty>'))
+  assert.doesNotMatch(leer, /openBookingModal\(\)/, 'der Leerzustand darf nicht „Buchen“ anbieten')
+  assert.doesNotMatch(leer, /variant="primary"/, 'kein Primärknopf im Leerzustand')
 })
 
 test('UX1h/H2 Ressourcen: „Buchen“ hängt nicht am Admin-Recht', () => {
   const text = lies(`${P}pages/Ressourcen.vue`)
   const kopf = text.slice(text.indexOf('<DkPageHeader'), text.indexOf('<!-- Toolbar'))
-  assert.match(kopf, /v-if="darfBuchen" variant="primary"/,
+  assert.match(kopf, /v-if="kannBuchen" variant="primary"/,
     'der gefüllte Knopf muss das Anmeldekonto prüfen, nicht isAdmin — '
     + 'sonst fehlt normalen Mitgliedern der einzige Weg zu einer Buchung')
   assert.match(text, /const darfBuchen = computed\(\(\) => !!user\.value\)/,
     'darfBuchen ist nicht definiert')
+  assert.match(text, /const kannBuchen = computed\(\(\) => darfBuchen\.value && resources\.value\.length > 0\)/,
+    'kannBuchen = Konto UND mindestens eine Ressource')
 })
 
 test('UX1h/H2 Registrierung: „Neuer Link“ ist der Primärknopf, Zeilen sind secondary', () => {

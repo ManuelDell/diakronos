@@ -1134,3 +1134,4 @@ tests/asvs2-passwort-aendern.test.mjs
 tests/einr1-*.test.mjs
 tests/einst-ordnung-*.test.mjs
 tests/gruppen-leer-*.test.mjs
+tests/ress-zugang-*.test.mjs

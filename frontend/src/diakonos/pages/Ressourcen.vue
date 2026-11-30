@@ -25,7 +25,14 @@
           <IconCalendarCheck class="dk-icon-sm" />
           Meine Buchungen
         </DkButton>
-        <DkButton v-if="darfBuchen" variant="primary" @click="openBookingModal()">
+        <!-- RESS-ZUGANG (Manuel 30.11.): Die Verwaltungsseite hatte keinen
+             Weg aus der Oberfläche. Wer Ressourcen pflegen darf (dieselben
+             Rollen wie `_require_ressourcen_verwalter`), bekommt den Verweis. -->
+        <DkButton v-if="isModerator" as="a" variant="secondary" href="#/ressourcen/verwalten" data-test="rs-verwalten">
+          Verwalten
+        </DkButton>
+        <!-- Ohne Ressource gibt es nichts zu buchen — dann kein Knopf. -->
+        <DkButton v-if="kannBuchen" variant="primary" @click="openBookingModal()">
           <IconCalendar class="dk-icon-sm" />
           Buchen
         </DkButton>
@@ -189,15 +196,15 @@
           :title="filterAktiv ? 'Keine Ressource gefunden' : 'Noch keine Ressource angelegt'"
           :text="filterAktiv
             ? 'Passe den Filter an oder suche nach einem anderen Begriff.'
-            : 'Sobald Räume, Fahrzeuge oder Gegenstände erfasst sind, erscheinen sie hier.'"
+            : leerText"
           class="rs-leer"
         >
           <DkButton v-if="filterAktiv" variant="ghost" size="md" @click="filterZuruecksetzen">Filter zurücksetzen</DkButton>
-          <!-- UX1h (S1): Der Leerzustand beschreibt eine Lage statt einer
-               Handlung — sein Knopf ist abgestuft (ghost) und damit kein
-               zweiter Primärknopf neben „Buchen“ im Seitenkopf. -->
-          <DkButton v-else-if="darfBuchen" variant="ghost" size="md" @click="openBookingModal()">
-            <IconCalendar class="dk-icon-sm" /> Buchen
+          <!-- RESS-ZUGANG: Ohne Ressource kein „Buchen“. Wer anlegen darf,
+               bekommt hier den Weg dorthin (abgestuft, kein zweiter
+               Primärknopf); alle anderen lesen, wer das tut. -->
+          <DkButton v-else-if="isModerator" as="a" variant="secondary" size="md" href="#/ressourcen/verwalten" data-test="rs-leer-anlegen">
+            Ressource anlegen
           </DkButton>
         </DkEmpty>
 
@@ -944,6 +951,12 @@ const filteredCount = computed(() => filteredResources.value.length)
  * Trefferzahl stehen (sie beschreibt dann die Auswahl, nicht den Bestand).
  */
 /** Ist ein Filter gesetzt? (entscheidet zwischen „nichts gefunden“ und „nichts da“) */
+// RESS-ZUGANG: buchen lässt sich nur, was es gibt.
+const kannBuchen = computed(() => darfBuchen.value && resources.value.length > 0)
+const leerText = computed(() => isModerator.value
+  ? 'Lege Räume, Fahrzeuge oder Gegenstände an — danach lassen sie sich buchen.'
+  : 'Räume, Fahrzeuge und Gegenstände legt die Ressourcenverwaltung oder der Administrator an. '
+    + 'Sobald es welche gibt, erscheinen sie hier.')
 const filterAktiv = computed(() => !istAlle(typeFilter.value) || !!String(searchQuery.value || '').trim())
 
 /** OP-UI-19: Weg zurück aus einem leeren Suchergebnis. */

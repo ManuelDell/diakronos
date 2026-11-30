@@ -40,7 +40,9 @@
           data-hv-leer
           icon="👤"
           title="Noch keine/r eingetragen"
-          text="Den ersten Hauptverantwortlichen setzt der Administrator."
+          :text="darfHv
+            ? 'Setze die Person ein, die diese Gruppe hauptverantwortlich leitet.'
+            : 'Den ersten Hauptverantwortlichen setzt der Administrator.'"
         />
         <ul v-else class="gr-rollen-liste">
           <li v-for="(e, i) in geordnet.hv" :key="'hv-' + schluessel(e, i)" class="gr-rollen-eintrag">
@@ -54,8 +56,10 @@
         <p id="gr-rollen-hv-hinweis" class="gr-rollen-erklaerung">{{ HV_HINWEIS }}</p>
 
         <div v-if="darfHv" class="gr-rollen-aktionen">
-          <DkButton variant="secondary" size="md" @click="hvDialogOeffnen">
-            HV-Amt übertragen
+          <!-- HV-ERST (Manuel 30.11.): Ohne amtierenden HV wird nichts
+               „übertragen“ — der Knopf sagt, was er tut. -->
+          <DkButton variant="secondary" size="md" data-test="hv-knopf" @click="hvDialogOeffnen">
+            {{ hvErst ? 'Hauptverantwortliche/n einsetzen' : 'HV-Amt übertragen' }}
           </DkButton>
         </div>
       </section>
@@ -183,7 +187,7 @@
     </template>
 
     <!-- ── HV-Amt übertragen: Sicherheitsabfrage ─────────────────────── -->
-    <DkDialog v-model="hvDialog" title="HV-Amt übertragen" size="md">
+    <DkDialog v-model="hvDialog" :title="hvErst ? 'Hauptverantwortliche/n einsetzen' : 'HV-Amt übertragen'" size="md">
       <div class="gr-hv">
         <p class="gr-hv-text">
           <template v-if="geordnet.hv.length">
@@ -192,7 +196,7 @@
           </template>
           <template v-else>
             Diese Gruppe hat noch keine/n Hauptverantwortliche/n — du setzt die
-            erste Person ein.
+            erste Person ein. Das kannst auch du selbst sein.
           </template>
         </p>
         <p class="gr-hv-erklaerung" data-hv-erklaerung>{{ HV_HINWEIS }}</p>
@@ -215,6 +219,10 @@
           </div>
         </DkField>
 
+        <!-- HV-ERST: Die Sicherheitsabfrage schützt ein BESTEHENDES Amt. Beim
+             ersten Festlegen wird niemandem etwas genommen — keine Tipp-Probe,
+             keine Frage nach der bisherigen Person. -->
+        <template v-if="!hvErst">
         <DkField :label="`Zur Bestätigung den Namen eintippen${hvPerson ? ': ' + hvPerson.name : ''}`">
           <input
             v-model="hvBestaetigung"
@@ -232,6 +240,7 @@
         </p>
 
         <DkCheckbox v-model="alterHvWirdMv" label="Bisherige/r HV wird Mitverantwortliche/r" />
+        </template>
       </div>
 
       <template #footer>
@@ -241,7 +250,7 @@
           :disabled="!hvBereit || busy === 'hv'"
           :loading="busy === 'hv'"
           @click="hvUebertragenJetzt"
-        >HV-Amt übertragen</DkButton>
+        >{{ hvErst ? 'Einsetzen' : 'HV-Amt übertragen' }}</DkButton>
       </template>
     </DkDialog>
   </div>
@@ -537,7 +546,9 @@ const hvPruefung = computed(() => hvUebertragenPruefen({
   name: hvPerson.value?.name || '',
   eingabe: hvBestaetigung.value,
 }))
-const hvBereit = computed(() => hvPruefung.value.ok)
+/** HV-ERST: Die Gruppe hat noch keinen HV — festlegen statt übertragen. */
+const hvErst = computed(() => geordnet.value.hv.length === 0)
+const hvBereit = computed(() => hvErst.value ? Boolean(hvPerson.value?.benutzer) : hvPruefung.value.ok)
 
 const hvPruefungText = computed(() => {
   if (!hvPerson.value) return 'Wähle zuerst die neue Person.'
