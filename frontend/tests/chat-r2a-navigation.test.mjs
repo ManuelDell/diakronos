@@ -161,18 +161,19 @@ function einstellungsAbschnitte() {
   return treffer.map((m) => ({ id: m[1], label: m[2], href: m[3], seite: m[4], gruppe: m[5] }))
 }
 
-test('CHAT-R2a · Einstellungen: Abschnitt „Personenverwaltung“ in der Gruppe „Datenschutz“', () => {
+// ANGEPASST (EINST-ORDNUNG, Manuel 30.11.): neue Gruppenordnung der Einstellungen.
+test('CHAT-R2a · Einstellungen: Abschnitt „Personenverwaltung“ in der Gruppe „Personen & Zugang“', () => {
   const quelle = lies('pages/Einstellungen.vue')
   const flach = quelle.replace(/\s+/g, ' ')
   // Genau EIN Abschnitt — nicht zwei halbe Wege.
   assert.equal((flach.match(/id: 'personenverwaltung'/g) || []).length, 1,
     'genau ein Abschnitt „Personenverwaltung“')
-  const eintrag = /\{ id: 'personenverwaltung', label: 'Personenverwaltung', href: '#\/einstellungen\/personenverwaltung', seite: 'EinstellungenPersonenverwaltung', inhalt: PERSONENVERWALTUNG, gruppe: 'datenschutz', verwaltung: 'personen' \}/
+  const eintrag = /\{ id: 'personenverwaltung', label: 'Personenverwaltung', href: '#\/einstellungen\/personenverwaltung', seite: 'EinstellungenPersonenverwaltung', inhalt: PERSONENVERWALTUNG, gruppe: 'personen', verwaltung: 'personen' \}/
   assert.match(flach, eintrag,
     'Adresse, Seitenname, Gruppe und Verwaltungsstufe nach Chat-Konzept 10.2')
   // Die Gruppe „Datenschutz“ ist die des Konzepts (10.1 Punkt 5).
   const gruppe = /gruppe: '([a-z]+)'/.exec(flach.slice(flach.indexOf("id: 'personenverwaltung'")))
-  assert.equal(gruppe[1], 'datenschutz')
+  assert.equal(gruppe[1], 'personen')
 })
 
 test('CHAT-R2a · Einstellungen: die umgezogene Verwaltung bindet die BESTEHENDE Personen-Seite ein', () => {
@@ -198,7 +199,7 @@ test('CHAT-R2a · Einstellungen: die umgezogene Verwaltung bindet die BESTEHENDE
 test('CHAT-R2a · Personenverwaltung hängt NUR an `verwaltung: \'personen\'`', () => {
   const quelle = lies('pages/Einstellungen.vue').replace(/\s+/g, ' ')
   const punkt = "id: 'personenverwaltung'"
-  const abschnitt = quelle.slice(quelle.indexOf(punkt), quelle.indexOf(punkt) + 400)
+  const abschnitt = quelle.slice(quelle.indexOf(punkt), quelle.indexOf(punkt) + 260)
   assert.match(abschnitt, /verwaltung: 'personen'/, 'Personenbereich = Mitgliederverwaltung UND Administration')
   assert.doesNotMatch(abschnitt, /verwaltung: 'admin'/, 'keine Administrations-Schranke')
   assert.doesNotMatch(abschnitt, /nurSystemManager: true/, 'kein System-Manager-Vorbehalt')

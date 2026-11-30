@@ -80,9 +80,16 @@ function bereicheAusQuelle() {
 
 const BEREICHE = bereicheAusQuelle()
 
-test('UX3h: die Seite nennt fünf Gruppen in der Reihenfolge des Entwurfs', () => {
+// ANGEPASST (EINST-ORDNUNG, Manuel 30.11.): sechs Gruppen nach Zuständigkeit,
+// Persönliches zuerst; jede Gruppe trägt ein Symbol aus dem Vorrat.
+test('UX3h: die Seite nennt sechs Gruppen in der Reihenfolge des Entwurfs', () => {
   assert.deepEqual(GRUPPEN.map((g) => g.titel),
-    ['Gemeinde', 'Zugang', 'Kommunikation', 'Datenschutz', 'Erweitert'])
+    ['Mein Konto', 'Gemeinde', 'Personen & Zugang', 'Nachrichten & E-Mail',
+      'Daten & Sicherheit', 'System'])
+  const symbole = lies('components/ui/symbole.mjs')
+  for (const g of GRUPPEN) {
+    assert.ok(new RegExp(`\\n  '?${g.symbol}'?: \\{`).test(symbole), `Symbol „${g.symbol}“ fehlt im Vorrat`)
+  }
 })
 
 test('UX3h: jeder Bereich der Seite hat genau eine der fünf Gruppen', () => {
@@ -114,29 +121,22 @@ test('UX3h: jeder Bereich der Seite hat genau eine der fünf Gruppen', () => {
 
 test('UX3h: Gruppen tragen 1–9 Einträge (Prinzip N3), keine ist leer', () => {
   const gruppen = gruppiere(BEREICHE)
-  assert.equal(gruppen.length, 5, 'nicht alle fünf Gruppen erscheinen: '
+  assert.equal(gruppen.length, 6, 'nicht alle sechs Gruppen erscheinen: '
     + gruppen.map((g) => g.id + '=' + g.eintraege.length).join(', '))
   for (const g of gruppen) {
     assert.ok(g.eintraege.length >= 1 && g.eintraege.length <= 9,
       `Gruppe „${g.titel}“ hat ${g.eintraege.length} Einträge`)
   }
-  // Zuordnung nach Entwurf A6 — wörtlich, damit ein Umzug auffällt.
+  // Zuordnung nach EINST-ORDNUNG (Manuel 30.11.) — wörtlich, damit ein Umzug
+  // auffällt. Der Verweis „Gemeldete Nachrichten“ ist kein eigener Abschnitt
+  // (kein `seite`) und steht deshalb nicht in BEREICHE.
   const zuordnung = Object.fromEntries(gruppen.map((g) => [g.id, g.eintraege.map((e) => e.id)]))
-  assert.deepEqual(zuordnung.gemeinde, ['gemeinde', 'website'])
-  assert.deepEqual(zuordnung.zugang, ['anmeldung', 'registrierung', 'rollen'])
-  // CHAT-10b: „Benachrichtigungen aufs Gerät“ steht bei den Mitteilungen.
-  assert.deepEqual(zuordnung.kommunikation, ['mailversand', 'benachrichtigungen'])
-  // CHAT-R2a: die umgezogene Personenverwaltung steht bei „Datenschutz“ —
-  // dieselbe Zuständigkeit wie Datenschutz-Texte, Datensicherung, Papierkorb.
-  // CHAT-8-UI: „Nachrichten aufbewahren“ steht bei den Fristen für vorhandene
-  // Daten (Datenschutz-Texte, Datensicherung, Papierkorb).
-  // CHAT-7b-UI-b: „Gesperrte Personen“ steht bei den Entscheidungen der Person
-  // über ihre eigenen Daten.
-  assert.deepEqual(zuordnung.datenschutz,
-    ['datenschutz', 'datensicherung', 'papierkorb', 'fristen', 'sperren', 'personenverwaltung'])
-  // ABN-3: „Über Diakronos“ steht bei den seltenen Werkzeugen — man sieht
-  // dort nach, wenn ein Update ansteht; der Entwicklermodus bleibt zuletzt.
-  assert.deepEqual(zuordnung.erweitert, ['gestaltung', 'ueber-diakronos', 'dev-modus'])
+  assert.deepEqual(zuordnung.konto, ['benachrichtigungen', 'sperren'])
+  assert.deepEqual(zuordnung.gemeinde, ['gemeinde', 'gestaltung', 'website'])
+  assert.deepEqual(zuordnung.personen, ['personenverwaltung', 'rollen', 'anmeldung', 'registrierung'])
+  assert.deepEqual(zuordnung.nachrichten, ['mailversand', 'fristen'])
+  assert.deepEqual(zuordnung.daten, ['datenschutz', 'datensicherung', 'papierkorb'])
+  assert.deepEqual(zuordnung.system, ['ueber-diakronos', 'dev-modus'])
 })
 
 test('UX3h: jeder Bereich hat Stichworte, keine sind erfunden', () => {
@@ -460,7 +460,7 @@ test('UX3h: die Seite zeigt Suchfeld, fünf Gruppen und filtert beim Tippen', as
   // Ohne Suchbegriff: alle fünf Gruppen. „Erweitert“ ist da, weil der Test
   // System Manager ist (Gestaltung sichtbar); der Entwicklermodus hängt
   // zusätzlich an `devmode` (hier aus).
-  assert.deepEqual(gruppen(), ['Gemeinde', 'Zugang', 'Kommunikation', 'Datenschutz', 'Erweitert'],
+  assert.deepEqual(gruppen(), ['Mein Konto', 'Gemeinde', 'Personen & Zugang', 'Nachrichten & E-Mail', 'Daten & Sicherheit', 'System'],
     'Gruppen ohne Suchbegriff fehlen')
 
   // „SMTP“ → nur Kommunikation, darunter das Feld „Name des Mailservers“.
@@ -470,7 +470,7 @@ test('UX3h: die Seite zeigt Suchfeld, fünf Gruppen und filtert beim Tippen', as
   }
   tippen(suche, 'SMTP')
   await warte(8)
-  assert.deepEqual(gruppen(), ['Kommunikation'], 'Suche filtert die Gruppen nicht')
+  assert.deepEqual(gruppen(), ['Nachrichten & E-Mail'], 'Suche filtert die Gruppen nicht')
   const felder = [...host.querySelectorAll('.ei-feld')].map((a) => a.textContent.trim())
   assert.deepEqual(felder, ['Name des Mailservers'], 'Feldtreffer fehlt: ' + felder.join(', '))
   const ziel = host.querySelector('.ei-feld').getAttribute('href')
@@ -490,7 +490,7 @@ test('UX3h: die Seite zeigt Suchfeld, fünf Gruppen und filtert beim Tippen', as
   rueckweg().click()
   await warte(10)
   assert.equal(suche.value, '', 'Rückweg-Knopf leert die Suche nicht')
-  assert.deepEqual(gruppen(), ['Gemeinde', 'Zugang', 'Kommunikation', 'Datenschutz', 'Erweitert'],
+  assert.deepEqual(gruppen(), ['Mein Konto', 'Gemeinde', 'Personen & Zugang', 'Nachrichten & E-Mail', 'Daten & Sicherheit', 'System'],
     'nach dem Leeren erscheinen nicht wieder alle Gruppen')
 
   // Rückweg 2: das × im Suchfeld (am Handy der nächste Weg).

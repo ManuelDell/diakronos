@@ -465,7 +465,7 @@ test('UI-R10b/B: Einstellungen ohne sichtbaren Abschnitt → DkEmpty statt Verwa
   // „Erweitert“ und damit NACH den Datenschutz-Abschnitten.
   const eintraege = [...host.querySelectorAll('.ei-eintrag')].map((e) => e.textContent.trim())
   assert.deepEqual(eintraege,
-    ['Benachrichtigungen aufs Gerät', 'Gesperrte Personen', 'Über Diakronos'],
+    ['Benachrichtigungen', 'Gesperrte Personen', 'Über Diakronos'],
     'nur die eigenen Abschnitte stehen in der Liste: ' + eintraege.join(', '))
   // KEIN Abschnitt wurde eingebettet (früher „Gemeinde“).
   assert.equal(host.querySelectorAll('.ei-inhalt .an-abschnitt').length, 0,

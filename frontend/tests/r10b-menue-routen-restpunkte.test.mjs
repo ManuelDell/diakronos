@@ -284,7 +284,9 @@ test('UI-R10b: ohne sichtbaren Abschnitt ist KEINER aktiv (null) und der Leerzus
   // Kein Rückfall auf `abschnitte[0]` mehr — weder bei der Auswahl …
   assert.doesNotMatch(quelle, /sichtbareAbschnitte\.value\[0\] \|\| abschnitte\[0\]/,
     'kein stiller Rückfall auf „Gemeinde“')
-  assert.match(quelle, /if \(!sichtbareAbschnitte\.value\.length\) return null/,
+  // ANGEPASST (EINST-ORDNUNG): gezählt werden Abschnitte mit eigenem Inhalt
+  // (ein Verweis wie „Gemeldete Nachrichten“ hat keinen).
+  assert.match(quelle, /if \(!eigeneAbschnitte\.value\.length\) return null/,
     'ohne sichtbare Abschnitte ist die Auswahl `null`')
   // … noch beim Inhalt.
   const inhalt = quelle.slice(quelle.indexOf('const inhalt = computed'))

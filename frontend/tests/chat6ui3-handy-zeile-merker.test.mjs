@@ -442,23 +442,30 @@ async function kalenderMontieren({ server = {}, handy = false, boot = null } = {
 const chatZeile = (host) => [...host.querySelectorAll('.dk-pruefzeile')]
   .find((e) => /Meldungen aus dem Chat/.test(e.textContent))
 
-test('CHAT-6-UI-3/B: Chat-Zeile führt in den CHAT-Zweig, nicht in die Terminliste', async () => {
-  const s = await kalenderMontieren({
-    handy: true,
-    server: {
-      get_session_info: () => ({ can_moderate: true, chat_moderieren: true }),
-      meldungen_liste: () => ({ meldungen: [], offen: 3 }),
-    },
+// ANGEPASST (EINST-ORDNUNG, Manuel 30.11.: „der Tab Chat ist dort nicht
+// vonnöten“): Am Kalender steht KEIN Einstieg zu den Chat-Meldungen mehr —
+// weder die Handy-Zeile noch der Reiter am Kopf. Der Weg führt über die Glocke
+// und über Einstellungen › Nachrichten & E-Mail › „Gemeldete Nachrichten“.
+// Die früheren Tests zur Zeile, zur Zahl am Reiter und zum Boot-Merker am
+// Kalender sind durch diese zwei ersetzt.
+for (const handy of [true, false]) {
+  test(`EINST-ORDNUNG: Kalender ohne Chat-Einstieg (${handy ? 'Handy' : 'Desktop'}) — trotz Chat-Recht`, async () => {
+    const s = await kalenderMontieren({
+      handy,
+      boot: { ...BOOT_MODERATOR, chat_moderieren: true },
+      server: {
+        get_session_info: () => ({ can_moderate: true, chat_moderieren: true }),
+        meldungen_liste: () => ({ meldungen: [], offen: 3 }),
+      },
+    })
+    assert.equal(chatZeile(s.host), undefined, 'keine Zeile „Meldungen aus dem Chat“')
+    assert.equal(s.host.querySelector('[data-reiter="chat"]'), null, 'kein Reiter „Chat“ am Kopf')
+    const methoden = s.aufrufe.map((a) => a.methode)
+    assert.equal(methoden.filter((m) => m === 'chat.meldungen_liste').length, 0,
+      'der Kalender holt keine Chat-Meldungen: ' + methoden.join(', '))
+    s.abbaum()
   })
-  const zeile = chatZeile(s.host)
-  assert.ok(zeile, 'die Zeile steht am Handy')
-  assert.equal(zeile.getAttribute('href'), '#/kalender/pruefen?reiter=chat',
-    'Ziel ist MELDUNGEN_ADRESSE (Chat-Zweig der Tafel)')
-  assert.notEqual(zeile.getAttribute('href'), '#/kalender/pruefen', 'NICHT die Terminliste')
-  assert.equal(zeile.getAttribute('aria-label'), 'Meldungen aus dem Chat (3) — öffnen',
-    'der Vorlesetext nennt die Chat-Zeile samt Zahl')
-  s.abbaum()
-})
+}
 
 test('CHAT-6-UI-3/B: die Termin-Zeile behält Ziel und Vorlesetext (Default)', async () => {
   // `can_moderate` steht im Boot-Objekt (A10); der Kalender-Admin offene
@@ -479,55 +486,6 @@ test('CHAT-6-UI-3/B: die Termin-Zeile behält Ziel und Vorlesetext (Default)', a
   s.abbaum()
 })
 
-test('CHAT-6-UI-3/B: am Desktop keine zweite Zeile — der Reiter steht am Kopf', async () => {
-  const s = await kalenderMontieren({
-    handy: false,
-    boot: BOOT_MODERATOR,
-    server: {
-      get_session_info: () => ({ can_moderate: true, chat_moderieren: true }),
-      meldungen_liste: () => ({ meldungen: [], offen: 2 }),
-    },
-  })
-  assert.equal(chatZeile(s.host), undefined, 'am Desktop keine Handy-Zeile')
-  const chat = s.host.querySelector('[data-reiter="chat"]')
-  assert.ok(chat, 'der Chat-Reiter steht am Kopf')
-  assert.equal(chat.getAttribute('href'), '#/kalender/pruefen?reiter=chat')
-  s.abbaum()
-})
-
-test('CHAT-6-UI-3/C: unbekannte Zahl ist KEINE 0 — der Reiter zeigt keine Zahl', async () => {
-  const s = await kalenderMontieren({
-    handy: false,
-    boot: BOOT_MODERATOR,
-    server: {
-      get_session_info: () => ({ can_moderate: true, chat_moderieren: true }),
-      meldungen_liste: () => { throw fehler(500, 'Der Server antwortet gerade nicht.') },
-    },
-  })
-  const chat = s.host.querySelector('[data-reiter="chat"]')
-  assert.ok(chat, 'das Recht steht — der Reiter steht')
-  assert.equal(chat.querySelector('.kal-reiter-zahl'), null,
-    'ohne bekannte Zahl steht keine im Reiter: ' + chat.textContent.trim())
-  assert.doesNotMatch(chat.textContent, /0/, 'nie eine erfundene 0')
-  assert.equal(s.merker.useChatPruefRecht().zahl.value, null)
-  s.abbaum()
-})
-
-test('CHAT-6-UI-3/C: mit 0 offenen Meldungen bleibt der Reiter ohne Zahl', async () => {
-  const s = await kalenderMontieren({
-    handy: false,
-    boot: BOOT_MODERATOR,
-    server: {
-      get_session_info: () => ({ can_moderate: true, chat_moderieren: true }),
-      meldungen_liste: () => ({ meldungen: [], offen: 0 }),
-    },
-  })
-  const chat = s.host.querySelector('[data-reiter="chat"]')
-  assert.ok(chat)
-  assert.equal(chat.querySelector('.kal-reiter-zahl'), null)
-  s.abbaum()
-})
-
 // ════════════════════════════════════════════════════════════════════════════
 // D · Review R1: Boot-Flag statt eigenem Sitzungs-Abruf (SOLL 1)
 // ════════════════════════════════════════════════════════════════════════════
@@ -538,31 +496,3 @@ const bootMit = (chat) => ({
   chat_moderieren: chat, module_sichtbar: ['kalender', 'chat'],
 })
 
-test('CHAT-6-UI-3/D: Normalnutzer — Boot sagt nein, KEIN get_session_info, keine Liste', async () => {
-  const s = await kalenderMontieren({ handy: true, boot: bootMit(false) })
-  const methoden = s.aufrufe.map((a) => a.methode)
-  assert.equal(methoden.filter((m) => String(m).endsWith('get_session_info')).length, 0,
-    'kein eigener get_session_info-Abruf beim Kalender-Aufbau: ' + methoden.join(', '))
-  assert.equal(methoden.filter((m) => m === 'chat.meldungen_liste').length, 0,
-    'ohne Chat-Recht keine Liste (und keine Zahl)')
-  assert.equal(chatZeile(s.host), undefined, 'ohne Recht keine Chat-Zeile')
-  assert.equal(s.merker.useChatPruefRecht().recht.value, false, 'der Merker kennt das Nein aus dem Boot')
-  s.abbaum()
-})
-
-test('CHAT-6-UI-3/D: mit Chat-Recht aus dem Boot EINE Liste — ohne get_session_info', async () => {
-  const s = await kalenderMontieren({
-    handy: true,
-    boot: bootMit(true),
-    server: { meldungen_liste: () => ({ meldungen: [], offen: 4 }) },
-  })
-  const methoden = s.aufrufe.map((a) => a.methode)
-  assert.equal(methoden.filter((m) => String(m).endsWith('get_session_info')).length, 0,
-    'kein eigener get_session_info-Abruf: ' + methoden.join(', '))
-  const listen = s.aufrufe.filter((a) => a.methode === 'chat.meldungen_liste')
-  assert.equal(listen.length, 1, 'genau EIN Listen-Abruf für die Zahl')
-  const zeile = chatZeile(s.host)
-  assert.ok(zeile, 'die Chat-Zeile steht')
-  assert.equal(zeile.getAttribute('aria-label'), 'Meldungen aus dem Chat (4) — öffnen')
-  s.abbaum()
-})

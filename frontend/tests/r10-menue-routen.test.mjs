@@ -388,7 +388,7 @@ function einstellungsAbschnitte() {
   const quelle = lies('pages/Einstellungen.vue')
   const liste = quelle.slice(quelle.indexOf('const abschnitte = ['))
   const ergebnis = {}
-  for (const m of liste.matchAll(/id: '([^']+)'[\s\S]{0,400}?verwaltung: '([^']+)'/g)) {
+  for (const m of liste.matchAll(/id: '([^']+)'(?:(?!\})[\s\S]){0,400}?verwaltung: '([^']+)'/g)) {
     ergebnis[m[1]] = m[2]
   }
   return ergebnis
@@ -405,7 +405,9 @@ test('UI-R10: Einstellungen — Mitgliederverwaltung sieht nur die Anmeldung', (
   // an `verwaltung: 'personen'`, weil die Mitgliederverwaltung den
   // Personenbereich pflegt. Die Zusage „keine Administration für die
   // Mitgliederverwaltung“ bleibt unverändert; angepasst, nicht gelöscht.
-  assert.equal(kette(sichtbar(MITGLIEDERVERWALTUNG)), 'anmeldung,personenverwaltung',
+  // ANGEPASST (EINST-ORDNUNG): Reihenfolge der neuen Gruppe „Personen & Zugang“;
+  // das Suchmuster bleibt jetzt INNERHALB eines Eintrags.
+  assert.equal(kette(sichtbar(MITGLIEDERVERWALTUNG)), 'personenverwaltung,anmeldung',
     'Verwaltung: Anmeldung und Personenverwaltung — ohne Gemeinde, Registrierung, Rollen, Mailversand, Datenschutz-Texte, Datensicherung, Papierkorb')
   assert.equal(sichtbar(MITGLIEDERVERWALTUNG).includes('personenverwaltung'), true,
     'die umgezogene Personenverwaltung ist Personenbereich (R-11a)')

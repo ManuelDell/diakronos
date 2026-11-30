@@ -875,7 +875,7 @@ test('CHAT-10b/D: der Abschnitt steht in den Einstellungen — OHNE Verwaltungss
   const seite = ohneKommentare(lies('pages/Einstellungen.vue'))
   const eintrag = seite.match(/\{[^}]*id:\s*'benachrichtigungen'[\s\S]*?\}/)
   assert.ok(eintrag, 'der Abschnitt fehlt in `abschnitte`')
-  assert.match(eintrag[0], /label:\s*'Benachrichtigungen aufs Gerät'/)
+  assert.match(eintrag[0], /label:\s*'Benachrichtigungen'/)
   assert.match(eintrag[0], /seite:\s*'EinstellungenBenachrichtigungen'/)
   assert.match(eintrag[0], /inhalt:\s*BENACHRICHTIGUNGEN/)
   assert.doesNotMatch(eintrag[0], /verwaltung\s*:/,

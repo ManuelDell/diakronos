@@ -657,7 +657,8 @@ test('CHAT-8-UI/C: der Abschnitt steht in den Einstellungen — Stufe „admin�
   const quelle = lies('pages/Einstellungen.vue')
   assert.match(quelle, /id: 'fristen', label: 'Nachrichten aufbewahren'/)
   assert.match(quelle, /href: '#\/einstellungen\/fristen'/)
-  assert.match(quelle, /gruppe: 'datenschutz'/, 'bei den Fristen der übrigen Daten (Papierkorb, Datensicherung)')
+  // ANGEPASST (EINST-ORDNUNG): die Frist steht bei „Nachrichten & E-Mail“.
+  assert.match(quelle, /inhalt: FRISTEN, gruppe: 'nachrichten'/, 'bei Mailversand in „Nachrichten & E-Mail“')
 })
 
 test('CHAT-8-UI/C: Adresse und Admin-Wächter stehen im Router', () => {

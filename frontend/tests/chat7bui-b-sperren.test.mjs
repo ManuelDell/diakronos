@@ -892,9 +892,9 @@ test('CHAT-7b-UI-b/D: ein 403 beim Aufheben bleibt ruhig stehen (kein „Unbekan
 
 test('CHAT-7b-UI-b/E: der Abschnitt hängt in den Einstellungen (Datenschutz, OHNE Verwaltungsstufe)', () => {
   const quelle = lies('pages/Einstellungen.vue')
-  assert.match(quelle, /id: 'sperren', label: 'Gesperrte Personen', href: '#\/einstellungen\/sperren',\s*seite: 'EinstellungenSperren', inhalt: SPERREN, gruppe: 'datenschutz' \}/,
-    'der Eintrag steht so in der Liste — Gruppe „Datenschutz“')
-  assert.doesNotMatch(quelle, /seite: 'EinstellungenSperren', inhalt: SPERREN, gruppe: 'datenschutz',\s*verwaltung/,
+  assert.match(quelle, /id: 'sperren', label: 'Gesperrte Personen', href: '#\/einstellungen\/sperren',\s*seite: 'EinstellungenSperren', inhalt: SPERREN, gruppe: 'konto' \}/,
+    'der Eintrag steht so in der Liste — Gruppe „Mein Konto“ (EINST-ORDNUNG)')
+  assert.doesNotMatch(quelle, /seite: 'EinstellungenSperren', inhalt: SPERREN, gruppe: 'konto',\s*verwaltung/,
     'KEINE Verwaltungsstufe — jede angemeldete Person sieht ihre eigenen Sperren')
   // Der Inhalt wird als eigener Abschnitt geladen.
   assert.match(quelle, /const SPERREN = defineAsyncComponent\(\(\) => import\('\.\/einstellungen\/Sperren\.vue'\)\)/)

@@ -1,14 +1,20 @@
 <template>
   <div class="dk-screen dk-screen-enter">
-    <DkPageHeader title="Einstellungen" sub="Gemeinde und Technik verwalten." />
+    <!-- EINST-ORDNUNG: am Handy hat die Seite ZWEI Ebenen — die Übersicht
+         (`#/einstellungen`) und den geöffneten Bereich mit dem Rückweg. -->
+    <DkPageHeader v-if="!handyBereich" title="Einstellungen" />
+    <a v-else class="ei-zurueck" href="#/einstellungen">
+      <DkSymbol name="zurueck" :groesse="20" />
+      <span>Einstellungen</span>
+    </a>
 
     <!-- UX3h: Einstellungen = Kategorien + Suche (Entwurf A6, Prinzip N8).
          Die Suche steht ÜBER der Liste und filtert BEIDES: die Bereiche
          (Stichworte je Abschnitt) und die Feldnamen. Ein Treffer in einem
          Feld führt nicht nur zum Bereich, sondern zum FELD — die Auswahl
          bleibt stehen, bis der Nutzer sie aufhebt („Alle Bereiche“). -->
-    <div class="ei-bereich">
-      <div class="ei-navi">
+    <div class="ei-bereich" :class="{ 'ei-bereich--handy': istHandyLage }">
+      <div v-if="!handyBereich" class="ei-navi">
         <div class="ei-suche">
           <label class="ei-suche-feld" for="ei-suche-eingabe">
             <span class="ei-suche-sr">Einstellungen durchsuchen</span>
@@ -51,20 +57,28 @@
           </p>
 
           <div v-for="g in sichtbareGruppen" :key="g.id" class="ei-gruppe">
-            <p class="ei-gruppe-titel">{{ g.titel }}</p>
+            <h2 class="ei-gruppe-titel">
+              <DkSymbol class="ei-gruppe-symbol" :name="g.symbol" :groesse="istHandyLage ? 18 : 16" />
+              <span>{{ g.titel }}</span>
+            </h2>
+            <div class="ei-gruppe-eintraege">
             <div v-for="a in g.eintraege" :key="a.id" class="ei-eintrag-block">
               <a
                 class="ei-eintrag"
-                :class="{ 'is-active': a.id === aktiverAbschnitt }"
+                :class="{ 'is-active': a.id === markierterAbschnitt }"
                 :href="a.href"
-                :aria-current="a.id === aktiverAbschnitt ? 'page' : undefined"
-                @click="trefferMerken(a.id)"
-              >{{ a.label }}</a>
+                :aria-current="a.id === markierterAbschnitt ? 'page' : undefined"
+                @click="a.verweis ? undefined : trefferMerken(a.id)"
+              >
+                <span class="ei-eintrag-text">{{ a.label }}</span>
+                <DkSymbol class="ei-eintrag-weiter" name="weiter" :groesse="18" />
+              </a>
               <ul v-if="feldTreffer(a.id).length" class="ei-felder">
                 <li v-for="f in feldTreffer(a.id)" :key="f.id">
                   <a class="ei-feld" :href="feldZiel(a, f)">{{ f.label }}</a>
                 </li>
               </ul>
+            </div>
             </div>
           </div>
 
@@ -72,7 +86,8 @@
         </nav>
       </div>
 
-      <div class="ei-inhalt">
+      <div v-if="!handyUebersicht" class="ei-inhalt">
+        <p v-if="aktiveGruppe" class="ei-ort">{{ aktiveGruppe }}</p>
         <!-- UI-R10b: sieht diese Sitzung keinen Abschnitt, steht hier ein
              Leerzustand — kein fremder Abschnitt (früher „Gemeinde“). -->
         <DkEmpty v-if="keineAbschnitte" data-test="ei-keine-einstellungen"
@@ -115,6 +130,11 @@ import { verwaltungZutreffend } from '../menue.js'
 import DkPageHeader from '../components/ui/DkPageHeader.vue'
 // UI-R10b: Leerzustand, wenn diese Sitzung keinen Abschnitt sieht.
 import DkEmpty from '../components/ui/DkEmpty.vue'
+import DkSymbol from '../components/ui/DkSymbol.vue'
+import { useHandyLage } from '../composables/handyLage.mjs'
+// EINST-ORDNUNG: die Prüfseite der gemeldeten Nachrichten ist hier verlinkt
+// (am Kalender steht der Reiter „Chat“ nicht mehr — Manuel 30.11.).
+import { MELDUNGEN_ADRESSE } from '../components/chat/meldung.mjs'
 import { GRUPPEN, STICHWORTE, gruppiere, trefferBereiche, trefferFelder } from './einstellungen/suche.mjs'
 import { feldAusAdresse, SPRUNG_WARTE_MS, sprungZiel, springeZu } from './sprung.mjs'
 
@@ -180,8 +200,20 @@ const PERSONENVERWALTUNG = defineAsyncComponent(() => import('./Personen.vue'))
  * Bereich zeigen, den niemand öffnen kann.
  */
 const abschnitte = [
-  { id: 'gemeinde', label: 'Gemeinde', href: '#/einstellungen/gemeinde',
+  // EINST-ORDNUNG (Manuel 30.11.): Die Reihenfolge HIER ist die Reihenfolge in
+  // der Liste — sechs Gruppen nach Zuständigkeit (`./einstellungen/suche.mjs`):
+  // Mein Konto · Gemeinde · Personen & Zugang · Nachrichten & E-Mail ·
+  // Daten & Sicherheit · System. Ältere Kommentare unten nennen teils noch die
+  // früheren Gruppen; maßgeblich ist das Feld `gruppe`.
+  { id: 'gemeinde', label: 'Gemeindedaten', href: '#/einstellungen/gemeinde',
     seite: 'EinstellungenGemeinde', inhalt: GEMEINDE, gruppe: 'gemeinde', verwaltung: 'admin' },
+  // UX1k: Gestaltung steht unter „Erweitert“ — sie ändert die Maße für ALLE
+  // Nutzer und ist deshalb seltenes Handwerkszeug, keine Alltagseinstellung
+  // (Prinzip K2/N3). Nur System Manager sehen sie; der Server verweigert
+  // zusätzlich mit 403.
+  { id: 'gestaltung', label: 'Gestaltung', href: '#/einstellungen/gestaltung',
+    seite: 'EinstellungenGestaltung', inhalt: GESTALTUNG,
+    gruppe: 'gemeinde', nurSystemManager: true, verwaltung: 'admin' },
   // ON-4 (Nachtrag Orchestrator 2026-11-03): KEIN eigener Bereich
   // „Einrichtung“. Nach der Ersteinrichtung werden alle Angaben AUSSCHLIESSLICH
   // in den Einstellungen gepflegt (Gemeinde, Mailversand, Module …); die
@@ -192,48 +224,14 @@ const abschnitte = [
   // Gemeinde im Netz erscheint.
   { id: 'website', label: 'Website-Baukasten', href: '#/einstellungen/website',
     seite: 'EinstellungenWebsite', inhalt: WEBSITE, gruppe: 'gemeinde', verwaltung: 'admin' },
-  // R10-Review (Punkt 1, LIVE-Befund). Anmeldeeinstellungen gehören der
-  // Mitgliederverwaltung (R-11a, `anmeldung/einstellungen_api._require_admin`
-  // → `ist_mitgliederverwaltung`). Der Abschnitt „Registrierung“ dagegen
-  // liest `gemeinde_get_einstellungen` und speichert über
-  // `gemeinde_setze_linkvorgaben` — beide prüfen
-  // `gemeinde._angemeldeter_admin` (Kern-Admin) und antworten ihr mit 403.
-  // Er bleibt deshalb Administration. „Rollen & Rechte“ bleibt ebenfalls
-  // Administration (Rollen in Gruppen vergibt nur der Administrator).
-  { id: 'anmeldung', label: 'Anmeldung', href: '#/einstellungen/anmeldung',
-    seite: 'EinstellungenAnmeldung', inhalt: ANMELDUNG, gruppe: 'zugang', verwaltung: 'personen' },
-  { id: 'registrierung', label: 'Registrierung', href: '#/einstellungen/registrierung',
-    seite: 'EinstellungenRegistrierung', inhalt: REGISTRIERUNG, gruppe: 'zugang', verwaltung: 'admin' },
-  { id: 'rollen', label: 'Rollen & Rechte', href: '#/einstellungen/rollen',
-    seite: 'EinstellungenRollen', inhalt: ROLLEN, gruppe: 'zugang', verwaltung: 'admin' },
-  // MAIL-1: „Mailversand“ ist die einzige Stelle, an der die App selbst
-  // schreibt — eigene Gruppe „Kommunikation“ (Entwurf A6).
-  { id: 'mailversand', label: 'Mailversand', href: '#/einstellungen/mailversand',
-    seite: 'EinstellungenMailversand', inhalt: MAILVERSAND, gruppe: 'kommunikation', verwaltung: 'admin' },
-  // R10-Review (Operator, Punkt 1): die Datenschutz-TEXTE bleiben
-  // Administration. Der Server prüft `datenschutz_get_texte` /
-  // `datenschutz_speichern` über `gemeinde._angemeldeter_admin`
-  // (`permissions.is_admin` = Kern-Admin) und verweigert der
-  // Mitgliederverwaltung mit 403. R-11a meint mit „Datenschutz“ die
-  // Auskunft/Löschung der Person (Personen-Reiter), nicht diese Redaktionstexte.
-  { id: 'datenschutz', label: 'Datenschutz-Texte', href: '#/einstellungen/datenschutz',
-    seite: 'EinstellungenDatenschutz', inhalt: DATENSCHUTZ, gruppe: 'datenschutz', verwaltung: 'admin' },
-  // BACKUP-1: „Datensicherung“ steht neben den Datenschutz-Texten — beides
-  // betrifft die Aufbewahrung von Personendaten.
-  { id: 'datensicherung', label: 'Datensicherung', href: '#/einstellungen/datensicherung',
-    seite: 'EinstellungenDatensicherung', inhalt: DATENSICHERUNG, gruppe: 'datenschutz', verwaltung: 'admin' },
-  // UX2b: „Papierkorb“ steht neben der Datensicherung — beides betrifft
-  // geloeschte Daten und ihre Frist.
-  { id: 'papierkorb', label: 'Papierkorb', href: '#/einstellungen/papierkorb',
-    seite: 'EinstellungenPapierkorb', inhalt: PAPIERKORB, gruppe: 'datenschutz', verwaltung: 'admin' },
-  // CHAT-8-UI (Chat-Konzept 4.2, F8): „Nachrichten aufbewahren“ steht neben
-  // Papierkorb und Datensicherung — beides sind Fristen für vorhandene Daten.
-  // Gelesen wird die Frist von jedem angemeldeten Konto (`chat.fristen_lesen`);
-  // GEÄNDERT wird sie nur von der Administration (`chat.fristen_speichern`,
-  // 403 sonst) — deshalb `verwaltung: 'admin'`, dieselbe Stufe wie die
-  // Nachbarn und keine eigene Rollenprüfung im Abschnitt.
-  { id: 'fristen', label: 'Nachrichten aufbewahren', href: '#/einstellungen/fristen',
-    seite: 'EinstellungenFristen', inhalt: FRISTEN, gruppe: 'datenschutz', verwaltung: 'admin' },
+  // CHAT-10b (Chat-Konzept 3.2): „Benachrichtigungen aufs Gerät“ — ebenfalls
+  // OHNE `verwaltung`-Stufe. Es geht um das Gerät der angemeldeten Person;
+  // ob der Server Meldungen verschicken kann, sagt der Abschnitt selbst
+  // (`push.schluessel`), und jeder Aufruf prüft das eigene Konto.
+  { id: 'benachrichtigungen', label: 'Benachrichtigungen',
+    href: '#/einstellungen/benachrichtigungen',
+    seite: 'EinstellungenBenachrichtigungen', inhalt: BENACHRICHTIGUNGEN,
+    gruppe: 'konto' },
   // CHAT-7b-UI-b (Chat-Konzept S3): „Gesperrte Personen“ — die EIGENEN
   // Kontaktsperren. OHNE `verwaltung`-Stufe: der Abschnitt gehört jedem
   // angemeldeten Konto, es sind dessen eigene Daten (`chat.meine_sperren`
@@ -242,15 +240,7 @@ const abschnitte = [
   // aus, um deren Sperren es geht. Er steht in der Gruppe „Datenschutz“: dort
   // entscheidet die Person über den Umgang mit ihren Daten.
   { id: 'sperren', label: 'Gesperrte Personen', href: '#/einstellungen/sperren',
-    seite: 'EinstellungenSperren', inhalt: SPERREN, gruppe: 'datenschutz' },
-  // CHAT-10b (Chat-Konzept 3.2): „Benachrichtigungen aufs Gerät“ — ebenfalls
-  // OHNE `verwaltung`-Stufe. Es geht um das Gerät der angemeldeten Person;
-  // ob der Server Meldungen verschicken kann, sagt der Abschnitt selbst
-  // (`push.schluessel`), und jeder Aufruf prüft das eigene Konto.
-  { id: 'benachrichtigungen', label: 'Benachrichtigungen aufs Gerät',
-    href: '#/einstellungen/benachrichtigungen',
-    seite: 'EinstellungenBenachrichtigungen', inhalt: BENACHRICHTIGUNGEN,
-    gruppe: 'kommunikation' },
+    seite: 'EinstellungenSperren', inhalt: SPERREN, gruppe: 'konto' },
   // CHAT-R2a (Chat-Konzept 10.1 Punkt 5, 10.2): „Personenverwaltung“ steht in
   // der Gruppe „Datenschutz“ — dieselbe Zuständigkeit wie Datenschutz-Texte,
   // Datensicherung und Papierkorb (dort wird über Personendaten entschieden).
@@ -261,25 +251,65 @@ const abschnitte = [
   // (`PERSONEN_VERWALTUNG_PAGES`).
   { id: 'personenverwaltung', label: 'Personenverwaltung', href: '#/einstellungen/personenverwaltung',
     seite: 'EinstellungenPersonenverwaltung', inhalt: PERSONENVERWALTUNG,
-    gruppe: 'datenschutz', verwaltung: 'personen' },
-  // UX1k: Gestaltung steht unter „Erweitert“ — sie ändert die Maße für ALLE
-  // Nutzer und ist deshalb seltenes Handwerkszeug, keine Alltagseinstellung
-  // (Prinzip K2/N3). Nur System Manager sehen sie; der Server verweigert
-  // zusätzlich mit 403.
-  { id: 'gestaltung', label: 'Gestaltung', href: '#/einstellungen/gestaltung',
-    seite: 'EinstellungenGestaltung', inhalt: GESTALTUNG,
-    gruppe: 'erweitert', nurSystemManager: true, verwaltung: 'admin' },
+    gruppe: 'personen', verwaltung: 'personen' },
+  { id: 'rollen', label: 'Rollen & Rechte', href: '#/einstellungen/rollen',
+    seite: 'EinstellungenRollen', inhalt: ROLLEN, gruppe: 'personen', verwaltung: 'admin' },
+  // R10-Review (Punkt 1, LIVE-Befund). Anmeldeeinstellungen gehören der
+  // Mitgliederverwaltung (R-11a, `anmeldung/einstellungen_api._require_admin`
+  // → `ist_mitgliederverwaltung`). Der Abschnitt „Registrierung“ dagegen
+  // liest `gemeinde_get_einstellungen` und speichert über
+  // `gemeinde_setze_linkvorgaben` — beide prüfen
+  // `gemeinde._angemeldeter_admin` (Kern-Admin) und antworten ihr mit 403.
+  // Er bleibt deshalb Administration. „Rollen & Rechte“ bleibt ebenfalls
+  // Administration (Rollen in Gruppen vergibt nur der Administrator).
+  { id: 'anmeldung', label: 'Anmeldung', href: '#/einstellungen/anmeldung',
+    seite: 'EinstellungenAnmeldung', inhalt: ANMELDUNG, gruppe: 'personen', verwaltung: 'personen' },
+  { id: 'registrierung', label: 'Registrierung', href: '#/einstellungen/registrierung',
+    seite: 'EinstellungenRegistrierung', inhalt: REGISTRIERUNG, gruppe: 'personen', verwaltung: 'admin' },
+  // MAIL-1: „Mailversand“ ist die einzige Stelle, an der die App selbst
+  // schreibt — eigene Gruppe „Kommunikation“ (Entwurf A6).
+  { id: 'mailversand', label: 'Mailversand', href: '#/einstellungen/mailversand',
+    seite: 'EinstellungenMailversand', inhalt: MAILVERSAND, gruppe: 'nachrichten', verwaltung: 'admin' },
+  // CHAT-8-UI (Chat-Konzept 4.2, F8): „Nachrichten aufbewahren“ steht neben
+  // Papierkorb und Datensicherung — beides sind Fristen für vorhandene Daten.
+  // Gelesen wird die Frist von jedem angemeldeten Konto (`chat.fristen_lesen`);
+  // GEÄNDERT wird sie nur von der Administration (`chat.fristen_speichern`,
+  // 403 sonst) — deshalb `verwaltung: 'admin'`, dieselbe Stufe wie die
+  // Nachbarn und keine eigene Rollenprüfung im Abschnitt.
+  { id: 'fristen', label: 'Nachrichten aufbewahren', href: '#/einstellungen/fristen',
+    seite: 'EinstellungenFristen', inhalt: FRISTEN, gruppe: 'nachrichten', verwaltung: 'admin' },
+  // EINST-ORDNUNG: VERWEIS auf die Prüfseite „Meldungen aus dem Chat“ — kein
+  // eigener Abschnitt. Sichtbar nur, wenn der Server `chat_moderieren` im
+  // Boot-Objekt meldet; die Prüfseite fragt ihr Recht ohnehin selbst.
+  { id: 'meldungen', label: 'Gemeldete Nachrichten', href: MELDUNGEN_ADRESSE,
+    gruppe: 'nachrichten', verweis: true, nurChatPruefer: true },
+  // R10-Review (Operator, Punkt 1): die Datenschutz-TEXTE bleiben
+  // Administration. Der Server prüft `datenschutz_get_texte` /
+  // `datenschutz_speichern` über `gemeinde._angemeldeter_admin`
+  // (`permissions.is_admin` = Kern-Admin) und verweigert der
+  // Mitgliederverwaltung mit 403. R-11a meint mit „Datenschutz“ die
+  // Auskunft/Löschung der Person (Personen-Reiter), nicht diese Redaktionstexte.
+  { id: 'datenschutz', label: 'Datenschutz-Texte', href: '#/einstellungen/datenschutz',
+    seite: 'EinstellungenDatenschutz', inhalt: DATENSCHUTZ, gruppe: 'daten', verwaltung: 'admin' },
+  // BACKUP-1: „Datensicherung“ steht neben den Datenschutz-Texten — beides
+  // betrifft die Aufbewahrung von Personendaten.
+  { id: 'datensicherung', label: 'Datensicherung', href: '#/einstellungen/datensicherung',
+    seite: 'EinstellungenDatensicherung', inhalt: DATENSICHERUNG, gruppe: 'daten', verwaltung: 'admin' },
+  // UX2b: „Papierkorb“ steht neben der Datensicherung — beides betrifft
+  // geloeschte Daten und ihre Frist.
+  { id: 'papierkorb', label: 'Papierkorb', href: '#/einstellungen/papierkorb',
+    seite: 'EinstellungenPapierkorb', inhalt: PAPIERKORB, gruppe: 'daten', verwaltung: 'admin' },
   // ABN-3: „Über Diakronos“ — der laufende Stand (Version + Git-Kurz-Hash).
   // OHNE `verwaltung`-Stufe: die Werte stehen bereits im Boot-Objekt jeder
   // angemeldeten Sitzung, und wer beim Support anruft, muss sie ablesen
   // können. Es ist reine Anzeige; geändert wird daran nichts.
   { id: 'ueber-diakronos', label: 'Über Diakronos',
     href: '#/einstellungen/ueber-diakronos',
-    seite: 'EinstellungenUeberDiakronos', inhalt: UEBER, gruppe: 'erweitert' },
+    seite: 'EinstellungenUeberDiakronos', inhalt: UEBER, gruppe: 'system' },
   // Entscheidung 10: Dev-Modus ist der letzte Abschnitt. Er ist nur sichtbar,
   // wenn die Instanz ihn zulaesst (Konzept §7) — der Server entscheidet.
   { id: 'dev-modus', label: 'Entwicklermodus', href: '#/einstellungen/dev-modus',
-    seite: 'EinstellungenDevModus', inhalt: DEVMODUS, gruppe: 'erweitert', nurDevmodus: true, verwaltung: 'admin' },
+    seite: 'EinstellungenDevModus', inhalt: DEVMODUS, gruppe: 'system', nurDevmodus: true, verwaltung: 'admin' },
 ]
 
 // Der Dev-Modus-Eintrag erscheint nur, wenn die Instanz ihn eingeschaltet hat.
@@ -309,7 +339,20 @@ const verwaltungsRechte = computed(() => ({
 const sichtbareAbschnitte = computed(() =>
   abschnitte.filter(a => (!a.nurDevmodus || devmodeAn.value)
     && (!a.nurSystemManager || istSystemManager.value)
+    && (!a.nurChatPruefer || window.__DIakonosBOOT?.chat_moderieren === true)
     && (!a.verwaltung || verwaltungZutreffend(a.verwaltung, verwaltungsRechte.value))))
+
+// EINST-ORDNUNG: Abschnitte mit eigenem Inhalt (Verweise führen woanders hin).
+const eigeneAbschnitte = computed(() => sichtbareAbschnitte.value.filter(a => !a.verweis))
+
+// EINST-ORDNUNG — Handy: zwei Ebenen. `#/einstellungen` ist die Übersicht
+// (nur die Liste), jede Bereichsadresse zeigt nur den Bereich mit Rückweg.
+// Am Desktop stehen Liste und Inhalt nebeneinander wie bisher.
+const { istHandyLage } = useHandyLage()
+const istUebersichtsAdresse = computed(() => currentPageName.value === 'Einstellungen'
+  && !getRouteParam('bereich', 'Einstellungen'))
+const handyUebersicht = computed(() => istHandyLage.value && istUebersichtsAdresse.value)
+const handyBereich = computed(() => istHandyLage.value && !istUebersichtsAdresse.value)
 
 // ── Suche ────────────────────────────────────────────────────────────────
 /**
@@ -415,12 +458,21 @@ const aktiverAbschnitt = computed(() => {
   // UI-R10b: sieht diese Sitzung KEINEN Abschnitt, ist hier auch keiner aktiv.
   // Vorher fiel der Rahmen auf `abschnitte[0]` (= „Gemeinde“) zurück und lud
   // damit einen Abschnitt, den die Sitzung gar nicht sehen darf.
-  if (!sichtbareAbschnitte.value.length) return null
-  return sichtbareAbschnitte.value[0].id
+  if (!eigeneAbschnitte.value.length) return null
+  return eigeneAbschnitte.value[0].id
+})
+
+/** In der Handy-Übersicht ist kein Bereich offen — also auch keiner markiert. */
+const markierterAbschnitt = computed(() => (handyUebersicht.value ? null : aktiverAbschnitt.value))
+
+/** Gruppentitel des offenen Bereichs — steht klein über dem Inhalt. */
+const aktiveGruppe = computed(() => {
+  const a = abschnitte.find(x => x.id === aktiverAbschnitt.value)
+  return a ? titelDerGruppe(a.gruppe) : ''
 })
 
 /** UI-R10b: kein sichtbarer Abschnitt → Leerzustand statt fremdem Inhalt. */
-const keineAbschnitte = computed(() => sichtbareAbschnitte.value.length === 0)
+const keineAbschnitte = computed(() => eigeneAbschnitte.value.length === 0)
 
 /**
  * Gruppen der Liste. Ohne Suchbegriff: alle Gruppen in der Reihenfolge des
@@ -431,7 +483,7 @@ const sichtbareGruppen = computed(() => {
   const quelle = begriff.value
     ? sichtbareAbschnitte.value.filter(a => treffer.value.has(a.id))
     : sichtbareAbschnitte.value
-  return gruppiere(quelle).map(g => ({ ...g, titel: titelDerGruppe(g.id) }))
+  return gruppiere(quelle)
 })
 
 function titelDerGruppe(id) {
@@ -440,7 +492,7 @@ function titelDerGruppe(id) {
 
 // Stichworte sind die Grundlage der Suche — hier nur, damit ein Tippfehler in
 // der Zuordnung sofort auffällt (jeder sichtbare Bereich hat welche).
-const ohneStichworte = computed(() => sichtbareAbschnitte.value.filter(a => !STICHWORTE[a.id]))
+const ohneStichworte = computed(() => eigeneAbschnitte.value.filter(a => !STICHWORTE[a.id]))
 if (import.meta.env?.DEV && ohneStichworte.value.length) {
   console.warn('Einstellungen: Bereich ohne Stichworte:', ohneStichworte.value.map(a => a.id))
 }
@@ -574,22 +626,33 @@ const inhalt = computed(() => {
   min-width: 0;
 }
 .ei-gruppe { display: flex; flex-direction: column; gap: var(--sp-1); }
+/* EINST-ORDNUNG: Zwischen den Gruppen steht eine Linie; der Titel ist eine
+   echte Überschrift (Symbol + fett in Textfarbe), nicht leiser als die
+   Einträge darunter. */
+.ei-gruppe + .ei-gruppe {
+  padding-top: var(--sp-4);
+  border-top: var(--rahmen-breite) solid var(--line);
+}
 .ei-gruppe-titel {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
   margin: 0;
   padding: 0 var(--sp-2);
-  color: var(--muted);
-  font-size: var(--fs-xs);
+  color: var(--text);
+  font-size: var(--fs);
   font-weight: var(--fw-fett);
-  text-transform: uppercase;
-  letter-spacing: .04em;
 }
+.ei-gruppe-symbol { flex: 0 0 auto; color: var(--accent); }
+.ei-gruppe-eintraege { display: flex; flex-direction: column; gap: var(--sp-1); }
 .ei-eintrag-block { display: flex; flex-direction: column; gap: var(--sp-1); }
 .ei-eintrag,
 .ei-feld {
   display: flex;
   align-items: center;
   min-height: var(--control-h-lg);
-  padding: 0 var(--sp-2);
+  /* Eingerückt unter den Titeltext (Abstand + Symbol 16 + Abstand = --sp-6). */
+  padding: 0 var(--sp-2) 0 var(--sp-6);
   border-radius: var(--radius-sm);
   color: var(--muted);
   text-decoration: none;
@@ -659,12 +722,69 @@ const inhalt = computed(() => {
 }
 .ei-suche-alle:hover { color: var(--link-hover); }
 
-/* Am Handy stehen Suchfeld und Liste VOR dem Inhalt (erst finden, dann
-   lesen) — dieselbe eine Breitengrenze wie im Rest der App. */
+.ei-eintrag-text { flex: 1 1 auto; min-width: 0; }
+.ei-eintrag-weiter { display: none; flex: 0 0 auto; color: var(--subtle); }
+
+/* Gruppe des offenen Bereichs, klein über dem Inhalt. */
+.ei-ort {
+  margin: 0 0 var(--sp-1);
+  color: var(--accent);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-fett);
+}
+
 @media (max-width: 720px) {
   .ei-bereich { grid-template-columns: 1fr; }
   .ei-eintrag,
   .ei-feld,
   .ei-suche-alle { min-height: var(--control-h); }
 }
+
+/* ── Handy: zwei Ebenen (Übersicht → Bereich) ─────────────────────────── */
+.ei-zurueck {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-height: var(--control-h);
+  margin-bottom: var(--sp-2);
+  color: var(--muted);
+  font-size: var(--fs-md);
+  text-decoration: none;
+}
+.ei-zurueck:focus-visible {
+  outline: var(--rahmen-breite) solid var(--focus-ring);
+  outline-offset: var(--ring-breite);
+}
+.ei-bereich--handy { grid-template-columns: 1fr; }
+/* Die Übersicht ist die Seite selbst — keine Karte um die Liste, dafür je
+   Gruppe EIN Block mit Zeilen (kein Karte-in-Karte, Prinzip Ä2). */
+.ei-bereich--handy .ei-navi {
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.ei-bereich--handy .ei-liste { gap: var(--sp-5); }
+.ei-bereich--handy .ei-gruppe { gap: var(--sp-2); }
+.ei-bereich--handy .ei-gruppe + .ei-gruppe { padding-top: 0; border-top: 0; }
+.ei-bereich--handy .ei-gruppe-titel { padding: 0; font-size: var(--fs-md); }
+.ei-bereich--handy .ei-gruppe-eintraege {
+  gap: 0;
+  background: var(--surface);
+  border: var(--rahmen-breite) solid var(--line);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+.ei-bereich--handy .ei-eintrag-block + .ei-eintrag-block {
+  border-top: var(--rahmen-breite) solid var(--divider);
+}
+.ei-bereich--handy .ei-eintrag {
+  min-height: var(--control-h-lg);
+  padding: 0 var(--sp-3) 0 var(--sp-4);
+  border-radius: 0;
+  color: var(--text);
+  font-size: var(--fs-md);
+  font-weight: var(--fw-normal, 400);
+}
+.ei-bereich--handy .ei-eintrag-weiter { display: block; }
+.ei-bereich--handy .ei-felder { padding-left: var(--sp-4); }
 </style>

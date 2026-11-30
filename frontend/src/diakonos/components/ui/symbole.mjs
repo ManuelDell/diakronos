@@ -134,6 +134,12 @@ export const SYMBOLE = {
   datei: {
     p: ['M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z', 'M14 2v6h6', 'M8 13h8', 'M8 17h5'],
   },
+  // EINST-ORDNUNG: Gruppenköpfe der Einstellungen (lucide „user“, „home“,
+  // „shield-check“, „sliders-horizontal“).
+  person: { p: ['M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2'], c: [[12, 7, 4]] },
+  haus: { p: ['M3 10.5 12 3l9 7.5', 'M5 9v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9', 'M10 21v-6h4v6'] },
+  schild: { p: ['M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z', 'm9 12 2 2 4-4'] },
+  regler: { p: ['M3 7h9', 'M16 7h5', 'M3 17h5', 'M12 17h9'], c: [[14, 7, 2], [10, 17, 2]] },
 }
 
 /**

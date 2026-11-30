@@ -1132,3 +1132,4 @@ tests/asvs2-passwort-aendern.test.mjs
 # EINR-1: Durchgang Einrichtungsassistent (Fertig mit einem Klick, Mail-Feldfehler,
 # Schritt „Module“ entfallen).
 tests/einr1-*.test.mjs
+tests/einst-ordnung-*.test.mjs

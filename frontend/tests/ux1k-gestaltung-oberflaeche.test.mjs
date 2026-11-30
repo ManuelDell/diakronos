@@ -295,9 +295,10 @@ test('UX1k: der Abschnitt steht unter „Erweitert“ und nur für System Manage
   // UX3h: Die Gruppen heißen seit dem Entwurf A6 klein geschrieben im
   // Quelltext (`gruppe: 'erweitert'`), der angezeigte Titel kommt aus
   // `pages/einstellungen/suche.mjs`. Beides wird hier geprüft.
-  assert.match(seite, /gruppe: 'erweitert'/)
+  // ANGEPASST (EINST-ORDNUNG): Gestaltung steht jetzt bei „Gemeinde“.
+  assert.match(seite, /inhalt: GESTALTUNG,\s*gruppe: 'gemeinde', nurSystemManager: true/)
   assert.match(lies('src/diakonos/pages/einstellungen/suche.mjs'),
-    /\{ id: 'erweitert', titel: 'Erweitert' \}/)
+    /\{ id: 'gemeinde', titel: 'Gemeinde', symbol: 'haus' \}/)
   // Sichtbarkeit über die Rollenliste — nicht über `is_admin`.
   assert.match(seite, /nurSystemManager: true/)
   assert.match(seite, /rollen\.includes\('System Manager'\)/)

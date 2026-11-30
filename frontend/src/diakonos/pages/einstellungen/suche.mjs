@@ -25,13 +25,18 @@
  *     Abschnitt wirklich stehen — ein Test vergleicht beides.
  */
 
-/** Die fünf Gruppen in der Reihenfolge des Entwurfs (A6). */
+/**
+ * Die sechs Gruppen (EINST-ORDNUNG, Manuel 30.11.) — nach Zuständigkeit,
+ * Persönliches zuerst. `symbol` ist ein Name aus `components/ui/symbole.mjs`
+ * und steht vor dem Gruppentitel.
+ */
 export const GRUPPEN = [
-  { id: 'gemeinde', titel: 'Gemeinde' },
-  { id: 'zugang', titel: 'Zugang' },
-  { id: 'kommunikation', titel: 'Kommunikation' },
-  { id: 'datenschutz', titel: 'Datenschutz' },
-  { id: 'erweitert', titel: 'Erweitert' },
+  { id: 'konto', titel: 'Mein Konto', symbol: 'person' },
+  { id: 'gemeinde', titel: 'Gemeinde', symbol: 'haus' },
+  { id: 'personen', titel: 'Personen & Zugang', symbol: 'runde' },
+  { id: 'nachrichten', titel: 'Nachrichten & E-Mail', symbol: 'nachricht' },
+  { id: 'daten', titel: 'Daten & Sicherheit', symbol: 'schild' },
+  { id: 'system', titel: 'System', symbol: 'regler' },
 ]
 
 /**
@@ -241,7 +246,7 @@ export function gruppiere(abschnitte) {
   const out = GRUPPEN.map((g) => ({ ...g, eintraege: [] }))
   const nach = new Map(out.map((g) => [g.id, g]))
   for (const a of abschnitte) {
-    const ziel = nach.get(a.gruppe) || nach.get('erweitert')
+    const ziel = nach.get(a.gruppe) || nach.get('system')
     ziel.eintraege.push(a)
   }
   return out.filter((g) => g.eintraege.length)

@@ -477,41 +477,23 @@ async function kalenderMontieren({ server = {}, handy = false } = {}) {
   return { ...gemountet, aufrufe, merker }
 }
 
-test('CHAT-6-UI-2/B: mit Chat-Recht steht der Reiter „Chat“ samt Zahl am Kopf', async () => {
+// ANGEPASST (EINST-ORDNUNG, Manuel 30.11.): Der Reiter „Chat“ steht NICHT mehr
+// am Kalender-Kopf — auch mit Chat-Recht nicht. Die Prüfseite
+// (`#/kalender/pruefen?reiter=chat`) behält ihren Reiter; dorthin führen die
+// Glocke und Einstellungen › „Gemeldete Nachrichten“.
+test('EINST-ORDNUNG: am Kalender-Kopf steht kein Reiter „Chat“ — auch mit Chat-Recht', async () => {
   const s = await kalenderMontieren({
     server: {
       get_session_info: () => ({ can_moderate: true, chat_moderieren: true }),
       meldungen_liste: () => ({ meldungen: [], offen: 4 }),
     },
   })
-  const reiter = [...s.host.querySelectorAll('.kal-reiter-punkt')].map((e) => ({
-    id: e.getAttribute('data-reiter'), text: e.textContent.replace(/\s+/g, ' ').trim(),
-  }))
-  const chat = reiter.find((r) => r.id === 'chat')
-  assert.ok(chat, 'der Reiter „Chat“ steht am Kalender-Kopf: ' + reiter.map((r) => r.text).join(' | '))
-  assert.match(chat.text, /^Chat/, 'mit Namen')
-  assert.match(chat.text, /4$/, 'und der Zahl der offenen Meldungen')
-  const punkt = s.host.querySelector('[data-reiter="chat"]')
-  assert.equal(punkt.tagName, 'A', 'eigene Seite → Link')
-  assert.equal(punkt.getAttribute('href'), '#/kalender/pruefen?reiter=chat', 'die EINE Adresse')
-
-  // Der Merker hat die Zahl übernommen — die Prüfseite zeigt sie ohne neuen Abruf.
-  assert.equal(s.merker.useChatPruefRecht().recht.value, true)
-  assert.equal(s.merker.useChatPruefRecht().zahl.value, 4)
-
-  // Beim Rendern wird NICHT erneut gefragt: genau EIN Abruf beim Aufbau.
-  const abrufe = s.aufrufe.filter((a) => a.methode === 'chat.meldungen_liste')
-  assert.equal(abrufe.length, 1, 'ein Abruf je Seitenaufbau, keiner beim Rendern')
-  s.abbaum()
-})
-
-test('CHAT-6-UI-2/B: mit 403 gibt es KEINEN Reiter „Chat“', async () => {
-  const s = await kalenderMontieren({
-    server: { get_session_info: () => ({ can_moderate: true, chat_moderieren: false }) },
-  })
   const ids = [...s.host.querySelectorAll('.kal-reiter-punkt')].map((e) => e.getAttribute('data-reiter'))
-  assert.ok(!ids.includes('chat'), 'ohne Recht kein Reiter: ' + ids.join(' | '))
-  assert.equal(s.merker.useChatPruefRecht().recht.value, false, 'das 403 ist gemerkt')
+  assert.ok(!ids.includes('chat'), 'kein Reiter „Chat“: ' + ids.join(' | '))
+  assert.equal(s.aufrufe.filter((a) => a.methode === 'chat.meldungen_liste').length, 0,
+    'der Kalender holt keine Chat-Meldungen')
+  const seite = readFileSync(new URL('pages/Kalender.vue', SRC), 'utf8')
+  assert.doesNotMatch(seite, /chatRecht|chatZahl|useChatPruefRecht/, 'kein Chat-Merker mehr in der Kalender-Seite')
   s.abbaum()
 })
 
