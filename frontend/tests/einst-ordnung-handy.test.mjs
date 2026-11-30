@@ -32,6 +32,10 @@ test('EINST-ORDNUNG: Handy — Übersicht und Bereich sind zwei Ebenen mit Rück
   assert.match(seite, /handyUebersicht\.value \? null : aktiverAbschnitt\.value/, 'in der Übersicht ist nichts markiert')
 })
 
+test('EINST-ORDNUNG: über dem Inhalt steht KEINE zweite Gruppenzeile (Manuel 30.11.)', () => {
+  assert.doesNotMatch(seite, /ei-ort|aktiveGruppe/, 'die Gruppe steht schon in der Liste links')
+})
+
 test('EINST-ORDNUNG: „Gemeldete Nachrichten“ ist ein Verweis nur für Chat-Prüfer', () => {
   assert.match(seite, /id: 'meldungen', label: 'Gemeldete Nachrichten', href: MELDUNGEN_ADRESSE,\s*gruppe: 'nachrichten', verweis: true, nurChatPruefer: true/)
   assert.match(seite, /!a\.nurChatPruefer \|\| window\.__DIakonosBOOT\?\.chat_moderieren === true/)

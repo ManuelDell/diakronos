@@ -87,7 +87,6 @@
       </div>
 
       <div v-if="!handyUebersicht" class="ei-inhalt">
-        <p v-if="aktiveGruppe" class="ei-ort">{{ aktiveGruppe }}</p>
         <!-- UI-R10b: sieht diese Sitzung keinen Abschnitt, steht hier ein
              Leerzustand — kein fremder Abschnitt (früher „Gemeinde“). -->
         <DkEmpty v-if="keineAbschnitte" data-test="ei-keine-einstellungen"
@@ -135,7 +134,7 @@ import { useHandyLage } from '../composables/handyLage.mjs'
 // EINST-ORDNUNG: die Prüfseite der gemeldeten Nachrichten ist hier verlinkt
 // (am Kalender steht der Reiter „Chat“ nicht mehr — Manuel 30.11.).
 import { MELDUNGEN_ADRESSE } from '../components/chat/meldung.mjs'
-import { GRUPPEN, STICHWORTE, gruppiere, trefferBereiche, trefferFelder } from './einstellungen/suche.mjs'
+import { STICHWORTE, gruppiere, trefferBereiche, trefferFelder } from './einstellungen/suche.mjs'
 import { feldAusAdresse, SPRUNG_WARTE_MS, sprungZiel, springeZu } from './sprung.mjs'
 
 const GEMEINDE = defineAsyncComponent(() => import('./einstellungen/Gemeinde.vue'))
@@ -465,12 +464,6 @@ const aktiverAbschnitt = computed(() => {
 /** In der Handy-Übersicht ist kein Bereich offen — also auch keiner markiert. */
 const markierterAbschnitt = computed(() => (handyUebersicht.value ? null : aktiverAbschnitt.value))
 
-/** Gruppentitel des offenen Bereichs — steht klein über dem Inhalt. */
-const aktiveGruppe = computed(() => {
-  const a = abschnitte.find(x => x.id === aktiverAbschnitt.value)
-  return a ? titelDerGruppe(a.gruppe) : ''
-})
-
 /** UI-R10b: kein sichtbarer Abschnitt → Leerzustand statt fremdem Inhalt. */
 const keineAbschnitte = computed(() => eigeneAbschnitte.value.length === 0)
 
@@ -485,10 +478,6 @@ const sichtbareGruppen = computed(() => {
     : sichtbareAbschnitte.value
   return gruppiere(quelle)
 })
-
-function titelDerGruppe(id) {
-  return (GRUPPEN.find(g => g.id === id) || { titel: id }).titel
-}
 
 // Stichworte sind die Grundlage der Suche — hier nur, damit ein Tippfehler in
 // der Zuordnung sofort auffällt (jeder sichtbare Bereich hat welche).
@@ -724,14 +713,6 @@ const inhalt = computed(() => {
 
 .ei-eintrag-text { flex: 1 1 auto; min-width: 0; }
 .ei-eintrag-weiter { display: none; flex: 0 0 auto; color: var(--subtle); }
-
-/* Gruppe des offenen Bereichs, klein über dem Inhalt. */
-.ei-ort {
-  margin: 0 0 var(--sp-1);
-  color: var(--accent);
-  font-size: var(--fs-xs);
-  font-weight: var(--fw-fett);
-}
 
 @media (max-width: 720px) {
   .ei-bereich { grid-template-columns: 1fr; }
