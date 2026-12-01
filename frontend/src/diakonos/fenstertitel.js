@@ -27,6 +27,7 @@ export const SEITENTITEL_NICHT_IM_MENUE = {
     WikiArtikel: 'Wiki-Artikel',
     Lieder: 'Lieder',
     LiedNeu: 'Neues Lied',
+    LiedImport: 'Lieder importieren',
     LiedDetail: 'Lied',
     Liedgruppen: 'Liedgruppen',
     LiedgruppeDetail: 'Liedgruppe',

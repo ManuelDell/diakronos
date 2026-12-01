@@ -99,7 +99,7 @@ export const MENUE = [
             { id: 'beitraege', label: 'Beiträge', href: '#/beitraege', icon: 'file-text', seiten: ['Beitraege', 'BeitragDetail'], modul: 'beitraege', suche: true },
             // MT-7: dito für einen Wiki-Eintrag (eigene Unterseite seit dieser Karte).
             { id: 'wiki', label: 'Wiki', href: '#/wiki', icon: 'help-circle', seiten: ['Wiki', 'WikiArtikel'], modul: 'wiki', suche: true },
-            { id: 'lieder', label: 'Lieder', href: '#/lieder', icon: 'music', seiten: ['Lieder', 'LiedDetail', 'LiedNeu', 'Liedgruppen', 'LiedgruppeDetail'], modul: 'lieder', suche: true },
+            { id: 'lieder', label: 'Lieder', href: '#/lieder', icon: 'music', seiten: ['Lieder', 'LiedDetail', 'LiedNeu', 'LiedImport', 'Liedgruppen', 'LiedgruppeDetail'], modul: 'lieder', suche: true },
             // WEB-3: „Website“ steht bei den Inhalten — die Redaktion der
             // Gemeinde-Seiten ist eine Inhaltsaufgabe (Entwurf A1). Sichtbar für
             // die WEBSITE_ROLLEN (System Manager, Administrator,

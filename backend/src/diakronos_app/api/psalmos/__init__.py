@@ -14,3 +14,4 @@ Testsuite das merkt — deshalb steht `FRAPPE_MODULE` in jedem Modul.
 from __future__ import annotations
 
 from diakronos_app.api.psalmos import musik  # noqa: F401 — P4i: Liedgut (8 Pfade)
+from diakronos_app.api.psalmos import liedimport  # noqa: F401 — LIED-IMP-1: Lieder importieren

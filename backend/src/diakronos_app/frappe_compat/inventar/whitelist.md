@@ -5,10 +5,10 @@ Grundlage: das lebende Register `diakronos_app.frappe_compat.registry`
 nach dem Import aller API-Module, dazu der Funktionsrumpf aus dem AST
 (`tools/whitelist_lesen.py`).
 
-* registrierte Pfade: **2487**
-* eindeutige Funktionen: **444**
-* lesend: **193**, schreibend: **251**
-* Rumpfbefund: schreibend 240, lesend 204, unbekannt 0
+* registrierte Pfade: **2503**
+* eindeutige Funktionen: **446**
+* lesend: **193**, schreibend: **253**
+* Rumpfbefund: schreibend 241, lesend 205, unbekannt 0
 
 ## Einstufung
 
@@ -31,6 +31,7 @@ mit Modulbezug, SEC-11c/R1). Der Name ist Hinweis, nicht Urteil.
 |---|---|---|---|---|---|
 | `diakronos_app.api.chat.direkt_oeffnen` | ['POST'] | schreibend | lesend | schreibend | Aufruf s.flush() |
 | `diakronos_app.api.kronos.google_import.get_oauth_url` | ['POST'] | schreibend | lesend | schreibend | Aufruf _state_store.set() |
+| `diakronos_app.api.psalmos.liedimport.import_lieder_vorschau` | ['POST'] | lesend | schreibend | schreibend |  |
 
 Entschieden ohne Ausnahme (Quellen einig, die Grenze traegt die Deklaration — keine offene Frage):
 
@@ -242,6 +243,8 @@ Ausnahmen OHNE Wirkung (die Funktion ist ohnehin schreibend — Eintrag entferne
 | `diakronos_app.api.profile.update_einwilligung` | ['POST'] | nein |
 | `diakronos_app.api.profile.update_my_profile` | ['POST'] | nein |
 | `diakronos_app.api.profile.update_profile_picture` | ['POST'] | nein |
+| `diakronos_app.api.psalmos.liedimport.import_lieder_uebernehmen` | ['POST'] | nein |
+| `diakronos_app.api.psalmos.liedimport.import_lieder_vorschau` | ['POST'] | nein |
 | `diakronos_app.api.psalmos.musik.delete_lied` | ['POST'] | nein |
 | `diakronos_app.api.psalmos.musik.delete_liedgruppe` | ['POST'] | nein |
 | `diakronos_app.api.psalmos.musik.save_fassung` | ['POST'] | nein |

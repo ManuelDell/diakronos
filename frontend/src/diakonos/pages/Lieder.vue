@@ -9,8 +9,11 @@
         <h1 class="dk-screen-title">Lieder</h1>
         <p class="dk-screen-sub">{{ lieder.length }} {{ wortImNumerus(lieder.length, 'Lied', 'Lieder') }} geladen{{ hasMore ? '+' : '' }} – Klick auf eine Zeile für Details</p>
       </div>
+      <!-- LIED-IMP-1: der Import steht NEBEN der Hauptaktion, als zweiter
+           (stiller) Knopf — genau ein Primärknopf je Ansicht. -->
+      <div v-if="darfSchreiben" class="ld-kopf-aktionen">
+      <DkButton as="a" variant="secondary" href="#/lieder/import" data-test="ld-import">Importieren</DkButton>
       <DkButton
-        v-if="darfSchreiben"
         class="ld-neu"
         variant="primary"
         @click="neuesLied"
@@ -18,6 +21,7 @@
         <svg slot="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
         Neues Lied
       </DkButton>
+      </div>
     </div>
 
     <!-- Toolbar -->
@@ -625,6 +629,7 @@ function zeilenKontextmenue(ereignis, l) {
 </script>
 
 <style scoped>
+.ld-kopf-aktionen { display: flex; flex-wrap: wrap; gap: var(--sp-3); }
 @keyframes dk-pulse {
   0%, 100% { opacity: 1; }
   50% { opacity: 0.4; }

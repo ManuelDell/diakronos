@@ -127,6 +127,7 @@ const pages = {
     Moderation:       () => import('./pages/Moderation.vue'),
     Lieder:           () => import('./pages/Lieder.vue'),
     LiedNeu:          () => import('./pages/LiedNeu.vue'),
+    LiedImport:       () => import('./pages/LiedImport.vue'),
     LiedDetail:       () => import('./pages/LiedDetail.vue'),
     Liedgruppen:      () => import('./pages/Liedgruppen.vue'),
     LiedgruppeDetail: () => import('./pages/LiedgruppeDetail.vue'),
@@ -266,6 +267,7 @@ const routeMap = {
     // UX3a: Liedgruppen sind der zweite Reiter von „Lieder“.
     '#/lieder/gruppen': 'Liedgruppen',
     '#/lieder/neu':    'LiedNeu',
+    '#/lieder/import': 'LiedImport',
     '#/liedgruppen':   'Liedgruppen',
     '#/planrahmen': 'PlanrahmenUebersicht',
     '#/planrahmen/meine-dienste': 'PlanrahmenDienste',

@@ -8128,6 +8128,67 @@
    "ausnahme_quelle": "rumpf, name, deklaration",
    "deklariert": "schreibend",
    "einstufung": "schreibend",
+   "funktion": "diakronos_app.api.psalmos.liedimport.import_lieder_uebernehmen",
+   "methoden": [
+    "POST"
+   ],
+   "methoden_pflicht": "POST",
+   "modul": "diakronos_app.api.psalmos.liedimport",
+   "nach_name": "schreibend",
+   "nach_rumpf": "schreibend",
+   "name": "import_lieder_uebernehmen",
+   "pfade": [
+    "api.import_lieder_uebernehmen",
+    "diakronos.diakonos.api.psalmos.liedimport.import_lieder_uebernehmen",
+    "diakronos.psalmos.api.liedimport.import_lieder_uebernehmen",
+    "diakronos_app.api.psalmos.liedimport.import_lieder_uebernehmen",
+    "import_lieder_uebernehmen",
+    "liedimport.import_lieder_uebernehmen",
+    "psalmos.import_lieder_uebernehmen",
+    "psalmos.liedimport.import_lieder_uebernehmen"
+   ],
+   "rumpf_grund": "Aufruf _create()",
+   "rumpf_ueber": null
+  },
+  {
+   "allow_guest": false,
+   "ausnahme": null,
+   "ausnahme_art": null,
+   "ausnahme_greift": false,
+   "ausnahme_quelle": "name, deklaration",
+   "deklariert": "schreibend",
+   "einstufung": "schreibend",
+   "funktion": "diakronos_app.api.psalmos.liedimport.import_lieder_vorschau",
+   "methoden": [
+    "POST"
+   ],
+   "methoden_pflicht": "POST",
+   "modul": "diakronos_app.api.psalmos.liedimport",
+   "nach_name": "schreibend",
+   "nach_rumpf": "lesend",
+   "name": "import_lieder_vorschau",
+   "offen": true,
+   "pfade": [
+    "api.import_lieder_vorschau",
+    "diakronos.diakonos.api.psalmos.liedimport.import_lieder_vorschau",
+    "diakronos.psalmos.api.liedimport.import_lieder_vorschau",
+    "diakronos_app.api.psalmos.liedimport.import_lieder_vorschau",
+    "import_lieder_vorschau",
+    "liedimport.import_lieder_vorschau",
+    "psalmos.import_lieder_vorschau",
+    "psalmos.liedimport.import_lieder_vorschau"
+   ],
+   "rumpf_grund": "",
+   "rumpf_ueber": null
+  },
+  {
+   "allow_guest": false,
+   "ausnahme": null,
+   "ausnahme_art": null,
+   "ausnahme_greift": false,
+   "ausnahme_quelle": "rumpf, name, deklaration",
+   "deklariert": "schreibend",
+   "einstufung": "schreibend",
    "funktion": "diakronos_app.api.psalmos.musik.delete_lied",
    "methoden": [
     "POST"
@@ -11955,12 +12016,12 @@
    "rumpf_ueber": null
   }
  ],
- "funktionen": 444,
+ "funktionen": 446,
  "nur_test": [],
- "registrierte_pfade": 2487,
+ "registrierte_pfade": 2503,
  "rumpf_zaehlung": {
-  "lesend": 204,
-  "schreibend": 240
+  "lesend": 205,
+  "schreibend": 241
  },
  "widersprueche": [
   {
@@ -12383,6 +12444,37 @@
    "rumpf_ueber": null
   },
   {
+   "allow_guest": false,
+   "ausnahme": null,
+   "ausnahme_art": null,
+   "ausnahme_greift": false,
+   "ausnahme_quelle": "name, deklaration",
+   "deklariert": "schreibend",
+   "einstufung": "schreibend",
+   "funktion": "diakronos_app.api.psalmos.liedimport.import_lieder_vorschau",
+   "methoden": [
+    "POST"
+   ],
+   "methoden_pflicht": "POST",
+   "modul": "diakronos_app.api.psalmos.liedimport",
+   "nach_name": "schreibend",
+   "nach_rumpf": "lesend",
+   "name": "import_lieder_vorschau",
+   "offen": true,
+   "pfade": [
+    "api.import_lieder_vorschau",
+    "diakronos.diakonos.api.psalmos.liedimport.import_lieder_vorschau",
+    "diakronos.psalmos.api.liedimport.import_lieder_vorschau",
+    "diakronos_app.api.psalmos.liedimport.import_lieder_vorschau",
+    "import_lieder_vorschau",
+    "liedimport.import_lieder_vorschau",
+    "psalmos.import_lieder_vorschau",
+    "psalmos.liedimport.import_lieder_vorschau"
+   ],
+   "rumpf_grund": "",
+   "rumpf_ueber": null
+  },
+  {
    "allow_guest": true,
    "ausnahme": null,
    "ausnahme_art": null,
@@ -12583,6 +12675,6 @@
  ],
  "zaehlung": {
   "lesend": 193,
-  "schreibend": 251
+  "schreibend": 253
  }
 }

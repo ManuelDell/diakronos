@@ -138,6 +138,7 @@ const CRUMB_MAP = {
   GruppeDetail:  ['Gruppen', 'Detail'],
   KalenderImport:['Kalender', 'Import'],
   LiedNeu:       ['Lieder', 'Neu'],
+  LiedImport:    ['Lieder', 'Import'],
   LiedDetail:    ['Lieder', 'Detail'],
   LiedgruppeDetail: ['Liedgruppen', 'Detail'],
   Profile:       ['Profil'],
