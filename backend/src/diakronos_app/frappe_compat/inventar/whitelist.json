@@ -14,6 +14,7 @@
   "diakronos_app.api.planrahmen.plan_entwurf": "Lesezugriff ueber den Schreib-Wrapper (`_endpunkt(True)`); POST ist die Grenze des Wrappers, der Name meint das Lesen des Entwurfs",
   "diakronos_app.api.planrahmen.undo_vorschau": "Vorschau, schreibt nichts",
   "diakronos_app.api.profile.delete_my_data": "abgeschalteter Altpfad — wirft nur den Hinweis auf den Loeschantrag",
+  "diakronos_app.api.psalmos.liedimport.import_lieder_vorschau": "reine Vorschau des Lieder-Imports, schreibt keine Zeile",
   "diakronos_app.api.root.root_uebertragen": "Uebertragung der Root-Kennzeichnung; die POST-Grenze steht in der Deklaration, die Funktion schreibt nur Eintrag + Kennrolle (kein generischer Weg, nur root selbst, mit Passwort + Bestaetigung)",
   "diakronos_app.api.sicherung.sicherung_get": "Leseansicht; legt fehlende Einstellungszeile an",
   "diakronos_app.api.website.beitrag_auf_website": "Methode wird im Rumpf geprueft (`_nur_post` -> 405)",
@@ -35,6 +36,7 @@
   "diakronos_app.api.planrahmen.plan_entwurf",
   "diakronos_app.api.planrahmen.undo_vorschau",
   "diakronos_app.api.profile.delete_my_data",
+  "diakronos_app.api.psalmos.liedimport.import_lieder_vorschau",
   "diakronos_app.api.root.root_uebertragen",
   "diakronos_app.api.sicherung.sicherung_get",
   "diakronos_app.api.website.beitrag_auf_website",
@@ -8152,9 +8154,9 @@
   },
   {
    "allow_guest": false,
-   "ausnahme": null,
-   "ausnahme_art": null,
-   "ausnahme_greift": false,
+   "ausnahme": "reine Vorschau des Lieder-Imports, schreibt keine Zeile",
+   "ausnahme_art": "nur_vorschau",
+   "ausnahme_greift": true,
    "ausnahme_quelle": "name, deklaration",
    "deklariert": "schreibend",
    "einstufung": "schreibend",
@@ -8162,12 +8164,12 @@
    "methoden": [
     "POST"
    ],
-   "methoden_pflicht": "POST",
+   "methoden_pflicht": "Ausnahme greift (name, deklaration)",
    "modul": "diakronos_app.api.psalmos.liedimport",
    "nach_name": "schreibend",
    "nach_rumpf": "lesend",
    "name": "import_lieder_vorschau",
-   "offen": true,
+   "offen": false,
    "pfade": [
     "api.import_lieder_vorschau",
     "diakronos.diakonos.api.psalmos.liedimport.import_lieder_vorschau",
@@ -8180,6 +8182,36 @@
    ],
    "rumpf_grund": "",
    "rumpf_ueber": null
+  },
+  {
+   "allow_guest": false,
+   "ausnahme": null,
+   "ausnahme_art": null,
+   "ausnahme_greift": false,
+   "ausnahme_quelle": "rumpf, name, deklaration",
+   "deklariert": "schreibend",
+   "einstufung": "schreibend",
+   "funktion": "diakronos_app.api.psalmos.liedsammel.update_lieder_sammel",
+   "methoden": [
+    "POST"
+   ],
+   "methoden_pflicht": "POST",
+   "modul": "diakronos_app.api.psalmos.liedsammel",
+   "nach_name": "schreibend",
+   "nach_rumpf": "schreibend",
+   "name": "update_lieder_sammel",
+   "pfade": [
+    "api.update_lieder_sammel",
+    "diakronos.diakonos.api.psalmos.liedsammel.update_lieder_sammel",
+    "diakronos.psalmos.api.liedsammel.update_lieder_sammel",
+    "diakronos_app.api.psalmos.liedsammel.update_lieder_sammel",
+    "liedsammel.update_lieder_sammel",
+    "psalmos.liedsammel.update_lieder_sammel",
+    "psalmos.update_lieder_sammel",
+    "update_lieder_sammel"
+   ],
+   "rumpf_grund": "ueber _felder(): Aufruf _update_doc()",
+   "rumpf_ueber": "_felder"
   },
   {
    "allow_guest": false,
@@ -12016,12 +12048,12 @@
    "rumpf_ueber": null
   }
  ],
- "funktionen": 446,
+ "funktionen": 447,
  "nur_test": [],
- "registrierte_pfade": 2503,
+ "registrierte_pfade": 2511,
  "rumpf_zaehlung": {
   "lesend": 205,
-  "schreibend": 241
+  "schreibend": 242
  },
  "widersprueche": [
   {
@@ -12445,9 +12477,9 @@
   },
   {
    "allow_guest": false,
-   "ausnahme": null,
-   "ausnahme_art": null,
-   "ausnahme_greift": false,
+   "ausnahme": "reine Vorschau des Lieder-Imports, schreibt keine Zeile",
+   "ausnahme_art": "nur_vorschau",
+   "ausnahme_greift": true,
    "ausnahme_quelle": "name, deklaration",
    "deklariert": "schreibend",
    "einstufung": "schreibend",
@@ -12455,12 +12487,12 @@
    "methoden": [
     "POST"
    ],
-   "methoden_pflicht": "POST",
+   "methoden_pflicht": "Ausnahme greift (name, deklaration)",
    "modul": "diakronos_app.api.psalmos.liedimport",
    "nach_name": "schreibend",
    "nach_rumpf": "lesend",
    "name": "import_lieder_vorschau",
-   "offen": true,
+   "offen": false,
    "pfade": [
     "api.import_lieder_vorschau",
     "diakronos.diakonos.api.psalmos.liedimport.import_lieder_vorschau",
@@ -12675,6 +12707,6 @@
  ],
  "zaehlung": {
   "lesend": 193,
-  "schreibend": 253
+  "schreibend": 254
  }
 }

@@ -106,7 +106,11 @@
       <!-- OP-HANDY-13: Am Handy Treffer als Karten (die 5-Spalten-Tabelle läuft
            sonst seitlich über). -->
       <ul v-if="lieder.length" class="ld-karten">
-        <li v-for="l in lieder" :key="'k-' + l.name" class="ld-karte-li">
+        <li v-for="l in lieder" :key="'k-' + l.name" class="ld-karte-li" :class="{ 'hat-wahl': darfSchreiben, 'is-markiert': auswahl.includes(l.name) }">
+          <!-- LIED-SAMMEL: Markieren für Sammelaktionen (nur mit Schreibrecht). -->
+          <span v-if="darfSchreiben" class="ld-karte-wahl">
+            <DkCheckbox :model-value="auswahl.includes(l.name)" :aria-label="`${l.titel || 'Lied'} markieren`" @update:model-value="auswahl = umschalten(auswahl, l.name)" />
+          </span>
           <a class="ld-karte" :href="'#/lieder/' + encodeURIComponent(l.name)" @contextmenu.prevent="zeilenKontextmenue($event, l)">
             <div class="ld-karte-kopf">
               <span class="ld-karte-titel">{{ l.titel }}</span>
@@ -134,6 +138,14 @@
         <table class="dk-table">
           <thead>
             <tr>
+              <th v-if="darfSchreiben" class="ld-wahl-spalte">
+                <DkCheckbox
+                  :model-value="alleZustand(auswahl, lieder) === 'alle'"
+                  aria-label="Alle geladenen Lieder markieren"
+                  data-test="ld-alle"
+                  @update:model-value="auswahl = alleUmschalten(auswahl, lieder)"
+                />
+              </th>
               <th>Titel</th>
               <th>Nummer</th>
               <th>Fassungen</th>
@@ -147,7 +159,7 @@
                  Zeile; sie darf erst erscheinen, wenn der Ladevorgang durch ist
                  (sonst las man „Keine Lieder gefunden", bevor die Antwort kam). -->
             <tr v-if="!loading && lieder.length === 0" data-leerzustand="lieder">
-              <td colspan="6">
+              <td :colspan="darfSchreiben ? 7 : 6">
                 <DkEmpty
                   title="Keine Lieder gefunden"
                   :text="darfSchreiben
@@ -167,8 +179,12 @@
             <tr
               v-for="l in lieder"
               :key="l.name"
+              :class="{ 'is-markiert': auswahl.includes(l.name) }"
               @contextmenu.prevent="zeilenKontextmenue($event, l)"
             >
+              <td v-if="darfSchreiben" class="ld-wahl-spalte">
+                <DkCheckbox :model-value="auswahl.includes(l.name)" :aria-label="`${l.titel || 'Lied'} markieren`" data-test="ld-wahl" @update:model-value="auswahl = umschalten(auswahl, l.name)" />
+              </td>
               <td>
                 <a class="dk-cell-name dk-zellen-link dk-zellen-link--dehnen" :href="'#/lieder/' + encodeURIComponent(l.name)">{{ l.titel }}</a>
                 <div v-if="l.alternativtitel" class="dk-cell-email">{{ l.alternativtitel }}</div>
@@ -201,6 +217,16 @@
       </div>
     </template>
 
+    <!-- LIED-SAMMEL (Manuel 01.12.): Leiste für die markierten Lieder. -->
+    <LiedSammelLeiste
+      v-if="darfSchreiben"
+      :auswahl="auswahl"
+      :kategorien="kategorieOptions"
+      :anlaesse="anlassOptions"
+      @aufheben="auswahl = []"
+      @fertig="sammelFertig"
+    />
+
     <!-- Pagination -->
     <div class="dk-pagination">
       <div class="dk-text-muted">{{ lieder.length }} geladen</div>
@@ -221,6 +247,9 @@
 <script setup>
 import { useSeitensuche } from '../composables/useSeitensuche.js'
 import DkPageHeader from '../components/ui/DkPageHeader.vue'
+import DkCheckbox from '../components/ui/DkCheckbox.vue'
+import LiedSammelLeiste from '../components/lieder/LiedSammelLeiste.vue'
+import { alleUmschalten, alleZustand, umschalten } from '../components/lieder/lied-sammel.mjs'
 import { ref, reactive, computed, onMounted, onUnmounted } from 'vue'
 import { apiCall } from '../composables/useApi.js'
 import { useLadeSkelett } from '../composables/useLadeSkelett.js'
@@ -611,6 +640,16 @@ function aktionenFuer(l) {
 }
 
 /** Rechtsklick auf die Zeile/Karte öffnet dasselbe Menü. */
+// ── LIED-SAMMEL: markierte Lieder (Kennungen) ──────────────────────────────
+const auswahl = ref([])
+
+/** Nach einer Sammelaktion: Auswahl leeren, Liste und Filterwerte neu laden. */
+async function sammelFertig() {
+  auswahl.value = []
+  loadFilterOptions()
+  await reload()
+}
+
 function zeilenKontextmenue(ereignis, l) {
   aktionRefs.get(l?.name)?.oeffnenFuerZeile(ereignis, ereignis?.currentTarget)
 }
@@ -698,6 +737,11 @@ function zeilenKontextmenue(ereignis, l) {
 /* UX2e: Das „⋯" der Liedkarte (Handy-Liste) sitzt oben rechts; die Karte
    bleibt ganz Link, der Knopf steht daneben im Listenpunkt. */
 .ld-karte-li { position: relative; }
+/* LIED-SAMMEL: Häkchen links neben der Karte; markierte Zeilen sind getönt. */
+.ld-karte-li.hat-wahl { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--sp-2); }
+.ld-karte-wahl { display: inline-flex; }
+.ld-wahl-spalte { width: var(--control-h); }
+tr.is-markiert > td { background: var(--surface-hover); }
 .ld-karte-aktionen {
   position: absolute;
   top: var(--sp-1);

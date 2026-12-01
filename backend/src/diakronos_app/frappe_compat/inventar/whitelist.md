@@ -5,10 +5,10 @@ Grundlage: das lebende Register `diakronos_app.frappe_compat.registry`
 nach dem Import aller API-Module, dazu der Funktionsrumpf aus dem AST
 (`tools/whitelist_lesen.py`).
 
-* registrierte Pfade: **2503**
-* eindeutige Funktionen: **446**
-* lesend: **193**, schreibend: **253**
-* Rumpfbefund: schreibend 241, lesend 205, unbekannt 0
+* registrierte Pfade: **2511**
+* eindeutige Funktionen: **447**
+* lesend: **193**, schreibend: **254**
+* Rumpfbefund: schreibend 242, lesend 205, unbekannt 0
 
 ## Einstufung
 
@@ -31,7 +31,6 @@ mit Modulbezug, SEC-11c/R1). Der Name ist Hinweis, nicht Urteil.
 |---|---|---|---|---|---|
 | `diakronos_app.api.chat.direkt_oeffnen` | ['POST'] | schreibend | lesend | schreibend | Aufruf s.flush() |
 | `diakronos_app.api.kronos.google_import.get_oauth_url` | ['POST'] | schreibend | lesend | schreibend | Aufruf _state_store.set() |
-| `diakronos_app.api.psalmos.liedimport.import_lieder_vorschau` | ['POST'] | lesend | schreibend | schreibend |  |
 
 Entschieden ohne Ausnahme (Quellen einig, die Grenze traegt die Deklaration — keine offene Frage):
 
@@ -55,6 +54,7 @@ Entschieden ohne Ausnahme (Quellen einig, die Grenze traegt die Deklaration — 
 | `diakronos_app.api.planrahmen.plan_entwurf` | ['POST'] | schreibend | lesend | Lesezugriff ueber den Schreib-Wrapper (`_endpunkt(True)`); POST ist die Grenze des Wrappers, der Name meint das Lesen des Entwurfs | nur_vorschau — Namensbefund/Weiterleitung ohne Wirkung: die Funktion schreibt nicht oder die Schreibung haengt an einem Schalter, der per Default aus ist | ja (rumpf, deklaration) |
 | `diakronos_app.api.planrahmen.undo_vorschau` | — | lesend | schreibend | Vorschau, schreibt nichts | name — Namensbefund ohne Rumpfbefund — geprueft, die Funktion liest nur | ja (name) |
 | `diakronos_app.api.profile.delete_my_data` | ['POST'] | lesend | schreibend | abgeschalteter Altpfad — wirft nur den Hinweis auf den Loeschantrag | nur_vorschau — Namensbefund/Weiterleitung ohne Wirkung: die Funktion schreibt nicht oder die Schreibung haengt an einem Schalter, der per Default aus ist | ja (name, deklaration) |
+| `diakronos_app.api.psalmos.liedimport.import_lieder_vorschau` | ['POST'] | lesend | schreibend | reine Vorschau des Lieder-Imports, schreibt keine Zeile | nur_vorschau — Namensbefund/Weiterleitung ohne Wirkung: die Funktion schreibt nicht oder die Schreibung haengt an einem Schalter, der per Default aus ist | ja (name, deklaration) |
 | `diakronos_app.api.sicherung.sicherung_get` | — | schreibend | lesend | Leseansicht; legt fehlende Einstellungszeile an | konfig — Leseansicht, die beim ERSTEN Aufruf ihre Konfigurationszeile anlegt (idempotent, ohne Absicht des Nutzers) — der POST waere hier falsch | ja (rumpf) |
 | `diakronos_app.api.website.beitrag_auf_website` | ['POST'] | schreibend | lesend | Methode wird im Rumpf geprueft (`_nur_post` -> 405) | schranke — prüft die Methode selbst (`_nur_post`) und weist alles ausser POST mit 405 ab — die Grenze steht im Rumpf, nicht in der Deklaration | ja (rumpf, deklaration) |
 | `diakronos_app.api.website.freigaben_lesen` | — | lesend | schreibend | Leseansicht der Website-Freigaben | name — Namensbefund ohne Rumpfbefund — geprueft, die Funktion liest nur | ja (name) |
@@ -245,6 +245,7 @@ Ausnahmen OHNE Wirkung (die Funktion ist ohnehin schreibend — Eintrag entferne
 | `diakronos_app.api.profile.update_profile_picture` | ['POST'] | nein |
 | `diakronos_app.api.psalmos.liedimport.import_lieder_uebernehmen` | ['POST'] | nein |
 | `diakronos_app.api.psalmos.liedimport.import_lieder_vorschau` | ['POST'] | nein |
+| `diakronos_app.api.psalmos.liedsammel.update_lieder_sammel` | ['POST'] | nein |
 | `diakronos_app.api.psalmos.musik.delete_lied` | ['POST'] | nein |
 | `diakronos_app.api.psalmos.musik.delete_liedgruppe` | ['POST'] | nein |
 | `diakronos_app.api.psalmos.musik.save_fassung` | ['POST'] | nein |
