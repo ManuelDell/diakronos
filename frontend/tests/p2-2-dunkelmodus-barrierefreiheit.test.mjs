@@ -158,8 +158,12 @@ assert.ok(liedBearbeiten.split('v-slot="feld"').length - 1 >= 8,
 assert.match(liedBearbeiten, /:id="feld\.id"/, 'DES-R19: Feld-Kennung nicht gesetzt')
 assert.match(lieder, /id="ld-filter-gruppe"[\s\S]{0,60}v-model="filters\.gruppe"/,
   'DES-R19: Filter „Gruppe“ ohne verknuepfte Beschriftung')
-assert.match(lieder, /aria-label="Lieder durchsuchen"/, 'DES-R19: Suchfeld ohne Namen')
-assert.match(adressbuch, /id="ab-suche"/, 'DES-R19: Adressbuch-Suchfeld ohne Kennung')
+// ANGEPASST (SEITENKOPF, Manuel 01.12.): EINE Suche in der Kopfleiste. Die
+// Seite meldet ihr Suchmodell mit Namen; das Feld der Leiste trägt ihn als
+// aria-label.
+assert.match(lieder, /useSeitensuche\(searchQuery, \{ platzhalter: 'Lieder durchsuchen …'/, 'DES-R19: Suche ohne Namen')
+assert.match(adressbuch, /useSeitensuche\(search, \{ platzhalter: 'Adressbuch durchsuchen …'/, 'DES-R19: Adressbuch-Suche ohne Namen')
+assert.match(lies('components/KopfSuche.vue'), /:aria-label="suche\.platzhalter"/, 'DES-R19: Suchfeld der Kopfleiste ohne Namen')
 const kalenderImport = lies('pages/KalenderImport.vue')
 assert.ok(kalenderImport.split('v-slot="feld"').length - 1 >= 5,
   'DES-R19: Kalender-Import nutzt die Feld-Kennungen nicht')

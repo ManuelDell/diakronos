@@ -1,12 +1,7 @@
 <template>
   <div class="dk-screen dk-screen-enter">
     <!-- Eingebettet im Mitglieder-Bereich entfällt der eigene Kopf. -->
-    <div v-if="!embedded" class="dk-screen-header">
-      <div>
-        <h1 class="dk-screen-title">Übersicht</h1>
-        <p class="dk-screen-sub">Auf einen Blick sehen, ob etwas zu tun ist.</p>
-      </div>
-    </div>
+    <DkPageHeader v-if="!embedded" title="Übersicht" />
 
     <!-- UX2d3c (Review UX2d3b): Der Fehlerzustand war ein DkHint OHNE Weg
          zurück — „Erneut versuchen" fehlte, die Kacheln zeigten darunter
@@ -67,6 +62,7 @@
 </template>
 
 <script setup>
+import DkPageHeader from '../../components/ui/DkPageHeader.vue'
 /**
  * Mitglieder → Übersicht (Neuordnung N1).
  *

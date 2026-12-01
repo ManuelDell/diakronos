@@ -924,6 +924,72 @@ h1, h2, h3, h4 {
 .dk-topbar-search:hover { background: var(--dk-surface-hover); border-color: var(--dk-border-strong); }
 .dk-topbar-search span { flex: 1; }
 .dk-topbar-search kbd { background: var(--dk-surface); border: 1px solid var(--dk-border); padding: 1px 5px; border-radius: 4px; font-size: var(--fs-12); font-family: inherit; color: var(--dk-text-subtle); }
+/* SEITENKOPF-1 (Manuel 01.12.): EIN Kopf je Seite — der Titel steht fett in
+   der Kopfzeile, einmal. Daneben höchstens eine kurze Tatsache (leise) und
+   Kennzeichen für Abweichungen. Lange Titel kürzen mit „…“. */
+.dk-topbar-titel {
+  margin: 0;
+  min-width: 0;
+  font-size: var(--fs-h2);
+  font-weight: var(--fw-h);
+  letter-spacing: -.01em;
+  color: var(--dk-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dk-topbar-info {
+  flex: none;
+  font-size: var(--fs-14);
+  color: var(--dk-text-muted);
+  white-space: nowrap;
+}
+.dk-topbar-marke { display: inline-flex; flex: none; }
+.dk-topbar-aktionen { display: flex; align-items: center; flex: none; margin-right: var(--sp-2); }
+.dk-topbar-aktionen:empty { display: none; }
+/* Die EINE Suche (Manuel 01.12.): Feld der Kopfleiste, das die aktuelle Seite
+   durchsucht; „Überall“ öffnet die Suche über alles. */
+.dk-kopfsuche { display: flex; align-items: center; gap: var(--sp-1); }
+.dk-kopfsuche-feld {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: 0 var(--sp-3);
+  min-height: var(--control-h);
+  min-width: calc(var(--control-h) * 6);
+  background: var(--dk-surface-2);
+  border-radius: var(--radius);
+  color: var(--dk-text-muted);
+}
+.dk-kopfsuche-feld:focus-within { background: var(--dk-surface-hover); color: var(--dk-text); }
+.dk-kopfsuche-eingabe {
+  flex: 1 1 auto;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--dk-text);
+  font: inherit;
+  font-size: var(--fs-14);
+}
+/* Die Knöpfe sind DkButton (scoped, zwei Klassen) — deshalb hier bewusst
+   `.dk-kopfsuche > .x.dk-ui-btn`, sonst gewinnt deren `display`. */
+.dk-kopfsuche > .dk-kopfsuche-auf.dk-ui-btn,
+.dk-kopfsuche > .dk-kopfsuche-zu.dk-ui-btn { display: none; }
+/* Handy: erst nur die Lupe; ein Tipp klappt das Feld über die ganze Leiste. */
+.dk-app--handy .dk-kopfsuche > .dk-kopfsuche-auf.dk-ui-btn { display: inline-flex; }
+.dk-app--handy .dk-kopfsuche > .dk-kopfsuche-feld,
+.dk-app--handy .dk-kopfsuche > .dk-kopfsuche-ueberall.dk-ui-btn { display: none; }
+.dk-app--handy .dk-kopfsuche.is-offen { flex: 1 1 auto; min-width: 0; }
+.dk-app--handy .dk-kopfsuche.is-offen > .dk-kopfsuche-auf.dk-ui-btn { display: none; }
+.dk-app--handy .dk-kopfsuche.is-offen > .dk-kopfsuche-feld { display: flex; flex: 1 1 auto; min-width: 0; }
+.dk-app--handy .dk-kopfsuche.is-offen > .dk-kopfsuche-ueberall.dk-ui-btn,
+.dk-app--handy .dk-kopfsuche.is-offen > .dk-kopfsuche-zu.dk-ui-btn { display: inline-flex; flex: none; }
+.dk-app--handy .dk-topbar.is-suche-offen .dk-topbar-left,
+.dk-app--handy .dk-topbar.is-suche-offen .dk-topbar-right > :not(.dk-kopfsuche) { display: none; }
+.dk-app--handy .dk-topbar.is-suche-offen .dk-topbar-right { flex: 1 1 auto; min-width: 0; }
+.dk-app--handy .dk-topbar-titel { flex: 1 1 auto; font-size: var(--fs); }
+.dk-app--handy .dk-topbar-info { display: none; }
 .dk-crumbs { display: flex; align-items: center; gap: 6px; overflow: hidden; }
 .dk-crumb  { display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-14); color: var(--dk-text-muted); }
 .dk-crumb-sep { color: var(--dk-text-subtle); }
@@ -1104,10 +1170,16 @@ h1, h2, h3, h4 {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
-  justify-content: space-between;
+  /* SEITENKOPF-1: der Titel steht in der Kopfzeile der App — hier bleiben
+     nur die Aktionen der Seite, rechtsbündig. */
+  justify-content: flex-end;
   gap: var(--sp-5);
   margin-bottom: var(--sp-6);
 }
+/* Der frühere Titelkasten ist leer (die Seite meldet nur noch) — er soll den
+   Aktionen keinen Platz nehmen und keine Zeile erzeugen. */
+.dk-screen-header > div:empty { display: none; }
+.dk-screen-header:not(:has(> :not(:empty))) { display: none; }
 /* DES-R12: Die Seitentitel liefen auseinander (13/20/26/28/32 px). Diese
    Klasse kommt jetzt aus DENSELBEN Tokens wie DkPageHeader (.dk-ui-pageheader-titel)
    — ein Titel sieht überall gleich aus, egal ob die Seite den Baustein oder

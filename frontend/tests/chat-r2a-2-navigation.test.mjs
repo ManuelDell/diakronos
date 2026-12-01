@@ -443,8 +443,10 @@ test('CHAT-R2a-2f · alle Personen-Reiter tragen EINE Brotkrume', () => {
   for (const seite of ['Personen', 'MitgliederListe', 'MitgliederUebersicht', 'MitgliederAnfragen',
     'MitgliederDatenschutz', 'MitgliederImport', 'MitgliederLoeschantraege',
     'EinstellungenPersonenverwaltung']) {
-    assert.match(topbar, new RegExp(`${seite}:\\s*\\['Einstellungen', 'Personenverwaltung'\\]`),
-      `${seite}: Brotkrume „Einstellungen › Personenverwaltung“`)
+    // ANGEPASST (SEITENKOPF-1, Manuel 01.12.): die Kopfleiste trägt EINEN
+    // Titel statt eines Weges — alle Personen-Reiter heißen „Personenverwaltung“.
+    assert.match(topbar, new RegExp(`${seite}:\\s*'Personenverwaltung'`),
+      `${seite}: Titel „Personenverwaltung“`)
   }
   // Kein abweichender Untertitel mehr für dieselbe Ebene (Review-Befund).
   assert.ok(!topbar.includes("'Personenverwaltung', 'Löschanträge'"),

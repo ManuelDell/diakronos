@@ -3,7 +3,7 @@
 
     <!-- Seitenkopf: der Mitglieder-Rahmen (Bereich.vue) bringt seinen
          eigenen Kopf mit; eingebettet entfaellt dieser hier. -->
-    <DkPageHeader v-if="!embedded" title="Personen" :sub="`${mitglieder.length} von ${gesamt} Personen`">
+    <DkPageHeader v-if="!embedded" title="Personen" :info="mitglieder.length !== gesamt ? `${mitglieder.length} von ${gesamt}` : ''">
       <template #actions>
         <DkButton v-if="darfVerwalten" variant="secondary" :loading="exporting" @click="exportCsv">
           <IconDownload /> {{ exporting ? 'Exportiere…' : 'Export' }}
@@ -20,15 +20,6 @@
 
     <!-- Werkzeugleiste -->
     <div class="dk-toolbar">
-      <div class="dk-toolbar-search">
-        <svg class="dk-search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-        <input
-          v-model="searchQuery"
-          type="text"
-          placeholder="Nach Name, E-Mail, Gruppe suchen…"
-          @input="onSearchInput"
-        />
-      </div>
 
       <DkSegment :model-value="statusFilter" :options="filterOptionen" aria-label="Status-Filter"
                  @update:model-value="setStatusFilter" />
@@ -233,6 +224,7 @@
 </template>
 
 <script setup>
+import { useSeitensuche } from '../composables/useSeitensuche.js'
 /**
  * Mitglieder — Liste im Design-System „A · Ruhig & Klar“.
  *
@@ -499,6 +491,9 @@ function formatAddress(m) {
 }
 
 let searchTimer = null
+// SEITENKOPF: die EINE Suche steht in der Kopfleiste.
+useSeitensuche(searchQuery, { platzhalter: 'Personen durchsuchen …', beiEingabe: () => onSearchInput() })
+
 function onSearchInput() {
   clearTimeout(searchTimer)
   searchTimer = setTimeout(reload, 300)

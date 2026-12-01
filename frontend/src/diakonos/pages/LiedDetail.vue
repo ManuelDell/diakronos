@@ -3,7 +3,7 @@
     <!-- Seitenkopf -->
     <DkPageHeader
       :title="lied.titel || 'Ohne Titel'"
-      :sub="lied.alternativtitel || ''"
+      :info="lied.alternativtitel || ''"
       :krumen="[{ text: 'Lieder', href: '#/lieder' }, { text: lied.titel || 'Lied' }]"
       :badges="[{ text: lied.rechte_status || 'Ungeklärt', variant: rechteVariante(lied.rechte_status) }]"
     >

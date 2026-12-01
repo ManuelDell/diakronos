@@ -81,6 +81,7 @@
 </template>
 
 <script setup>
+import { fokusAufSeitentitel } from '../composables/seitenkopf.mjs'
 /**
  * WikiArtikel — EIN Wiki-Eintrag als eigene Unterseite (MT-7).
  *
@@ -324,10 +325,7 @@ async function loeschen() {
  * programmatisch erreichbar, ohne sie in den Tab-Strom zu nehmen.
  */
 function fokusAufTitel() {
-  const el = kopf.value?.$el?.querySelector?.('.dk-ui-pageheader-titel')
-  if (!el) return
-  el.setAttribute('tabindex', '-1')
-  el.focus({ preventScroll: true })
+  fokusAufSeitentitel()
 }
 
 /* ── Anzeige ─────────────────────────────────────────────────────────────── */

@@ -6,7 +6,7 @@
          Die Aktion sitzt deshalb hier im Seitenkopf — mit denselben Rechten
          (der Server entscheidet über `can_create_*`) und demselben Dialog wie
          im Organigramm. -->
-    <DkPageHeader title="Gruppen" sub="Übersicht aller Dienstbereiche, Gruppen und Untergruppen.">
+    <DkPageHeader title="Gruppen">
       <template #actions>
         <!-- UX1f (S1): genau EIN gefüllter Knopf je Ansicht.
              GRUPPEN-LEER (Manuel 30.11.): EIN Knopf „Anlegen“; er bietet je

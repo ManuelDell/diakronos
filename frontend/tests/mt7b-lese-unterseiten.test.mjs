@@ -745,6 +745,18 @@ async function routerLaden(window) {
 }
 
 
+/**
+ * SEITENKOPF (Manuel 01.12.): die Suche der Seite steht in der Kopfleiste. Der
+ * Test spricht mit DEMSELBEN Modul, an das die Seite ihr Suchmodell gemeldet
+ * hat — `value` liest, `tippen()` schreibt wie eine Eingabe im Feld der Leiste.
+ */
+async function kopfsuche() {
+  const m = await import(pathToFileURL(ziel(path.join(SRC, 'diakonos/composables/seitenkopf.mjs'))).href)
+  const s = m.aktiveSeitensuche()
+  if (!s) return null
+  return { get value() { return s.lesen() || '' }, tippen(wert) { s.schreiben(wert) }, kopf: m.seitenkopf }
+}
+
 // ── A: echter Verlauf — „zurück“ ERSETZT, Browser-Zurück behält die Filter ──
 test('MT-7b · A: „‹ zurück“ ersetzt den Eintrag (kein Push) — die Filter kommen aus dem Merker', async () => {
   const window = await dokument()
@@ -757,8 +769,8 @@ test('MT-7b · A: „‹ zurück“ ersetzt den Eintrag (kein Push) — die Filt
   try {
     // Der Suchbegriff aus der Adresse steht im Feld (sonst wäre „zurück“ ohne
     // Filter richtig — die Liste hätte ihn nie gehabt).
-    const suche = liste.body.querySelector('input[aria-label="Beiträge durchsuchen"]')
-    assert.ok(suche, 'Suchfeld der Liste fehlt')
+    const suche = await kopfsuche()
+    assert.ok(suche, 'die Liste meldet keine Suche an die Kopfleiste')
     assert.equal(suche.value, 'Beamer', 'die Liste übernimmt ?q= nicht aus der Adresse')
 
     // Klick auf den Treffer öffnet die Leseseite (Routenwechsel) und merkt sich
@@ -847,9 +859,8 @@ test('MT-7b · 2: Browser-Zurück landet auf der Liste MIT getipptem ?q= (Beitr�
   const laengeListe = window.history.length
   try {
     // GESUCHT wird getippt, nicht per Adresse vorgegeben.
-    const feld = liste.body.querySelector('input[aria-label="Beiträge durchsuchen"]')
-    feld.value = 'Beamer'
-    feld.dispatchEvent(new window.Event('input', { bubbles: true }))
+    const feld = await kopfsuche()
+    feld.tippen('Beamer')
     await liste.warten(2, 10)
     // Der Eintrag der Liste trägt die Suche jetzt (wie `Lieder.vue`, Punkt 2).
     assert.match(decodeURIComponent(window.location.hash), /\?.*q=Beamer/,
@@ -871,7 +882,10 @@ test('MT-7b · 2: Browser-Zurück landet auf der Liste MIT getipptem ?q= (Beitr�
   // Die Leseseite steht (der jsdom-Verlauf trägt ihren Eintrag schon).
   const detail = await mounten(window, 'diakonos/pages/BeitragDetail.vue')
   try {
-    assert.match(detail.texte(), /Sommerfest|Beamer/, 'die Leseseite hat nichts geladen')
+    // SEITENKOPF-1: der Titel steht in der Kopfleiste — die Seite meldet ihn.
+    assert.match((await kopfsuche().catch(() => null))?.kopf?.titel
+      || (await import(pathToFileURL(ziel(path.join(SRC, 'diakonos/composables/seitenkopf.mjs'))).href)).seitenkopf.titel,
+      /Sommerfest|Beamer/, 'die Leseseite hat nichts geladen')
   } finally { detail.aufraeumen() }
 
   // Jetzt der ECHTE Browser-Knopf.
@@ -883,7 +897,7 @@ test('MT-7b · 2: Browser-Zurück landet auf der Liste MIT getipptem ?q= (Beitr�
 
   const zurueck = await mounten(window, 'diakonos/pages/Beitraege.vue')
   try {
-    const feld = zurueck.body.querySelector('input[aria-label="Beiträge durchsuchen"]')
+    const feld = await kopfsuche()
     assert.equal(feld.value, 'Beamer',
       'nach Browser-„Zurück“ ist das Suchfeld leer — der Filter ging verloren')
     const karten = [...zurueck.body.querySelectorAll('.bt-post')]
@@ -899,11 +913,9 @@ test('MT-7b · 2b: Browser-Zurück landet auf dem Wiki MIT getippter Suche', asy
   const liste = await mounten(window, 'diakonos/pages/Wiki.vue')
   const laengeListe = window.history.length
   try {
-    const feld = [...liste.body.querySelectorAll('input')]
-      .find((el) => /durchsuchen/i.test(`${el.getAttribute('placeholder') || ''} ${el.getAttribute('aria-label') || ''}`))
-    assert.ok(feld, 'Suchfeld des Wikis fehlt')
-    feld.value = 'Beamer'
-    feld.dispatchEvent(new window.Event('input', { bubbles: true }))
+    const feld = await kopfsuche()
+    assert.ok(feld, 'das Wiki meldet keine Suche an die Kopfleiste')
+    feld.tippen('Beamer')
     await liste.warten(2, 10)
     assert.match(decodeURIComponent(window.location.hash), /\?.*q=Beamer/,
       'das Wiki schreibt seine Suche nicht in seinen eigenen Verlaufs-Eintrag')
@@ -944,8 +956,7 @@ test('MT-7b · 2b: Browser-Zurück landet auf dem Wiki MIT getippter Suche', asy
   try {
     // Die Suche aus der Adresse kommt beim Aufbau wieder an — UND sie wird
     // auch an den Server gegeben (die Liste selbst filtert nicht).
-    const feld = [...zurueck.body.querySelectorAll('input')]
-      .find((el) => /durchsuchen/i.test(`${el.getAttribute('placeholder') || ''} ${el.getAttribute('aria-label') || ''}`))
+    const feld = await kopfsuche()
     // Punkt 2, belegt: die Suche aus dem Verlaufseintrag steht nach dem Aufbau
     // wieder im Suchfeld und filtert die Liste (beide Artikel tragen
     // „Beamer“ im Titel, „HDMI“ im Auszug nur der zweite — gesucht ist der
@@ -1062,15 +1073,20 @@ test('MT-7b · B: der Fokus steht nach dem Laden auf der Überschrift (auch bei 
   window.history.replaceState(null, '', '/diakronos/#/beitraege/B-2')
   // Antwort erst nach 450 ms: das Skelett (ab 300 ms) steht, wenn der Focus
   // zu früh liefe — der Seitenkopf existiert dann noch nicht.
+  // SEITENKOPF-1 (Manuel 01.12.): die EINE Überschrift steht in der Kopfleiste
+  // der App. Der Test stellt sie hin (die Leiste gehört nicht zur Seite) und
+  // prüft, dass die Seite den Fokus dorthin legt.
+  const titel = window.document.createElement('h1')
+  titel.className = 'dk-topbar-titel'
+  window.document.body.appendChild(titel)
   const seite = await mounten(window, 'diakonos/pages/BeitragDetail.vue', { verzoegerungMs: 450 })
   try {
-    assert.match(seite.texte(), /Sommerfest/, 'der Beitrag wurde nicht geladen')
-    const titel = seite.body.querySelector('.dk-ui-pageheader-titel')
-    assert.ok(titel, 'Seitenkopf fehlt')
+    const kopfModul = await import(pathToFileURL(ziel(path.join(SRC, 'diakonos/composables/seitenkopf.mjs'))).href)
+    assert.match(kopfModul.seitenkopf.titel, /Sommerfest/, 'der Beitrag wurde nicht geladen')
     assert.equal(titel.getAttribute('tabindex'), '-1', 'die Überschrift ist nicht programmatisch erreichbar')
     assert.equal(window.document.activeElement, titel,
       'der Fokus steht nicht auf der Überschrift (Punkt B: zu früh gesetzt)')
-  } finally { seite.aufraeumen() }
+  } finally { seite.aufraeumen(); titel.remove() }
 })
 
 test('MT-7b · D: Modifier-Klick auf „Ähnliche Artikel“ öffnet normal (neuer Tab)', async () => {

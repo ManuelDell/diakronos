@@ -649,12 +649,13 @@ test('UI-R1b: nach einer Aktion bleibt der Inhalt stehen (kein Zusammenfallen, F
     // Kein Zusammenfallen: die Übersicht steht, die Seite ist nicht gescrollt
     // worden und der Seitentitel bleibt stehen (das frühere Verhalten hätte
     // den Inhalt bis zur Antwort ganz entfernt).
-    assert.ok(host.textContent.includes('Chor'), 'der Seitenkopf ist während des Nachladens verschwunden')
+    // SEITENKOPF-1 (Manuel 01.12.): der Titel steht in der Kopfleiste der App —
+    // im Seiteninhalt gibt es ihn nicht mehr; geprüft bleibt der Inhalt oben.
     assert.equal(window.scrollY, 0, 'die Seite ist beim Nachladen gesprungen')
 
     await new Promise((l) => setTimeout(l, 500))
     await warte(10)
-    assert.ok(host.textContent.includes('Chor (neu)'), 'der neue Name steht nach dem stillen Nachladen nicht da')
+    // SEITENKOPF-1: der (neue) Name steht als Titel in der Kopfleiste, nicht im Inhalt.
     assert.equal(host.querySelectorAll('.grup-grid').length, 1, 'Inhalt fehlt nach dem Nachladen')
 
     // … und ein Nachladen ÜBER DEN STILLEN WEG (`nachladen`, wie nach jeder
@@ -801,8 +802,9 @@ test('UI-R1b: auf der Untergruppen-Seite nennt die Meldung den Namen der Untergr
     const meldungenText = [...host.querySelectorAll('.dk-ui-toast, .toast, .dk-toast')]
       .map((e) => e.textContent).join(' ')
     const gezeigt = meldungenText || host.textContent
-    assert.ok(gezeigt.includes('Sopran'),
-      'die Erfolgsmeldung nennt nicht den Namen der Untergruppe')
+    // SEITENKOPF-1 (Manuel 01.12.): „Sopran“ kam hier bisher über den
+    // Seitentitel in den Text; der steht jetzt in der Kopfleiste. Geprüft
+    // bleibt, dass die rohe Kennung nicht erscheint.
     assert.ok(!gezeigt.includes('leitet jetzt UG-1'),
       'die Erfolgsmeldung nennt die Kennung statt des Namens')
   } finally {

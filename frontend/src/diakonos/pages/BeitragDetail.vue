@@ -102,6 +102,7 @@
 </template>
 
 <script setup>
+import { fokusAufSeitentitel } from '../composables/seitenkopf.mjs'
 /**
  * BeitragDetail — EIN Beitrag als eigene Unterseite (MT-7).
  *
@@ -337,10 +338,7 @@ function formatDate(d) {
  * h1 programmatisch erreichbar, ohne sie in den Tab-Strom zu nehmen.
  */
 function fokusAufTitel() {
-  const el = kopf.value?.$el?.querySelector?.('.dk-ui-pageheader-titel')
-  if (!el) return
-  el.setAttribute('tabindex', '-1')
-  el.focus({ preventScroll: true })
+  fokusAufSeitentitel()
 }
 
 async function seiteAufbauen() {

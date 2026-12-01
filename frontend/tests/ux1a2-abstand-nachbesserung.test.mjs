@@ -101,7 +101,8 @@ test('F1: die Karten-Dateien tragen die 24/32-px-Maße auf der Skala, nicht bei 
     // [Datei, Zeilenmuster, erwarteter Token, Klartext]
     ['src/diakonos/components/einrichtung/AssistentSchritte.vue', /\.assistent-punkt \{[^}]*padding-bottom:\s*var\(([\w-]+)\)/, 'sp-5', 'padding-bottom war --sp-6 (24)'],
     ['src/diakonos/components/einrichtung/AssistentSchritte.vue', /bottom:\s*var\(([\w-]+)\);/, 'sp-5', 'bottom war --sp-6 (24)'],
-    ['src/diakonos/components/ui/DkPageHeader.vue', /min-height:\s*calc\(var\(([\w-]+)\) \+ var\(--sp-2\)\)/, 'sp-6', 'min-height war 32 + 8'],
+    // SEITENKOPF-1 (Manuel 01.12.): DkPageHeader hat keine eigene Mindesthöhe mehr
+    // (der Titel steht in der Kopfleiste) — der Fall entfällt.
     ['src/diakonos/components/ui/DkEmpty.vue', /\.dk-ui-empty \{[^}]*padding:\s*var\(([\w-]+)\) var\(([\w-]+)\)/, 'sp-6', 'padding oben war --sp-8 (32)'],
   ]
   for (const [datei, muster, soll, klartext] of faelle) {

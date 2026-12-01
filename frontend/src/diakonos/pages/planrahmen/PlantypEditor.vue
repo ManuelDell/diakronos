@@ -1,23 +1,8 @@
 <template>
   <div class="dk-screen dk-screen-wide dk-screen-enter">
-    <div class="dk-crumbs">
-      <a class="dk-crumb" href="#/dienste/dienstplaene">Dienstpläne</a>
-      <span class="dk-crumb-sep" aria-hidden="true">/</span>
-      <a class="dk-crumb" href="#/dienste/vorlagen">Vorlagen</a>
-      <span class="dk-crumb-sep" aria-hidden="true">/</span>
-      <span class="dk-crumb-current">{{ titel }}</span>
-    </div>
 
-    <div class="dk-screen-header">
-      <div>
-        <h1 class="dk-screen-title">{{ titel }}</h1>
-        <p class="dk-screen-sub">
-          <span v-if="definition.id" class="dk-badge">{{ definition.id }}</span>
-          <span v-if="aktuelleVersion" class="pr-pe-meta">Version {{ aktuelleVersion.versionsnummer }} · gültig ab {{ datumText(aktuelleVersion.gueltig_ab, false) }}<template v-if="aktuelleVersion.erstellt_von"> · von {{ aktuelleVersion.erstellt_von }}</template></span>
-          <span v-else-if="definition.id" class="pr-pe-meta">noch keine Version gespeichert</span>
-          <span v-if="dirty" class="dk-badge dk-badge-warning">ungesicherte Änderungen</span>
-        </p>
-      </div>
+    <DkPageHeader :title="titel" :krumen="[{ text: 'Dienstpläne', href: '#/dienste/dienstplaene' }, { text: 'Vorlagen', href: '#/dienste/vorlagen' }]">
+      <template #actions>
       <div class="dk-screen-actions">
         <DkButton
           variant="secondary"
@@ -31,7 +16,14 @@
           v-if="darfVorlageBearbeiten && !laden" :disabled="speichert || !!jsonFehler" @click="speichernOffen = true"
         >Als neue Version speichern …</DkButton>
       </div>
-    </div>
+      </template>
+    </DkPageHeader>
+      <p class="dk-screen-sub">
+        <span v-if="definition.id" class="dk-badge">{{ definition.id }}</span>
+        <span v-if="aktuelleVersion" class="pr-pe-meta">Version {{ aktuelleVersion.versionsnummer }} · gültig ab {{ datumText(aktuelleVersion.gueltig_ab, false) }}<template v-if="aktuelleVersion.erstellt_von"> · von {{ aktuelleVersion.erstellt_von }}</template></span>
+        <span v-else-if="definition.id" class="pr-pe-meta">noch keine Version gespeichert</span>
+        <span v-if="dirty" class="dk-badge dk-badge-warning">ungesicherte Änderungen</span>
+      </p>
 
     <DkSkelett v-if="skelettSichtbar" form="zeilen" :anzahl="8" text="Planvorlage wird geladen …" />
 
@@ -425,6 +417,7 @@
 </template>
 
 <script setup>
+import DkPageHeader from '../../components/ui/DkPageHeader.vue'
 /**
  * Plantyp-Editor (UI2): vollständiges Formular statt JSON-only.
  *

@@ -2,7 +2,6 @@
   <div class="dk-screen dk-screen-enter">
     <DkPageHeader
       title="Lieder importieren"
-      sub="Liedtexte aus SongBeamer, OpenLP oder Textdateien übernehmen"
       :krumen="[{ text: 'Lieder', href: '#/lieder' }, { text: 'Importieren' }]"
     />
 
@@ -18,26 +17,14 @@
     </DkEmpty>
 
     <div v-else-if="geprueft" class="li-stapel">
-      <DkHint
-        variant="info"
-        :schritte="['Dateien wählen', 'Prüfen', 'Übernehmen']"
-        :aktiv="schritt"
-      >
-        Nichts wird geschrieben, bevor du ausdrücklich übernimmst. Lieder, die
-        es schon gibt, werden übersprungen.
-      </DkHint>
 
       <DkHint v-if="meldung" variant="err" role="alert">{{ meldung }}</DkHint>
 
       <!-- Schritt 1 ------------------------------------------------------->
-      <DkCard title="1. Dateien wählen">
-        <p class="li-text">
-          Gelesen werden SongBeamer-Dateien (.sng), der Lied-Export von OpenLP
-          (OpenLyrics, .xml) und einfache Textdateien (.txt, Strophen durch
-          Leerzeilen getrennt). Je Datei entsteht ein Lied.
-        </p>
+      <DkCard title="Dateien wählen">
+        <p class="li-text">SongBeamer (.sng), OpenLP-Export (.xml) oder Text (.txt) — je Datei ein Lied.</p>
         <div class="li-wahl">
-          <DkField label="Einzelne Dateien" help="Mehrere auf einmal sind möglich.">
+          <DkField label="Einzelne Dateien">
             <input
               class="dk-ui-eingabe"
               type="file"
@@ -48,7 +35,7 @@
               @change="gewaehlt"
             />
           </DkField>
-          <DkField label="Ganzer Ordner" help="Zum Beispiel der Ordner „Songs“ von SongBeamer — mit allen Unterordnern.">
+          <DkField label="Ganzer Ordner (mit Unterordnern)">
             <input
               class="dk-ui-eingabe"
               type="file"
@@ -70,7 +57,7 @@
       </DkCard>
 
       <!-- Schritt 2 + 3 --------------------------------------------------->
-      <DkCard v-if="ergebnis" :title="fertig ? '3. Ergebnis' : '2. Prüfen und übernehmen'">
+      <DkCard v-if="ergebnis" :title="fertig ? 'Ergebnis' : 'Prüfen und übernehmen'">
         <p class="li-zahlen" role="status">
           <DkBadge v-if="fertig" variant="ok">{{ ergebnis.summe.angelegt }} angelegt</DkBadge>
           <DkBadge v-else variant="ok">{{ ergebnis.summe.neu }} neu</DkBadge>
@@ -161,7 +148,6 @@ const gelesen = ref([])
 const ergebnis = ref(null)
 const fertig = ref(false)
 
-const schritt = computed(() => (fertig.value ? 2 : ergebnis.value ? 1 : 0))
 
 onMounted(async () => {
   try {

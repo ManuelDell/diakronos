@@ -1,24 +1,8 @@
 <template>
   <div class="dk-screen dk-screen-wide dk-screen-enter">
-    <div class="dk-crumbs">
-      <a class="dk-crumb" href="#/dienste/dienstplaene">Dienstpläne</a>
-      <span class="dk-crumb-sep" aria-hidden="true">/</span>
-      <span class="dk-crumb-current">{{ plan?.titel || 'Plan' }}</span>
-    </div>
 
-    <div class="dk-screen-header">
-      <div>
-        <h1 class="dk-screen-title">{{ plan?.titel || 'Plan' }}</h1>
-        <p class="dk-screen-sub">
-          <span v-if="zeitraumText" class="pr-plan-zeitraum">{{ zeitraumText }}</span>
-          <span :class="statusBadgeKlasse(plan?.status)">
-            {{ statusSprache(plan?.status).wort }}
-          </span>
-          <!-- OP-HANDY-6: „geändert am“-Marker (Konzept B10) — wann wurde
-               dieser Stand zuletzt gespeichert/veröffentlicht. -->
-          <span v-if="geaendertText" class="pr-plan-stand">Zuletzt gespeichert: {{ geaendertText }}</span>
-        </p>
-      </div>
+    <DkPageHeader :title="plan?.titel || 'Plan'" :krumen="[{ text: 'Dienstpläne', href: '#/dienste/dienstplaene' }]">
+      <template #actions>
       <div v-if="darfBearbeiten" class="dk-screen-actions">
         <template v-if="istArchiviert">
           <DkButton
@@ -84,7 +68,17 @@
           data-test="pr-plan-loeschen" :disabled="beschaeftigt" @click="loeschenDialogOffen = true"
         >Löschen</DkButton>
       </div>
-    </div>
+      </template>
+    </DkPageHeader>
+      <p class="dk-screen-sub">
+        <span v-if="zeitraumText" class="pr-plan-zeitraum">{{ zeitraumText }}</span>
+        <span :class="statusBadgeKlasse(plan?.status)">
+          {{ statusSprache(plan?.status).wort }}
+        </span>
+        <!-- OP-HANDY-6: „geändert am“-Marker (Konzept B10) — wann wurde
+             dieser Stand zuletzt gespeichert/veröffentlicht. -->
+        <span v-if="geaendertText" class="pr-plan-stand">Zuletzt gespeichert: {{ geaendertText }}</span>
+      </p>
 
     <!-- P1-14b: Ein archivierter Plan ist schreibgeschützt; der Weg zurück ist
          ausdrücklich („Aus dem Archiv holen“), nicht eine stille Änderung. -->
@@ -297,6 +291,7 @@
 </template>
 
 <script setup>
+import DkPageHeader from '../../components/ui/DkPageHeader.vue'
 /**
  * Planansicht des Plan-Rahmens: lädt plan_holen (Entwurf für Planer,
  * veröffentlichter Stand für Mitglieder), dazu je Termin die fixierte

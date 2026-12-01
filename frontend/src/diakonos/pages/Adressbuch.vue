@@ -1,27 +1,7 @@
 <template>
     <div class="dk-screen dk-screen-enter">
-        <!-- UX3a: Das Adressbuch ist ein Reiter von „Personen“; der Bereichs-
-             rahmen zeichnet Kopf und Reiterleiste. Eingebettet entfällt der
-             eigene Seitentitel (wie bei den übrigen Reitern des Bereichs). -->
-        <div v-if="!embedded" class="dk-screen-header">
-            <div>
-                <!-- DES-R12: einheitlicher Seitentitel statt Tailwind text-2xl. -->
-                <h1 class="dk-screen-title">Adressbuch</h1>
-            </div>
-        </div>
+        <!-- SEITENKOPF-1: der Titel steht in der Kopfzeile der App. -->
 
-        <!-- Suchfeld (DES-R19: sichtbare Beschriftung + aria-label) -->
-        <div class="mb-4">
-            <label class="dk-sr-only" for="ab-suche">Im Adressbuch suchen</label>
-            <input
-                id="ab-suche"
-                v-model="search"
-                type="text"
-                aria-label="Im Adressbuch suchen"
-                placeholder="Suchen nach Name, E-Mail oder Ort..."
-                class="dk-form-input max-w-md"
-            />
-        </div>
 
         <!-- OP-HANDY-19: Liste der Personen am Handy als Karten mit Anruf- und
              Mail-Verknüpfung. Die Tabelle lief seitlich über (437–445 px in
@@ -127,6 +107,7 @@
 </template>
 
 <script>
+import { useSeitensuche } from '../composables/useSeitensuche.js'
 import { ref, computed, watch, onMounted } from 'vue'
 import { apiCall } from '../composables/useApi.js'
 import { useLadeSkelett } from '../composables/useLadeSkelett.js'
@@ -152,6 +133,8 @@ export default {
         const { skelettSichtbar: loadingSkelett } = useLadeSkelett(loading)
         const error = ref(null)
         const search = ref('')
+        // SEITENKOPF: die EINE Suche steht in der Kopfleiste.
+        useSeitensuche(search, { platzhalter: 'Adressbuch durchsuchen …' })
 
         async function loadMitglieder() {
             loading.value = true

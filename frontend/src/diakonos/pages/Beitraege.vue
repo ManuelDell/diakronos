@@ -4,7 +4,6 @@
     <!-- Seitenkopf -->
     <DkPageHeader
       title="Beiträge"
-      sub="Interner Gemeindebrief – Neuigkeiten & Ankündigungen"
       :actions-label="null"
     >
       <template #actions>
@@ -30,17 +29,6 @@
         aria-label="Nach Kategorie filtern"
         @waehlen="activeCategory = $event"
       />
-      <div class="dk-search-bar bt-suche">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-        <!-- FIX-3: kurzer Platzhalter, damit er neben den Chips NICHT
-             abgeschnitten wird; der volle Text steht im aria-label. -->
-        <input
-          v-model="searchQuery"
-          type="text"
-          aria-label="Beiträge durchsuchen"
-          placeholder="Suchen…"
-        />
-      </div>
     </div>
 
     <div class="dk-two-col">
@@ -250,6 +238,7 @@
 </template>
 
 <script setup>
+import { useSeitensuche } from '../composables/useSeitensuche.js'
 /**
  * Beitraege — interner Gemeindebrief im Design-System „A · Ruhig & Klar“.
  * Reiner Darstellungsumbau: Kopf, Filter, Beitraege, Dialoge und Formulare
@@ -322,6 +311,8 @@ const rootEl = ref(null)
 const posts = ref([])
 const activeCategory = ref('alle')
 const searchQuery = ref('')
+// SEITENKOPF: die EINE Suche steht in der Kopfleiste.
+useSeitensuche(searchQuery, { platzhalter: 'Beiträge durchsuchen …' })
 // MT-7: kein Detail-Fenster mehr — der geöffnete Beitrag ist eine eigene Seite.
 const showEditor = ref(false)
 const editingPost = ref(null)
@@ -911,20 +902,25 @@ function zeilenKontextmenue(ereignis, post) {
 .bt-suche { max-width: 280px; flex: 1 1 auto; min-width: 140px; align-self: center; margin-bottom: 0; }
 
 @media (max-width: 700px) {
-  /* Am Handy: Chips scrollen waagerecht, das Feld steht rechts daneben. */
-  .bt-filter { align-items: center; }
+  /* Handy-Filter (Manuel 01.12.): Chips und Suchfeld teilten sich EINE Zeile —
+     die Chips wurden gequetscht und abgeschnitten („Geme“, „Kreis“). Jetzt
+     zwei Zeilen: oben das Suchfeld in voller Breite, darunter die Chips in
+     voller Wortlänge; passen sie nicht, wischt man die Zeile seitlich (sie
+     läuft bis an den Bildschirmrand, damit man das sieht). */
+  .bt-filter { flex-direction: column; align-items: stretch; gap: var(--sp-3); }
+  .bt-suche { order: -1; flex: none; min-width: 0; max-width: none; width: 100%; align-self: stretch; }
   .bt-filter > .dk-ui-chips {
-    flex: 1 1 auto;
+    flex: none;
     min-width: 0;
     flex-wrap: nowrap;
     overflow-x: auto;
     scrollbar-width: none;
     align-items: center;
+    margin-right: calc(-1 * var(--sp-5));
+    padding-right: var(--sp-5);
   }
   .bt-filter > .dk-ui-chips::-webkit-scrollbar { display: none; }
-  /* FIX-3: schmal (Rest der Zeile), aber breit genug fuer den Platzhalter
-     „Beiträge durchsuchen…“ — 100 px schnitten ihn ab. */
-  .bt-suche { flex: 0 0 148px; min-width: 148px; max-width: none; align-self: center; margin-bottom: 0; }
+  .bt-filter > .dk-ui-chips :deep(.dk-ui-chip) { flex: none; }
 }
 
 /* BEF-DESIGN-1: die Zeile der Seitenkarte trägt KEINEN eigenen waagerechten

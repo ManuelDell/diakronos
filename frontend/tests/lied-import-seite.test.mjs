@@ -67,7 +67,7 @@ test('LIED-IMP-1 · 6 — Seite ist erreichbar: Route, Menü, Titel, Knopf in de
   const liste = lies('pages/Lieder.vue')
   assert.match(liste, /as="a" variant="secondary" href="#\/lieder\/import"/)
   // genau EIN Primärknopf im Kopf der Liste
-  const kopf = liste.slice(liste.indexOf('dk-screen-header'), liste.indexOf('<!-- Toolbar -->'))
+  const kopf = liste.slice(liste.indexOf('<DkPageHeader'), liste.indexOf('</DkPageHeader>'))
   assert.equal((kopf.match(/variant="primary"/g) || []).length, 1)
 })
 

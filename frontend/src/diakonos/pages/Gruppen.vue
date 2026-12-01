@@ -3,8 +3,7 @@
     <!-- Kopf: im Gruppen-Bereich liefert ihn der Rahmen. -->
     <div v-if="!embedded" class="dk-screen-header gr-kopf">
       <div>
-        <h1 class="dk-screen-title">Gruppen</h1>
-        <p class="dk-screen-sub">Übersicht aller Dienstbereiche, Gruppen und Untergruppen.</p>
+        <DkPageHeader title="Gruppen" />
       </div>
       <!-- OP-ADMIN-6: Bereichsverantwortliche sollen Gruppen auch hier anlegen
            können, ohne den Umweg über Verwaltung → Organigramm. Der Server
@@ -165,6 +164,7 @@
 </template>
 
 <script setup>
+import DkPageHeader from '../components/ui/DkPageHeader.vue'
 import { ref, computed, onMounted } from 'vue'
 import { navigate } from '../router.js'
 import { apiCall } from '../composables/useApi.js'

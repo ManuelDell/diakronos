@@ -287,9 +287,16 @@ async function mounten(window, lage = {}) {
 }
 
 /** Das Suchfeld der Seite (Platzhalter „Wiki durchsuchen…“). */
-function suchfeld(body) {
-  return [...body.querySelectorAll('input')]
-    .find((el) => /durchsuchen/i.test(`${el.getAttribute('placeholder') || ''} ${el.getAttribute('aria-label') || ''}`))
+/**
+ * SEITENKOPF (Manuel 01.12.): die Suche der Seite steht in der Kopfleiste. Der
+ * Test spricht mit DEMSELBEN Modul, an das die Seite ihr Suchmodell gemeldet
+ * hat — `value` liest, `tippen()` schreibt wie eine Eingabe im Feld der Leiste.
+ */
+async function kopfsuche() {
+  const m = await import(pathToFileURL(ziel(path.join(SRC, 'diakonos/composables/seitenkopf.mjs'))).href)
+  const s = m.aktiveSeitensuche()
+  if (!s) return null
+  return { get value() { return s.lesen() || '' }, tippen(wert) { s.schreiben(wert) }, kopf: m.seitenkopf }
 }
 
 /** Der Chip mit dieser Beschriftung (DkFilterChips), null wenn es ihn nicht gibt. */
@@ -312,8 +319,8 @@ test('WIKI-Q-1 · 1: Aufbau mit `?kategorie=technik&q=Beamer` hält Suche, Kateg
   try {
     // Der Baum muss stehen — sonst wäre jede Zusicherung unten leer.
     assert.ok(seite.body.querySelector('.dk-ui-chips'), 'die Chip-Zeile der Kategorie ist nicht gerendert (leerer Baum)')
-    const feld = suchfeld(seite.body)
-    assert.ok(feld, 'Suchfeld der Wiki-Liste fehlt')
+    const feld = await kopfsuche()
+    assert.ok(feld, 'die Wiki-Liste meldet keine Suche an die Kopfleiste')
     assert.equal(feld.value, 'Beamer',
       `das Suchfeld steht auf „${feld.value}“ statt auf „Beamer“ — ?q= ging beim Aufbau verloren`)
 
@@ -336,7 +343,7 @@ test('WIKI-Q-1 · 1: Aufbau mit `?kategorie=technik&q=Beamer` hält Suche, Kateg
 
     // Nach dem Laden (die Antwort kam) — Zustand und Adresse unverändert.
     await seite.warten(6, 40)
-    assert.equal(suchfeld(seite.body).value, 'Beamer',
+    assert.equal((await kopfsuche()).value, 'Beamer',
       'nach dem Laden der Liste ist das Suchfeld leer — der Filter ging verloren')
     assert.equal(chip(seite.body, 'Technik')?.getAttribute('aria-pressed'), 'true',
       'nach dem Laden ist die Kategorie nicht mehr aktiv')
@@ -354,7 +361,7 @@ test('WIKI-Q-1 · 2: „‹ zurück“ startet die Liste mit Suche UND Kategorie
   const window = await dokument('#/wiki?kategorie=technik&q=Beamer')
   const seite = await mounten(window)
   try {
-    assert.equal(suchfeld(seite.body).value, 'Beamer',
+    assert.equal((await kopfsuche()).value, 'Beamer',
       'nach „‹ zurück“ ist das Suchfeld leer')
     assert.equal(chip(seite.body, 'Technik')?.getAttribute('aria-pressed'), 'true',
       'nach „‹ zurück“ ist die Kategorie nicht aktiv')
@@ -368,7 +375,7 @@ test('WIKI-Q-1 · 3: unbekannte Kategorie — „Alle“ aktiv, `q=` bleibt, Adr
   const window = await dokument('#/wiki?kategorie=unbekannt&q=Beamer')
   const seite = await mounten(window)
   try {
-    assert.equal(suchfeld(seite.body).value, 'Beamer',
+    assert.equal((await kopfsuche()).value, 'Beamer',
       'das Suchfeld verliert ?q=, wenn ?kategorie= unbekannt ist')
     assert.equal(chip(seite.body, 'Alle')?.getAttribute('aria-pressed'), 'true',
       'eine unbekannte Kategorie darf „Alle“ nicht verdrängen')

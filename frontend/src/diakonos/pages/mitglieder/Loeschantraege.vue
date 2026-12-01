@@ -2,12 +2,7 @@
   <div class="dk-screen dk-screen-enter">
     <!-- Eingebettet im Mitglieder-Bereich entfällt der eigene Kopf (die Seite
          hat dann den Kopf und die Reiter des Bereichs). -->
-    <div v-if="!embedded" class="dk-screen-header">
-      <div>
-        <h1 class="dk-screen-title">Löschanträge</h1>
-        <p class="dk-screen-sub">Anträge auf Löschung prüfen, freigeben oder ablehnen.</p>
-      </div>
-    </div>
+    <DkPageHeader v-if="!embedded" title="Löschanträge" />
 
     <LoeschantraegeListe
       :antraege="antraege"
@@ -49,6 +44,7 @@
 </template>
 
 <script setup>
+import DkPageHeader from '../../components/ui/DkPageHeader.vue'
 /**
  * Mitglieder → Löschanträge (DSGVO-2c).
  *

@@ -2,7 +2,6 @@
   <div class="dk-screen dk-screen-enter">
     <DkPageHeader
       title="Neues Lied"
-      sub="Einmal ausfüllen — das Lied steht danach in der Liste und in allen Plänen."
       :krumen="[{ text: 'Lieder', href: '#/lieder' }, { text: 'Neues Lied' }]"
     />
 

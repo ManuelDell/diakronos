@@ -3,17 +3,15 @@
     <!-- UX3a: Liedgruppen sind ein Reiter von „Lieder“ (Entwurf A1). -->
     <DiensteReiter :reiter="LIEDER_REITER" :seite="currentPageName" aria-label="Bereiche von Lieder" />
     <!-- Header -->
-    <div class="dk-screen-header">
-      <div>
-        <h1 class="dk-screen-title">Liedgruppen</h1>
-        <p class="dk-screen-sub">{{ filtered.length }} von {{ gruppen.length }} Gruppen</p>
-      </div>
+    <DkPageHeader title="Liedgruppen" :info="filtered.length !== gruppen.length ? `${filtered.length} von ${gruppen.length}` : ''">
+      <template #actions>
       <!-- UXM-R9: Liedgruppen anlegen (nur mit Schreibrecht; der Server entscheidet). -->
       <DkButton v-if="darfSchreiben" variant="primary" @click="neueGruppe">
         <svg slot="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
         Neue Liedgruppe
       </DkButton>
-    </div>
+      </template>
+    </DkPageHeader>
 
     <!-- Typ-Filterchips (DES-01: gemeinsamer Baustein, abwählbar) -->
     <div class="dk-toolbar">
@@ -82,6 +80,7 @@
 </template>
 
 <script setup>
+import DkPageHeader from '../components/ui/DkPageHeader.vue'
 import { ref, computed, onMounted } from 'vue'
 import { apiCall } from '../composables/useApi.js'
 // UX2g: EINE Quelle fuer angezeigte Fehlertexte statt Floskeln wie

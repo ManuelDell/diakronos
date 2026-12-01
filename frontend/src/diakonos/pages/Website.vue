@@ -2,7 +2,7 @@
   <div class="dk-screen dk-screen-enter">
     <!-- UX3a (Konzept-Entscheidung): Das Werkzeug heißt „Website-Baukasten“,
          nicht „Primo“ — „Primo“ ist nur der technische Anbieter (WEB-1). -->
-    <DkPageHeader title="Website" sub="Was von der Gemeinde auf der Website erscheint — bearbeitet im Website-Baukasten." />
+    <DkPageHeader title="Website" />
 
     <div v-if="!darfVerwalten" class="wf-bereich">
       <DkHint variant="warn" role="alert">

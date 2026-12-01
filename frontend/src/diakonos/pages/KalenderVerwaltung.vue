@@ -2,7 +2,6 @@
   <div class="dk-screen dk-screen-enter kv-seite">
     <DkPageHeader
       title="Kalender verwalten"
-      sub="Anlegen, Freigaben vergeben und Sichtbarkeit bestimmen."
       :krumen="[{ text: 'Kalender', href: '#/kalender' }, { text: 'Verwalten' }]"
     >
       <template #actions>

@@ -47,10 +47,11 @@ test('OP-UI-24: Produktname ist festgelegt und überall derselbe', () => {
 
 test('UXM-R14: Kopfzeile zeigt Lesetexte statt interner Komponentennamen', () => {
     const topbar = lies('components/AppTopbar.vue')
-    assert.match(topbar, /Registrierung:\s*\[/, 'Brotkrumen für „Registrierung“ fehlen (roher Komponentenname)')
-    assert.doesNotMatch(topbar, /Anmeldung:\s*\[/,
-        'die alte Seite „Anmeldung“ ist entfallen — ihr Brotkrumen-Eintrag darf nicht bleiben')
-    assert.match(topbar, /\|\| \['Übersicht'\]/, 'Rückfall liefert keinen Lesetext')
+    // ANGEPASST (SEITENKOPF-1, Manuel 01.12.): EIN Titel je Seite statt Brotkrumen.
+    assert.match(topbar, /Registrierung:\s*'/, 'Titel für „Registrierung“ fehlt (roher Komponentenname)')
+    assert.doesNotMatch(topbar, /\bAnmeldung:\s*['\[]/,
+        'die alte Seite „Anmeldung“ ist entfallen — ihr Eintrag darf nicht bleiben')
+    assert.match(topbar, /\|\| 'Übersicht'\)/, 'Rückfall liefert keinen Lesetext')
 })
 
 test('UXD-R19: der tote „Suchen ⌘K“-Knopf ist in beiden Rahmen entfernt', () => {

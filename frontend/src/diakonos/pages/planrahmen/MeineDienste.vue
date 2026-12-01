@@ -2,20 +2,7 @@
   <div class="dk-screen dk-screen-enter">
     <!-- UX3c: Die Reiterzeile zeichnet der Rahmen (pages/dienste/Bereich.vue) —
          EINE Stelle für alle drei Reiter, damit sie beim Wechsel stehen bleibt. -->
-    <div class="dk-screen-header">
-      <div>
-        <h1 class="dk-screen-title">Meine Dienste</h1>
-        <p class="dk-screen-sub">Deine Zuordnungen aus den veröffentlichten Plänen</p>
-      </div>
-      <div class="dk-screen-actions">
-        <DkButton
-          variant="secondary"
-          size="md"
-          as="a"
-          href="#/dienste/dienstplaene"
-        >Zu den Dienstplänen</DkButton>
-      </div>
-    </div>
+    <DkPageHeader title="Meine Dienste" />
 
     <!-- UX2d3a: Laden zeigt den Umriss (Skelett, erst nach 300 ms), keinen Satz. -->
     <DkSkelett v-if="skelettSichtbar" form="zeilen" :anzahl="6" text="Dienste werden geladen …" />
@@ -206,6 +193,7 @@
 </template>
 
 <script setup>
+import DkPageHeader from '../../components/ui/DkPageHeader.vue'
 // UX3c: Reiterzeile und aktiver Reiter kommen aus dem Rahmen
 // (pages/dienste/Bereich.vue) — die Seite selbst kennt nur ihren Inhalt.
 /**

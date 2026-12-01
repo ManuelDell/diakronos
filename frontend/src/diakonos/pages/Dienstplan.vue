@@ -1,11 +1,6 @@
 <template>
   <div class="dk-screen dk-screen-enter">
-    <div class="dk-screen-header">
-      <div>
-        <h1 class="dk-screen-title">Dienstplan</h1>
-        <p class="dk-screen-sub">Deine nächsten Vorbereitungen und Einsätze</p>
-      </div>
-    </div>
+    <DkPageHeader title="Dienstplan" />
 
     <!-- UX2d3a: Laden zeigt den Umriss der beiden Spalten (Skelett), keinen
          Satz; es erscheint erst nach 300 ms. -->
@@ -148,6 +143,7 @@
 </template>
 
 <script setup>
+import DkPageHeader from '../components/ui/DkPageHeader.vue'
 import { wandZeit } from '../../shared/zeit.mjs'
 import { ref, computed, onMounted } from 'vue'
 import { apiCall } from '../composables/useApi.js'

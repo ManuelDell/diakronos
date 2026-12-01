@@ -4,14 +4,10 @@
          (Entwurf A1) — Liedgruppen war bis UX3a ein eigener Menüpunkt. -->
     <DiensteReiter :reiter="LIEDER_REITER" :seite="currentPageName" aria-label="Bereiche von Lieder" />
     <!-- Header -->
-    <div class="dk-screen-header">
-      <div>
-        <h1 class="dk-screen-title">Lieder</h1>
-        <p class="dk-screen-sub">{{ lieder.length }} {{ wortImNumerus(lieder.length, 'Lied', 'Lieder') }} geladen{{ hasMore ? '+' : '' }} – Klick auf eine Zeile für Details</p>
-      </div>
+    <DkPageHeader title="Lieder">
+      <template v-if="darfSchreiben" #actions>
       <!-- LIED-IMP-1: der Import steht NEBEN der Hauptaktion, als zweiter
            (stiller) Knopf — genau ein Primärknopf je Ansicht. -->
-      <div v-if="darfSchreiben" class="ld-kopf-aktionen">
       <DkButton as="a" variant="secondary" href="#/lieder/import" data-test="ld-import">Importieren</DkButton>
       <DkButton
         class="ld-neu"
@@ -21,23 +17,12 @@
         <svg slot="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
         Neues Lied
       </DkButton>
-      </div>
-    </div>
+      </template>
+    </DkPageHeader>
 
     <!-- Toolbar -->
     <div class="dk-toolbar ld-toolbar">
       <div class="dk-toolbar-row">
-        <div class="dk-toolbar-search ld-suche">
-          <svg class="dk-search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-          <input
-            ref="suchFeld"
-            v-model="searchQuery"
-            type="text"
-            aria-label="Lieder durchsuchen"
-            placeholder="Titel, Nummer oder Strophentext suchen…"
-            @input="onSearchInput"
-          />
-        </div>
         <!-- OP-HANDY-13: Am Handy liegen die Filter in einem Blatt, damit die
              Treffer nicht unter die Tastatur rutschen.
              FIX-3: Der Knopf war ein Alt-Baustein (.dk-btn-sm, ~27 px) neben dem
@@ -234,6 +219,8 @@
 </template>
 
 <script setup>
+import { useSeitensuche } from '../composables/useSeitensuche.js'
+import DkPageHeader from '../components/ui/DkPageHeader.vue'
 import { ref, reactive, computed, onMounted, onUnmounted } from 'vue'
 import { apiCall } from '../composables/useApi.js'
 import { useLadeSkelett } from '../composables/useLadeSkelett.js'
@@ -281,7 +268,8 @@ const searchQuery = ref('')
 const filters = reactive({ gruppe: '', kategorie: '', anlass: '', rechte_status: '' })
 // OP-HANDY-13: Das Filterblatt ist am Handy zunächst zu (Treffer bleiben sichtbar).
 const filterBlatt = ref(false)
-const suchFeld = ref(null)
+// SEITENKOPF: die EINE Suche steht in der Kopfleiste.
+useSeitensuche(searchQuery, { platzhalter: 'Lieder durchsuchen …', beiEingabe: () => onSearchInput() })
 
 const RECHTS_STATUS = ['Ungeklärt', 'Gemeinfrei', 'Lizenz vorhanden', 'Lizenz nötig']
 // DES-01: Der Baustein erwartet { id, label, anzahl }; „Alle“ setzt er selbst
@@ -629,7 +617,6 @@ function zeilenKontextmenue(ereignis, l) {
 </script>
 
 <style scoped>
-.ld-kopf-aktionen { display: flex; flex-wrap: wrap; gap: var(--sp-3); }
 @keyframes dk-pulse {
   0%, 100% { opacity: 1; }
   50% { opacity: 0.4; }
@@ -718,7 +705,7 @@ function zeilenKontextmenue(ereignis, l) {
 }
 
 @media (max-width: 700px) {
-  .ld-neu { width: 100%; justify-content: center; }
+  /* SEITENKOPF: „Neues Lied“ steht mittig neben „Importieren“ — keine volle Breite mehr. */
   /* Filter nur auf Wunsch (Blatt), Treffer als Karten statt breiter Tabelle.
      FIX-3: Feld und Knopf teilen sich die Zeile. Vorher fraß das Feld
      (flex: 1 1 auto, aber mit min-width 220px) die ganze Breite und der Knopf

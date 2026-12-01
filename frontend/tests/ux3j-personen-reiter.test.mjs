@@ -239,7 +239,10 @@ function skript(quelle) {
   }
 
   // Dasselbe Suchfeld überall: `.dk-toolbar-search` mit Lupe.
-  for (const [name, quelle] of [['Liste', personen], ['Datenschutz', datenschutz]]) {
+  // ANGEPASST (SEITENKOPF, Manuel 01.12.): die Liste sucht über das Feld der
+  // Kopfleiste (`useSeitensuche`); im Datenschutz-Reiter bleibt das Feld der Tabelle.
+  assert.ok(personen.includes('useSeitensuche(suchbegriff'), 'Liste: Suche in der Kopfleiste')
+  for (const [name, quelle] of [['Datenschutz', datenschutz]]) {
     const t = vorlage(quelle)
     assert.ok(t.includes('dk-toolbar-search'), `${name}: gemeinsames Suchfeld`)
     assert.ok(t.includes('dk-search-icon'), `${name}: Lupe im Suchfeld`)
@@ -321,8 +324,9 @@ function skript(quelle) {
   // „Einstellungen · Personenverwaltung“. Angepasst, nicht gelöscht.
   const topbar = lies('components/AppTopbar.vue')
   for (const seite of ['MitgliederAnfragen', 'MitgliederDatenschutz', 'MitgliederImport']) {
-    assert.match(topbar, new RegExp(`${seite}:\\s*\\['Einstellungen', 'Personenverwaltung'\\]`),
-      `${seite}: Brotkrume „Einstellungen · Personenverwaltung“`)
+    // ANGEPASST (SEITENKOPF-1, Manuel 01.12.): EIN Titel statt Brotkrumen.
+    assert.match(topbar, new RegExp(`${seite}:\\s*'Personenverwaltung'`),
+      `${seite}: Titel „Personenverwaltung“`)
     assert.ok(!new RegExp(`${seite}:\\s*\\['${seite}'\\]`).test(topbar),
       `${seite}: kein roher Komponentenname in den Brotkrumen`)
   }

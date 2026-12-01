@@ -1,7 +1,6 @@
 <template>
   <div class="dk-screen dk-screen-enter">
     <DkPageHeader title="Dev-Befunde"
-                  sub="Gemeldete Fehler, Wünsche und Fragen mit Bild, Stelle und URL."
                   :krumen="[{ text: 'Start', href: '#/' }, { text: 'Dev-Befunde' }]" />
 
     <div class="dk-dm-leiste">

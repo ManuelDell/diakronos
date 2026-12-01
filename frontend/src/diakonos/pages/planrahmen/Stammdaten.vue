@@ -1,20 +1,8 @@
 <template>
   <div class="dk-screen dk-screen-enter">
-    <div class="dk-crumbs">
-      <a class="dk-crumb" href="#/dienste/dienstplaene">Dienstpläne</a>
-      <span class="dk-crumb-sep" aria-hidden="true">/</span>
-      <span class="dk-crumb-current">Stammdaten{{ titelZusatz ? ' — ' + titelZusatz : '' }}</span>
-    </div>
 
-    <div class="dk-screen-header">
-      <div>
-        <h1 class="dk-screen-title">Stammdaten</h1>
-        <p class="dk-screen-sub">
-          <span v-if="kopfText" class="pr-stamm-kopf">{{ kopfText }}</span>
-          <span v-if="planIdGeladen" class="dk-badge dk-badge-brand" title="Bearbeitung im Kontext dieses Plans">Plan-Kontext</span>
-          <span v-if="daten && !darfBearbeiten" class="dk-badge">Nur lesen</span>
-        </p>
-      </div>
+    <DkPageHeader title="Stammdaten" :krumen="[{ text: 'Dienstpläne', href: '#/dienste/dienstplaene' }]">
+      <template #actions>
       <div class="dk-screen-actions">
         <DkButton
           variant="secondary"
@@ -27,7 +15,13 @@
           :disabled="laden" @click="neuLaden"
         >Neu laden</DkButton>
       </div>
-    </div>
+      </template>
+    </DkPageHeader>
+      <p class="dk-screen-sub">
+        <span v-if="kopfText" class="pr-stamm-kopf">{{ kopfText }}</span>
+        <span v-if="planIdGeladen" class="dk-badge dk-badge-brand" title="Bearbeitung im Kontext dieses Plans">Plan-Kontext</span>
+        <span v-if="daten && !darfBearbeiten" class="dk-badge">Nur lesen</span>
+      </p>
 
     <!-- UX2d3a: Laden zeigt den Umriss (Skelett, erst nach 300 ms), keinen Satz. -->
     <DkSkelett v-if="skelettSichtbar" form="zeilen" :anzahl="6" text="Stammdaten werden geladen …" />
@@ -419,6 +413,7 @@
 </template>
 
 <script setup>
+import DkPageHeader from '../../components/ui/DkPageHeader.vue'
 /**
  * Stammdaten-Pflege des Plan-Rahmens (B5): Personen-Matrix (Person × Merkmal)
  * und Sammlungstabellen mit Reihenfolge, Aktiv-Flag und Merkmalen.

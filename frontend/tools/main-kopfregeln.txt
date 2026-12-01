@@ -6,11 +6,13 @@
 |.dk-topbar|display: flex; align-items: center; gap: 10px; height: var(--dk-topbar-h); padding: 0 20px; background: var(--dk-surface); border-bottom: 1px solid var(--dk-border); flex-shrink: 0
 |.dk-topbar-left|display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0
 |.dk-topbar-right|display: flex; align-items: center; gap: 6px
+|.dk-topbar-dev|display: flex; align-items: center; flex: none
 |.dk-topbar-divider|width: 1px; height: 20px; background: var(--dk-divider); margin: 0 4px
 |.dk-topbar-suche|display: flex; align-items: center; gap: var(--sp-2); padding: var(--sp-2) var(--sp-3); min-width: calc(var(--control-h) * 5 + var(--sp-3)); min-height: var(--control-h); background: var(--dk-surface-2); border: var(--rahmen-breite) solid var(--dk-border); border-radius: var(--radius); color: var(--dk-text-muted); font-family: inherit; font-size: var(--fs-14); text-align: left; transition: background var(--dk-fast), border-color var(--dk-fast); cursor: pointer
 |.dk-topbar-suche:hover|background: var(--dk-surface-hover); border-color: var(--dk-border-strong); color: var(--dk-text)
 |.dk-topbar-suche > span:first-of-type|flex: 1
 |.dk-topbar-suche-kuerzel|flex: none; background: var(--dk-surface); border: var(--rahmen-breite) solid var(--dk-border); border-radius: var(--radius-sm); padding: 0 var(--sp-1); font-size: var(--fs-12); color: var(--dk-text-subtle)
+|.dk-topbar-suche .dk-topbar-suche-kuerzel|white-space: nowrap
 @media (max-width: 720px)|.dk-topbar-suche|min-width: var(--control-h); padding: var(--sp-2)
 @media (max-width: 720px)|.dk-topbar-suche > span|display: none
 |.dk-app--handy .dk-topbar-suche|min-width: var(--control-h); padding: var(--sp-2)
@@ -19,6 +21,15 @@
 |.dk-topbar-search:hover|background: var(--dk-surface-hover); border-color: var(--dk-border-strong)
 |.dk-topbar-search span|flex: 1
 |.dk-topbar-search kbd|background: var(--dk-surface); border: 1px solid var(--dk-border); padding: 1px 5px; border-radius: 4px; font-size: var(--fs-12); font-family: inherit; color: var(--dk-text-subtle)
+|.dk-topbar-titel|margin: 0; min-width: 0; font-size: var(--fs-h2); font-weight: var(--fw-h); letter-spacing: -.01em; color: var(--dk-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis
+|.dk-topbar-info|flex: none; font-size: var(--fs-14); color: var(--dk-text-muted); white-space: nowrap
+|.dk-topbar-marke|display: inline-flex; flex: none
+|.dk-topbar-aktionen|display: flex; align-items: center; flex: none; margin-right: var(--sp-2)
+|.dk-topbar-aktionen:empty|display: none
+|.dk-app--handy .dk-topbar.is-suche-offen .dk-topbar-left, .dk-app--handy .dk-topbar.is-suche-offen .dk-topbar-right > :not(.dk-kopfsuche)|display: none
+|.dk-app--handy .dk-topbar.is-suche-offen .dk-topbar-right|flex: 1 1 auto; min-width: 0
+|.dk-app--handy .dk-topbar-titel|flex: 1 1 auto; font-size: var(--fs)
+|.dk-app--handy .dk-topbar-info|display: none
 |.dk-crumbs|display: flex; align-items: center; gap: 6px; overflow: hidden
 |.dk-crumb|display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-14); color: var(--dk-text-muted)
 |.dk-crumb-sep|color: var(--dk-text-subtle)
@@ -27,7 +38,13 @@
 |.dk-app--handy .dk-crumb|font-size: var(--fs); font-weight: var(--fw-fett); color: var(--dk-text)
 |.dk-app--handy .dk-crumb-sep, .dk-app--handy .dk-crumb-weg|display: none
 |.dk-app--handy .dk-crumb-current|font-weight: var(--fw-fett)
+|.dk-app--dev.dk-app--handy .dk-topbar|padding: 0 var(--sp-3)
+|.dk-app--dev.dk-app--handy .dk-crumbs|flex: 0 1 auto; min-width: 0; overflow: hidden
+|.dk-app--dev.dk-app--handy .dk-crumb-current|min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap
 |.dk-topbar-rolle|display: none; flex: none
 |.dk-app--handy .dk-topbar-rolle|display: inline-flex; align-items: center
+|.dk-app--dev.dk-app--handy .dk-topbar-rolle .dk-ui-badge|font-size: var(--fs-12); padding: calc(var(--sp-1) / 2) var(--sp-1)
+|.dk-app--dev.dk-app--handy .dk-topbar-rolle|flex: 0 1 auto; min-width: 0
+@media (max-width: 389.98px)|.dk-app--dev.dk-app--handy .dk-topbar-rolle|display: none
 |.dk-topbar-symbol|width: var(--control-h); padding: 0; position: relative
 @media print|.dk-sidebar, .dk-topbar, .dk-seitenbalken, .dk-bottom-nav, .dk-sprunglink, .impersonation-banner, .diakonos-toast-container|display: none !important

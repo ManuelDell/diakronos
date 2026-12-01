@@ -231,7 +231,7 @@ onBeforeUnmount(() => {
 
 <template>
   <main class="dk-import">
-    <DkPageHeader title="Kalender importieren" sub="Google-Kalender oder iCal-Datei einmalig übernehmen">
+    <DkPageHeader title="Kalender importieren">
       <template #actions>
         <DkButton variant="secondary" @click="navigate('#/kalender')">Zurück zum Kalender</DkButton>
       </template>

@@ -9,7 +9,7 @@
          UX3b2: Der Reiter steht in der ADRESSE (#/personen/<reiter>), nicht
          nur im Speicher — ein Lesezeichen öffnet denselben Reiter, und
          „zurück“ führt auf den vorigen. -->
-    <DkPageHeader v-if="!embedded" title="Personen" :sub="unterzeile" />
+    <DkPageHeader v-if="!embedded" title="Personen" />
 
     <!-- UX3j (Entwurf A3, Review-Nacharbeit Punkt 4): EINE Kopfzeile — links
          die Reiterzeile, rechts ihre Werkzeuge („Filter“, Hauptaktion). Die
@@ -74,16 +74,6 @@
     <!-- ── Liste (Admins: Mitgliederliste, alle anderen: Adressbuch-Sicht) ── -->
     <template v-if="aktiverReiter === 'liste'">
       <div class="p3-werkzeuge">
-        <div class="dk-toolbar-search">
-          <svg class="dk-search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-          <input
-            v-model="suchbegriff"
-            type="search"
-            aria-label="Personen durchsuchen"
-            placeholder="Nach Name, E-Mail oder Ort suchen…"
-            @input="sucheGeaendert"
-          />
-        </div>
 
         <!-- UX3b2 (Befund 1): Die Verwaltungsfunktionen der früheren
              Mitgliederseite sind wieder da — Statusfilter, „persönliche Daten
@@ -197,6 +187,7 @@
 </template>
 
 <script setup>
+import { useSeitensuche } from '../composables/useSeitensuche.js'
 /**
  * Personen — EIN Bereich für Mitglieder UND Adressbuch (UX3b, Entscheidung
  * Manuel 2026-11-03: „zusammenlegen, Ansicht je Rolle“).
@@ -395,6 +386,12 @@ const fehlerGrund = ref(null)
 const gesamt = ref(0)
 const seite = ref(1)
 const suchbegriff = ref('')
+// SEITENKOPF: die EINE Suche steht in der Kopfleiste — nur im Reiter „Liste“.
+useSeitensuche(suchbegriff, {
+  platzhalter: 'Personen durchsuchen …',
+  beiEingabe: () => sucheGeaendert(),
+  aktiv: () => aktiverReiter.value === 'liste',
+})
 // Startfilter aus der Adresse (Kachel „#/personen/liste?status=Mitglied“).
 const statusFilter = ref(typeof window === 'undefined' ? '' : statusAusAdresse(window.location.hash))
 const sortOrder = ref('asc')

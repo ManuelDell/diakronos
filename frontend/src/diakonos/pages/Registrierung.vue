@@ -8,7 +8,7 @@
          Formulare „Neues Formular“. Der Unterbereich „Anfragen“ hat keine
          Anlege-Aktion (seine Arbeit ist das Aufnehmen, je Zeile) — dort ist
          „Person anlegen“ der eine Primärknopf. -->
-    <DkPageHeader v-if="!embedded" title="Anfragen" sub="Anfragen, Links & Formulare verwalten">
+    <DkPageHeader v-if="!embedded" title="Anfragen">
       <template #actions>
         <DkButton v-if="unterbereich === 'links'" variant="primary" @click="linkOeffnen">
           <IconPlus /> Neuer Link

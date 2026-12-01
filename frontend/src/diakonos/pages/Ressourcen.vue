@@ -5,7 +5,7 @@
     <!-- OP-UI-19: keine Zahl, solange nichts geladen ist. Vorher stand beim
          ersten Aufbau „0 Räume & Gegenstände verfügbar“ da — eine Aussage,
          die wie ein Ergebnis aussah. -->
-    <DkPageHeader title="Ressourcen" :sub="kopfUntertitel">
+    <DkPageHeader title="Ressourcen" :info="filterAktiv ? `${filteredCount} von ${resources.length}` : ''">
       <template #actions>
         <!-- UX1h (S1): EINE Hauptaktion je Ansicht. „Buchen“ ist die Arbeit
              dieser Seite und der einzige gefüllte Knopf. Der Umschalter
@@ -41,10 +41,6 @@
 
     <!-- Toolbar -->
     <div class="dk-toolbar">
-      <div class="dk-toolbar-search">
-        <svg class="dk-search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-        <input v-model="searchQuery" type="text" placeholder="Ressource suchen…" @input="onSearchInput" />
-      </div>
 
       <!-- DES-01: Filterzeile aus dem gemeinsamen Baustein (vorher drei von
            Hand gebaute Knöpfe, ohne Zustandsansage und ohne „Alle“). -->
@@ -588,6 +584,7 @@
 </template>
 
 <script setup>
+import { useSeitensuche } from '../composables/useSeitensuche.js'
 import { ref, computed, onMounted, watch, nextTick, h } from 'vue'
 import { useSession } from '../composables/useSession.js'
 import { apiCall } from '../composables/useApi.js'
@@ -646,6 +643,8 @@ const { skelettSichtbar: loadingSkelett } = useLadeSkelett(loading)
 
 const viewMode = ref('grid')
 const searchQuery = ref('')
+// SEITENKOPF: die EINE Suche steht in der Kopfleiste.
+useSeitensuche(searchQuery, { platzhalter: 'Ressourcen durchsuchen …', beiEingabe: () => onSearchInput() })
 const typeFilter = ref('')
 const selectedResource = ref(null)
 const showMyBookings = ref(false)

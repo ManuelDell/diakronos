@@ -264,7 +264,8 @@ test('UX-K2b/C: die Innenabstand-Links wachsen per ::after-Feld, nicht per min-h
   // über den Quelltext-Index (kein Selektor im Regex — Punkt-Escape-Fallen).
   const quellen = [INDEX, lies('frontend/src/diakonos/components/ui/DkPageHeader.vue'),
     lies('frontend/src/diakonos/pages/GruppeDetail.vue')]
-  for (const selektor of ['.dk-ui-brot-link', '.grup-link', '.pr-md-planlink', '.msv-link',
+  // SEITENKOPF-1 (Manuel 01.12.): `.dk-ui-brot-link` entfällt mit den Brotkrumen.
+  for (const selektor of ['.grup-link', '.pr-md-planlink', '.msv-link',
     '.wl-wiki-title', '.dk-kal-pop-ziel']) {
     const stellen = quellen.flatMap((q) => {
       const i = q.indexOf(selektor + '::after')

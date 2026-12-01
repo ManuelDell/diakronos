@@ -2,18 +2,7 @@
   <div class="dk-screen dk-screen-enter">
     <!-- UX3c: Die Reiterzeile zeichnet der Rahmen (pages/dienste/Bereich.vue).
          Diese Seite ist der Inhalt des Reiters „Vorlagen“. -->
-    <div class="dk-screen-header">
-      <div>
-        <h1 class="dk-screen-title">Vorlagen</h1>
-        <p class="dk-screen-sub">Planvorlagen und unveränderliche Versionen für deine Gemeindepläne.</p>
-      </div>
-      <DkButton
-        variant="secondary"
-        size="md"
-        as="a"
-        href="#/dienste/dienstplaene"
-      >Zu den Dienstplänen</DkButton>
-    </div>
+    <DkPageHeader title="Vorlagen" />
 
     <!-- UX2d3a: Laden zeigt den Umriss (Skelett, erst nach 300 ms), keinen Satz. -->
     <DkSkelett v-if="skelettSichtbar" form="zeilen" :anzahl="5" text="Planvorlagen werden geladen …" />
@@ -90,6 +79,7 @@
 </template>
 
 <script setup>
+import DkPageHeader from '../../components/ui/DkPageHeader.vue'
 // UX3c: Reiterzeile und aktiver Reiter kommen aus dem Rahmen
 // (pages/dienste/Bereich.vue) — die Seite selbst kennt nur ihren Inhalt.
 import { ref, computed, onMounted, onUnmounted } from 'vue'

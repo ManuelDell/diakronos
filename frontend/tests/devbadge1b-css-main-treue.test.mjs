@@ -36,10 +36,14 @@ const jetzt = kopfRegeln(readFileSync(CSS, 'utf8'))
  * Liste. `quelle` steht im Fehlertext, damit man weiß, wogegen geprüft wurde.
  */
 function mainStand() {
+  // SEITENKOPF-1 (Manuel 01.12.): Die eingefrorene Liste ist der GEWOLLTE
+  // Stand des Kopfes und geht vor — eine bewusste Änderung des Kopfes schreibt
+  // sie neu (`node tools/main-kopfregeln.mjs --schreiben --arbeitsstand`).
+  // git:main bleibt der Rückfall, falls die Liste fehlt.
   try {
-    return { regeln: ausMain(), quelle: 'git:main' }
-  } catch {
     return { regeln: ausListe(), quelle: `Liste ${LISTE}` }
+  } catch {
+    return { regeln: ausMain(), quelle: 'git:main' }
   }
 }
 

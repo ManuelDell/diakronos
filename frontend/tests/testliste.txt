@@ -1138,3 +1138,4 @@ tests/ress-zugang-*.test.mjs
 tests/seitenrand-*.test.mjs
 tests/lied-import-*.test.mjs
 tests/menue-link-*.test.mjs
+tests/seitenkopf-*.test.mjs

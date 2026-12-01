@@ -1,5 +1,5 @@
 <template>
-  <header class="dk-topbar">
+  <header class="dk-topbar" :class="{ 'is-suche-offen': sucheOffen && seitenSuche }">
     <div class="dk-topbar-left">
       <!-- MENUE-WEG (Manuel 29.11.): Hier stand das ☰ der Handy-Lage. Die
            untere Leiste führt mit „Mehr“ in dieselbe Schublade — ein
@@ -7,48 +7,57 @@
       <!-- Zurück (UX1f): ein Weg der Kopfzeile, kein Alt-Knopf — dieselbe
            Gestaltung wie die übrigen ghost-Knöpfe (Symbol + Wort, N8), aber in
            der Höhe der Kopfzeilenknöpfe (md statt sm). -->
+      <!-- SEITENKOPF-1 (Manuel 01.12.): EIN Kopf je Seite. Links steht der
+           Zurück-Pfeil (nur auf Unterseiten) und FETT der Titel der Seite —
+           der Name des Gegenstands („Jugend“) oder der Ansicht („Meine
+           Dienste“). Keine Brotkrumen, kein „Gruppen · Detail“: wo man ist,
+           zeigt die Seitenleiste. Die Seite meldet Titel, Zurück-Weg und
+           Kennzeichen über `composables/seitenkopf.mjs`. -->
       <DkButton
-        v-if="showBack"
+        v-if="zurueckZiel"
         variant="ghost"
         class="dk-zurueck"
+        aria-label="Zurück"
+        title="Zurück"
         @click="navigateBack"
       >
         <template #icon>
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
         </template>
-        Zurück
       </DkButton>
 
-      <!-- Breadcrumbs. A10 (Review 09.11., Punkt 4): Am Handy ist die letzte
-           Krume der SEITENTITEL („Kalender“) — die Gestaltung der Titelstufe
-           steht in index.css; die Seite gibt dafür ihren eigenen Titel ab,
-           damit „Kalender“ nur EINMAL im Kopf steht. Andere Krumen
-           („Personen / X“) stehen dort nicht mehr: der Titel des Bereichs
-           genügt, wie Entwurf A10 es zeigt. -->
-      <nav class="dk-crumbs">
-        <template v-for="(crumb, i) in breadcrumbs" :key="i">
-          <span v-if="i === breadcrumbs.length - 1" class="dk-crumb dk-crumb-current">{{ crumb }}</span>
-          <span v-else-if="i === 0 && breadcrumbs.length > 1" class="dk-crumb dk-crumb-weg">{{ crumb }}</span>
-          <span v-else-if="i > 0" class="dk-crumb dk-crumb-sep">/</span>
-        </template>
-      </nav>
-      <!-- A10: Abzeichen „Moderator“ am Handy neben dem Titel (Entwurf A10:
-           Menü · Kalender [Moderator] · Suche). Die SEITE setzt es, wenn sie
-           das Recht hat (eine Rechtequelle, `can_moderate`); ohne Recht ist
-           der Halter leer — kein Platz, kein Abzeichen. -->
+      <h1 class="dk-topbar-titel" data-test="seitentitel">{{ titel }}</h1>
+      <span v-if="seitenkopf.info" class="dk-topbar-info">{{ seitenkopf.info }}</span>
+      <span v-for="(m, i) in seitenkopf.marken" :key="i" class="dk-topbar-marke">
+        <DkBadge :variant="m.variant">{{ m.text }}</DkBadge>
+      </span>
+      <!-- A10: Abzeichen „Moderator“ neben dem Titel — die SEITE setzt es,
+           wenn sie das Recht hat (`can_moderate`); sonst kein Platz. -->
       <span v-if="rollenMarke" class="dk-topbar-rolle">
         <DkBadge variant="info">{{ rollenMarke }}</DkBadge>
       </span>
     </div>
 
     <div class="dk-topbar-right">
+      <!-- SEITENKOPF-1: hierhin setzt `DkPageHeader` am Desktop die Aktionen
+           der Seite (Teleport). Leer = kein Platz. -->
+      <div id="dk-topbar-aktionen" class="dk-topbar-aktionen"></div>
       <!-- UX3f (Entwurf A5): Die Kopfzeile trägt wieder eine Suche — diesmal
            MIT Funktion: der Klick öffnet die Befehlspalette (Strg+K / ⌘+K).
            Der frühere tote „Suchen ⌘K“-Knopf (UXD-R19) war reines Markup ohne
            Ziel; dieser hier ruft `oeffnen()` der Palette auf. Das Kürzel steht
            als Text „Strg K“ daneben (nicht als Tastatur-Element), damit die
            Anzeige nicht wie eine zweite Bedienfläche wirkt. -->
+      <!-- SEITENKOPF: hat die Seite eine Suche gemeldet, durchsucht das Feld
+           ZUERST die Seite; „Überall“ öffnet die Palette. Sonst der Knopf. -->
+      <KopfSuche
+        v-if="seitenSuche"
+        :suche="seitenSuche"
+        @ueberall="$emit('suche')"
+        @offen="sucheOffen = $event"
+      />
       <button
+        v-else
         type="button"
         class="dk-topbar-suche"
         title="Suchen (Strg K)"
@@ -91,9 +100,11 @@
 </template>
 
 <script setup>
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { currentPageName, navigate } from '../router.js'
 import { rollenMarke } from '../composables/useBereichskopf.js'
+import { seitenkopf, aktiveSeitensuche } from '../composables/seitenkopf.mjs'
+import KopfSuche from './KopfSuche.vue'
 import DkButton from './ui/DkButton.vue'
 import DkSymbol from './ui/DkSymbol.vue'
 import DkBadge from './ui/DkBadge.vue'
@@ -123,62 +134,53 @@ defineEmits(['toggle-collapse', 'suche'])
 
 const page = currentPageName
 
+// Die EINE Suche: was die Seite gemeldet hat (oder nichts).
+const seitenSuche = computed(() => aktiveSeitensuche())
+const sucheOffen = ref(false)
+
 // CHAT-R2d: die zwei Verwaltungsstufen der Sitzung für den Zurück-Weg aus dem
 // Personenprofil — dieselbe Quelle wie Menü, Reiterzeile und Routen-Wächter.
 // `useSession()` liefert die Refs als Eigenschaften; sie werden erst im
 // `navigateBack()` gelesen (dort stehen die beiden Stufen).
 const sitzung = useSession()
 
-const CRUMB_MAP = {
-  PlanrahmenPlan:       ['Pläne', 'Plan'],
-  PlanrahmenEinrichten: ['Pläne', 'Einrichten'],
-  PlanrahmenPlantypEditor: ['Pläne', 'Planvorlage bearbeiten'],
-  PlanrahmenStammdaten: ['Pläne', 'Stammdaten'],
-  MitgliedDetail:['Mitglieder', 'Profil'],
-  GruppeDetail:  ['Gruppen', 'Detail'],
-  KalenderImport:['Kalender', 'Import'],
-  LiedNeu:       ['Lieder', 'Neu'],
-  LiedImport:    ['Lieder', 'Import'],
-  LiedDetail:    ['Lieder', 'Detail'],
-  LiedgruppeDetail: ['Liedgruppen', 'Detail'],
-  Profile:       ['Profil'],
-  // UXM-R14: Seiten ohne Menüeintrag zeigten den rohen Komponentennamen.
-  // Sie bekommen hier ihren Lesetext — „Registrierung“ heißt wie die Seite,
-  // nicht „Anmeldungen“. Die alte Seite „Anmeldung“ ist mit N12 entfallen
-  // (ihre Einstellungen liegen unter „Einstellungen → Anmeldung“).
-  Registrierung: ['Mitglieder', 'Registrierung'],
-  // UX3j (A3, Punkt 4): Die Reiter von „Personen“ tragen oben „Personen“ —
-  // vorher stand dort der rohe Komponentenname („MitgliederAnfragen“).
-  // Die Seitennamen selbst bleiben (Anker für Rechte-Guard und Fenstertitel).
-  // CHAT-R2a (Chat-Konzept 10.1 Punkt 5): Die Personen-Reiter sind jetzt Teil
-  // der EINSTELLUNGEN — der Bereich ist umgezogen, die Adressen sind geblieben.
-  // Die Brotkrumen nennen deshalb den Ort, an dem man sie heute findet;
-  // „Personenprofil“ (`MitgliedDetail`) heißt weiter „Personen“, denn das
-  // Profil einer Person bleibt das Profil einer Person (10.2, Tabelle).
-  // CHAT-R2a-2 (Punkt f): ALLE Personen-Reiter tragen EINHEITLICH
-  // „Einstellungen › Personenverwaltung“ — auch „Übersicht“, „Löschanträge“,
-  // die eingebettete Liste (`Personen`, `MitgliederListe`) und der Abschnitt
-  // selbst. Fachliche Untertitel („Löschanträge“) gibt es NICHT mehr: sie
-  // zeigten für dieselbe Ebene zwei verschiedene Wege an (Review-Befund).
-  MitgliederAnfragen:    ['Einstellungen', 'Personenverwaltung'],
-  MitgliederDatenschutz: ['Einstellungen', 'Personenverwaltung'],
-  MitgliederImport:      ['Einstellungen', 'Personenverwaltung'],
-  MitgliederLoeschantraege: ['Einstellungen', 'Personenverwaltung'],
-  MitgliederUebersicht:  ['Einstellungen', 'Personenverwaltung'],
-  MitgliederListe:       ['Einstellungen', 'Personenverwaltung'],
-  EinstellungenPersonenverwaltung: ['Einstellungen', 'Personenverwaltung'],
-  // Die alte Bereichsadresse `#/personen/*` bleibt erreichbar; auch dort
-  // nennt die Brotkrume den Ort des Bereichs (kein roher Seitenname).
-  Personen:              ['Einstellungen', 'Personenverwaltung'],
-  Wiki:          ['Wiki'],
-  NichtGefunden: ['Seite nicht gefunden'],
+// Titel für Seiten, die (noch) keinen eigenen melden und nicht im Menü stehen.
+// Immer EIN Lesetext — nie ein Weg („Gruppen › Detail“), nie ein interner Name.
+const TITEL = {
+  PlanrahmenPlan: 'Plan',
+  PlanrahmenEinrichten: 'Vorlagen',
+  PlanrahmenPlantypEditor: 'Planvorlage',
+  PlanrahmenStammdaten: 'Stammdaten',
+  MitgliedDetail: 'Profil',
+  GruppeDetail: 'Gruppe',
+  KalenderImport: 'Kalender importieren',
+  LiedNeu: 'Neues Lied',
+  LiedImport: 'Lieder importieren',
+  LiedDetail: 'Lied',
+  LiedgruppeDetail: 'Liedgruppe',
+  Profile: 'Mein Profil',
+  Registrierung: 'Anfragen',
+  MitgliederAnfragen: 'Personenverwaltung',
+  MitgliederDatenschutz: 'Personenverwaltung',
+  MitgliederImport: 'Personenverwaltung',
+  MitgliederLoeschantraege: 'Personenverwaltung',
+  MitgliederUebersicht: 'Personenverwaltung',
+  MitgliederListe: 'Personenverwaltung',
+  EinstellungenPersonenverwaltung: 'Personenverwaltung',
+  Personen: 'Personenverwaltung',
+  Wiki: 'Wiki',
+  NichtGefunden: 'Seite nicht gefunden',
 }
 
-// Brotkrumen aus der zentralen Menüdefinition (Standard S12). Der Rückfall
-// liefert IMMER einen Lesetext — nie einen internen Komponentennamen.
-const breadcrumbs = computed(() => CRUMB_MAP[page.value] || krumenZuSeite(page.value) || ['Übersicht'])
+/** Der EINE Titel: was die Seite meldet, sonst Tabelle, sonst der Menüname. */
+const titel = computed(() => seitenkopf.titel
+  || TITEL[page.value]
+  || (krumenZuSeite(page.value) || []).slice(-1)[0]
+  || 'Übersicht')
 
-const showBack = computed(() => ['MitgliedDetail', 'GruppeDetail'].includes(page.value))
+// Unterseiten, deren Zurück-Weg vom RECHT abhängt bzw. die keinen melden.
+const FESTER_RUECKWEG = ['MitgliedDetail', 'GruppeDetail']
+const zurueckZiel = computed(() => seitenkopf.zurueck || (FESTER_RUECKWEG.includes(page.value) ? 'fest' : ''))
 
 function navigateBack() {
   // CHAT-R2d (Operator-Review R1): Der Zurück-Weg richtet sich nach dem RECHT
@@ -197,6 +199,7 @@ function navigateBack() {
       istMitgliederverwaltung: sitzung.istMitgliederverwaltung.value === true,
     })
     navigate(recht ? PERSONENVERWALTUNG_BASIS : sucheAdresse())
-  } else if (page.value === 'GruppeDetail') navigate('#/gruppen')
+  } else if (seitenkopf.zurueck) navigate(seitenkopf.zurueck)
+  else if (page.value === 'GruppeDetail') navigate('#/gruppen')
 }
 </script>

@@ -100,7 +100,8 @@ function kompiliere(rel) {
 
   // UXD-R14: Zähler kommen aus der Server-Gesamtzahl (`gesamt`), nicht aus
   // den geladenen Zeilen.
-  assert.match(template, /\$\{gesamt\} Personen/, 'Kopfzeile zählt mit gesamt')
+  // ANGEPASST (SEITENKOPF-1): die Zahl steht nur noch bei Filter, leise neben dem Titel.
+  assert.match(template, /von \$\{gesamt\}/, 'Kopfzeile zählt mit gesamt')
 }
 
 // ── useMitglieder.js: UXD-R14 Server-Gesamtzahl ────────────────────────────

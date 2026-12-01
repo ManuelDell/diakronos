@@ -7,16 +7,9 @@
              Krumen ist damit doppelt und entfällt. -->
         <DkPageHeader
             :title="displayName"
-            :sub="unterzeile"
             :krumen="[{ text: 'Gruppen', href: '#/gruppen' }, { text: displayName }]"
-            :badges="[{ text: currentStatus || 'Unbekannt', variant: statusVariante }]"
+            :badges="kopfMarken"
         >
-            <template #actions>
-                <div v-if="verantwortliche.length > 0" class="grup-avatar">
-                    <img v-if="sichereBildUrl(verantwortliche[0].foto)" :src="sichereBildUrl(verantwortliche[0].foto)" :alt="verantwortliche[0].name" />
-                    <span v-else>{{ initials(verantwortliche[0].name) }}</span>
-                </div>
-            </template>
         </DkPageHeader>
 
         <!-- UI-R1: EINE Seite je Gruppe, zwei Reiter — „Übersicht“ (alles
@@ -1088,6 +1081,17 @@ export default {
             { key: 'aktionen', label: 'Aktionen', numeric: true, aktion: true },
         ]
         const statusVariante = computed(() => varianteFuer(currentStatus.value))
+        /**
+         * SEITENKOPF-1 (Manuel 01.12.): „Aktiv“ ist selbstverständlich — wer
+         * die Gruppe sieht, sieht eine aktive. Das Kennzeichen erscheint nur
+         * als ABWEICHUNG (nicht aktiv) oder für den Administrator.
+         */
+        const kopfMarken = computed(() => {
+            const status = currentStatus.value
+            if (!status) return []
+            if (status === 'Aktiv' && !isAdmin.value) return []
+            return [{ text: status, variant: statusVariante.value }]
+        })
         function varianteFuer(status) {
             if (status === 'Aktiv') return 'ok'
             if (status === 'Inaktiv') return 'err'
@@ -1979,6 +1983,7 @@ export default {
             rollenOptionen,
             mitgliederSpalten,
             statusVariante,
+            kopfMarken,
             mitgliedStatusVariante,
             detailZeilen,
             startEditDesc,

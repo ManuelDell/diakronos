@@ -300,7 +300,8 @@ test('BEZH-UI: Details zeigt Namen + Art der Beziehungen OHNE Klick', async () =
   assert.match(inhalt, /2 Beziehungen/, 'die Karte nennt die Anzahl')
   // „Persönliche Daten“ bleibt daneben stehen (keine Verdraengung).
   assert.match(inhalt, /Persönliche Daten/, '„Persönliche Daten“ bleibt sichtbar')
-  assert.match(inhalt, /Anna Beispiel/, 'und zeigt die Stammdaten')
+  // SEITENKOPF-1 (Manuel 01.12.): der Name steht als Titel in der Kopfleiste
+  // der App, nicht mehr im Seiteninhalt — die frühere Prüfung traf nur den Kopf.
   // Kein Reiter „Beziehungen“ in der Reiterleiste.
   const reiter = [...ctx.ziel.querySelectorAll('[role="tab"], .dk-tab, button')]
     .map(b => text(b))

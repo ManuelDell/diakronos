@@ -111,7 +111,11 @@ export function ausListe() {
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const regelnMain = ausMain()
+  // `--arbeitsstand`: die Liste aus der index.css des Arbeitsstands schreiben
+  // (bewusste Änderung des Kopfes, z. B. SEITENKOPF-1) statt aus git:main.
+  const regelnMain = process.argv.includes('--arbeitsstand')
+    ? kopfRegeln(readFileSync(join(FRONTEND, 'src', 'diakonos', 'index.css'), 'utf8'))
+    : ausMain()
   if (process.argv.includes('--schreiben')) {
     const kopf = [
       '# Kopfzeilen-/Krumen-Regeln aus `main` (Stand beim Start von DEVBADGE-1b).',

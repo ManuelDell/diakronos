@@ -2,24 +2,9 @@
   <div class="dk-screen dk-screen-enter">
     <!-- UX3c: Die Reiterzeile zeichnet der Rahmen (pages/dienste/Bereich.vue).
          Diese Seite ist der Inhalt des Reiters „Dienstpläne“. -->
-    <div class="dk-screen-header">
-      <div>
-        <h1 class="dk-screen-title">Dienstpläne</h1>
-        <p class="dk-screen-sub">Gemeinsam planen mit wiederverwendbaren Planvorlagen</p>
-      </div>
+    <DkPageHeader title="Dienstpläne">
+      <template #actions>
       <div class="dk-screen-actions">
-        <DkButton
-          variant="secondary"
-          size="md"
-          as="a"
-          href="#/dienste/meine-dienste"
-        >Meine Dienste</DkButton>
-        <DkButton
-          variant="secondary"
-          size="md"
-          as="a"
-          v-if="kannEinrichten" href="#/dienste/vorlagen"
-        >Vorlagen</DkButton>
         <DkButton
           variant="secondary"
           size="md"
@@ -33,7 +18,8 @@
           v-if="kannAnlegen" @click="neuOffen = true"
         >Neuer Plan</DkButton>
       </div>
-    </div>
+      </template>
+    </DkPageHeader>
 
     <DkSkelett v-if="skelettSichtbar" form="karten" :anzahl="4" text="Pläne werden geladen …" />
 
@@ -190,6 +176,7 @@
 </template>
 
 <script setup>
+import DkPageHeader from '../../components/ui/DkPageHeader.vue'
 // UX3c: Reiterzeile und aktiver Reiter kommen aus dem Rahmen
 // (pages/dienste/Bereich.vue) — die Seite selbst kennt nur ihren Inhalt.
 /**
