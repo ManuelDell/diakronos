@@ -348,8 +348,8 @@ function onMenueAktion(ereignis) {
   } else if (eintrag.key === 'abgelehnte') {
     emit('abgelehnteTermine')
   }
-  // „Kalender verwalten“ / „Kalender importieren“ sind echte Links
-  // (`href` in `kalenderRechte.mjs`) — der Browser navigiert.
+  // „Kalender verwalten“ / „Kalender importieren“ tragen ein `href`
+  // (`kalenderRechte.mjs`) — den Weg geht `DkAktionen` selbst (MENUE-LINK).
 }
 </script>
 

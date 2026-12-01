@@ -1136,3 +1136,4 @@ tests/einst-ordnung-*.test.mjs
 tests/gruppen-leer-*.test.mjs
 tests/ress-zugang-*.test.mjs
 tests/seitenrand-*.test.mjs
+tests/menue-link-*.test.mjs

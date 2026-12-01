@@ -259,8 +259,13 @@ function waehlen(index) {
   const eintrag = sichtbar.value[index]
   if (!eintrag || eintrag.disabled) return
   schliessen()
-  if (typeof eintrag.aktion === 'function') eintrag.aktion(eintrag)
-  else emit('aktion', { eintrag, index })
+  if (typeof eintrag.aktion === 'function') { eintrag.aktion(eintrag); return }
+  // MENUE-LINK: Einträge mit `href` sind Wege zu einer anderen Seite. Die
+  // Zeile ist ein <button> (Menü-Semantik), der Browser navigiert also nicht
+  // von selbst — das Menü geht den Weg hier, EINMAL für alle Menüs. Vorher
+  // verließen sich die Aufrufer darauf („echte Links“) und nichts geschah.
+  if (typeof eintrag.href === 'string' && eintrag.href) window.location.assign(eintrag.href)
+  emit('aktion', { eintrag, index })
 }
 
 /**

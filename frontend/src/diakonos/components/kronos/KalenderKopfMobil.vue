@@ -127,7 +127,7 @@ const menue = computed(() => mobilMenue({
 function onMenueAktion(ereignis) {
   const eintrag = ereignis && ereignis.eintrag ? ereignis.eintrag : ereignis
   if (!eintrag || !eintrag.key) return
-  if (eintrag.href) return   // echte Links (Verwalten/Import) navigiert der Browser
+  if (eintrag.href) return   // Verwalten/Import: den Weg geht DkAktionen selbst (MENUE-LINK)
   const erlaubt = [
     'standardSetzen', 'ressourcenplan', 'bearbeitenUmschalten', 'abgelehnteTermine', 'hilfe',
   ]
