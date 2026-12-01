@@ -1,5 +1,5 @@
 <template>
-  <div class="rv-seite">
+  <div class="dk-screen dk-screen-enter rv-seite">
     <DkPageHeader
       title="Räume & Gegenstände verwalten"
       sub="Räume, Fahrzeuge und Gegenstände anlegen, ändern, stilllegen oder entfernen."

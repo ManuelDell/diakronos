@@ -483,7 +483,11 @@ test('MINIMONAT-1 · 4: verspätete alte Antwort überschreibt den neuen Zeitrau
   // (`monatBewegen`); die Läufe entstehen aus dem `spanne`-Ereignis.
   const heute = new Date()
   const altTag = tagText(heute)
-  const naechster = new Date(heute.getFullYear(), heute.getMonth() + 2, 1, 12)
+  // Der NEU-Termin darf NICHT auf dem Tag liegen, den die Seite nach dem
+  // Blättern wählt (derselbe Monatstag wie heute) — am Monatsersten stand er
+  // sonst zu Recht in der Tagesliste und der Test schlug jeden 1. fehl.
+  const neuMonatstag = heute.getDate() === 1 ? 2 : 1
+  const naechster = new Date(heute.getFullYear(), heute.getMonth() + 2, neuMonatstag, 12)
   const neuTag = tagText(naechster)
   const alt = { id: 'ALT', title: 'ALT-Termin', allDay: true, start: altTag, end: altTag }
   const neu = { id: 'NEU', title: 'NEU-Termin', allDay: true, start: neuTag, end: neuTag }

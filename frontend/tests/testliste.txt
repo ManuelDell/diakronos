@@ -1135,3 +1135,4 @@ tests/einr1-*.test.mjs
 tests/einst-ordnung-*.test.mjs
 tests/gruppen-leer-*.test.mjs
 tests/ress-zugang-*.test.mjs
+tests/seitenrand-*.test.mjs
