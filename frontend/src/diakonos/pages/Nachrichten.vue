@@ -3744,6 +3744,8 @@ watch(suchBegriff, (neu) => {
 /* Handy: die Liste stand als hellerer, eckiger Kasten im Seitenpolster. Der
    Kasten entfällt — die Gespräche stehen direkt auf der Seite. */
 .dk-chat.is-handy:not(.is-gespraech) .dk-chat-bereich { background: transparent; }
+.dk-chat.is-handy :deep(.dk-chat-liste) { background: transparent; }
+.dk-chat.is-handy :deep(.dk-chat-liste-kopf) { background: var(--bg); }
 .dk-chat-bereich {
   flex: 1 1 auto;
   display: grid;
