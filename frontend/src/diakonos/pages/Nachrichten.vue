@@ -109,7 +109,9 @@
                 <div v-if="!gespraeche.length" class="dk-chat-leerstart">
                   <h2 class="dk-chat-leerstart-titel">{{ LISTE_LEER.titel }}</h2>
                   <p class="dk-chat-leerstart-text">{{ LISTE_LEER.text }}</p>
-                  <ChatPersonenListe feld-id="chat-leer-personen" />
+                  <!-- KOPF-REST: EIN Suchfeld — über der Liste steht schon „Personen
+                       und Gespräche suchen“; das zweite Feld entfällt hier. -->
+                  <ChatPersonenListe feld-id="chat-leer-personen" ohne-feld />
                 </div>
                 <!-- LEISTE-1: Der Kopf „Alle Gespräche“ entfällt (der Befund
                      zählte ihn als dritte Zeile derselben Aussage); die zwei
@@ -3728,6 +3730,20 @@ watch(suchBegriff, (neu) => {
   min-height: 0;
 }
 .dk-chat :deep(.dk-ui-pageheader) { flex: none; }
+/* KOPF-REST (Manuel 01.12.: „eckige Kanten, einfach ein grauer Rahmen?“):
+   Am Desktop stand der Bereich als eingerückter Kasten im Seitenpolster. Er
+   füllt jetzt die Fläche RANDLOS — Liste direkt neben der Seitenleiste,
+   Verlauf bis an den Fensterrand (wie der Kalender). Kein Rahmen, kein
+   Kasten; die Trennung leistet allein die Linie zwischen den Spalten. */
+.dk-chat:not(.is-handy) { padding: 0; max-width: none; }
+.dk-chat:not(.is-handy) .dk-chat-leerstart { padding: var(--sp-3) var(--sp-4); }
+/* Die Liste beginnt mit Luft unter der Fensterkante; die Filterzeile steht
+   auf dem Innenrand der Zeilen darunter, nicht an der Spaltenkante. */
+.dk-chat:not(.is-handy) .dk-chat-liste-spalte { padding-top: var(--sp-3); }
+.dk-chat:not(.is-handy) .dk-chat-liste-spalte :deep(.dk-ui-chips) { padding-inline: var(--sp-3); }
+/* Handy: die Liste stand als hellerer, eckiger Kasten im Seitenpolster. Der
+   Kasten entfällt — die Gespräche stehen direkt auf der Seite. */
+.dk-chat.is-handy:not(.is-gespraech) .dk-chat-bereich { background: transparent; }
 .dk-chat-bereich {
   flex: 1 1 auto;
   display: grid;

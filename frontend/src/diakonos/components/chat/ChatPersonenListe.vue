@@ -5,7 +5,7 @@
        (`chat.personen_suchen`, hier mit `alle=1`), dieselben Zeilen
        (`personTreffer`), derselbe Weg ins Gespräch (`direktOeffnen`). -->
   <div class="dk-chat-personen">
-    <div class="dk-chat-personen-feld">
+    <div v-if="!ohneFeld" class="dk-chat-personen-feld">
       <DkSymbol name="suchen" :groesse="16" />
       <input
         :id="feldId"
@@ -65,6 +65,8 @@ import DkSymbol from '../ui/DkSymbol.vue'
 defineProps({
   /** Eindeutige Kennung des Filterfelds (zwei Listen können im DOM stehen). */
   feldId: { type: String, default: 'chat-personen-filter' },
+  /** Ohne eigenes Filterfeld — wo die Seite bereits EINE Suche trägt. */
+  ohneFeld: { type: Boolean, default: false },
 })
 const emit = defineEmits(['geoeffnet'])
 

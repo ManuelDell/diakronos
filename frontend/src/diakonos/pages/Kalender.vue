@@ -1741,8 +1741,19 @@ defineExpose({
    ein Laptop mit 702 px (Maus, Desktop-Bau!) den Handy-Rahmen ohne Rand,
    obwohl er die Desktop-Karte zeigt. */
 .dk-app:not(.dk-app--handy) .kronos-page-content {
-  padding: var(--sp-4) var(--sp-5) var(--sp-5);
+  /* KOPF-REST (Manuel 01.12.): die Kalender-Kopfzeile schließt OHNE Abstand
+     an die Kopfleiste an — oben und seitlich bündig, dieselbe Fläche und
+     derselbe Innenrand wie die Leiste (ein durchgehender Kopf). Rand und Luft
+     trägt darunter nur noch der Kalender selbst. */
+  padding: 0 0 var(--sp-5);
   gap: var(--sp-4);
+}
+.dk-app:not(.dk-app--handy) .kronos-page-content > .kronos-kopf {
+  padding: 0 var(--sp-5);
+  background: var(--dk-surface);
+}
+.dk-app:not(.dk-app--handy) .kronos-page-content > .kronos-calendar-wrap {
+  padding: 0 var(--sp-5);
 }
 .kronos-calendar-wrap {
   flex: 1;

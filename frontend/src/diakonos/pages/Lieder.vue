@@ -5,11 +5,24 @@
     <DiensteReiter :reiter="LIEDER_REITER" :seite="currentPageName" aria-label="Bereiche von Lieder" />
     <!-- Header -->
     <DkPageHeader title="Lieder">
-      <template v-if="darfSchreiben" #actions>
+      <template #actions>
+      <!-- KOPF-REST (Manuel 01.12.): „Filter“ (nur Handy — am Desktop steht
+           die Filterzeile offen) steht in DERSELBEN Zeile wie die Aktionen,
+           nicht mehr allein darunter. OP-HANDY-13: das Blatt bleibt zu, bis
+           man es öffnet, damit die Treffer sichtbar bleiben. -->
+      <DkButton
+        variant="secondary"
+        class="ld-filter-knopf"
+        :aria-expanded="String(filterBlatt)"
+        @click="filterBlatt = !filterBlatt"
+        >
+        Filter<span v-if="aktiveFilterZahl" class="ld-filter-zahl">{{ aktiveFilterZahl }}</span>
+      </DkButton>
       <!-- LIED-IMP-1: der Import steht NEBEN der Hauptaktion, als zweiter
            (stiller) Knopf — genau ein Primärknopf je Ansicht. -->
-      <DkButton as="a" variant="secondary" href="#/lieder/import" data-test="ld-import">Importieren</DkButton>
+      <DkButton v-if="darfSchreiben" as="a" variant="secondary" href="#/lieder/import" data-test="ld-import">Importieren</DkButton>
       <DkButton
+        v-if="darfSchreiben"
         class="ld-neu"
         variant="primary"
         @click="neuesLied"
@@ -22,21 +35,6 @@
 
     <!-- Toolbar -->
     <div class="dk-toolbar ld-toolbar">
-      <div class="dk-toolbar-row">
-        <!-- OP-HANDY-13: Am Handy liegen die Filter in einem Blatt, damit die
-             Treffer nicht unter die Tastatur rutschen.
-             FIX-3: Der Knopf war ein Alt-Baustein (.dk-btn-sm, ~27 px) neben dem
-             Suchfeld (39 px). Jetzt DkButton „md“ — Höhe --control-h, also
-             dieselbe wie das Suchfeld (--filter-h). -->
-        <DkButton
-          variant="secondary"
-          class="ld-filter-knopf"
-          :aria-expanded="String(filterBlatt)"
-          @click="filterBlatt = !filterBlatt"
-        >
-          Filter<span v-if="aktiveFilterZahl" class="ld-filter-zahl">{{ aktiveFilterZahl }}</span>
-        </DkButton>
-      </div>
 
       <!-- DES-R21: Filter als EINE Zeile in fester Reihenfolge (Chips, dann
            drei Auswahlfelder mit Beschriftung davor). Vorher standen die drei

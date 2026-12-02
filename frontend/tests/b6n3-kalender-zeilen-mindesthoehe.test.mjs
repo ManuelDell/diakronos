@@ -233,7 +233,10 @@ const alleMindestens = (zeilen, mindest) =>
  * im Handy-Raster 102 px — beide nachgemessen. Weicht die Zeile nach oben ab,
  * hat jemand eine Untergrenze gesetzt, und das Raster schneidet Wochen ab.
  */
-const PLATZ_HOEHE = { breit: 125.03, handy: 102 }
+// KOPF-REST (Manuel 01.12.): die Kalender-Kopfzeile schließt ohne Abstand an
+// die Kopfleiste an — der Seitenrahmen oben/seitlich entfällt, das Raster
+// bekommt den Platz: 135,2 px je Woche (vorher 125,03), nachgemessen.
+const PLATZ_HOEHE = { breit: 135.2, handy: 102 }
 
 /** Alle sechs Wochenzeilen stehen auf der Höhe, die der Platz hergibt. */
 const zeilenAusPlatz = (m, soll) =>
