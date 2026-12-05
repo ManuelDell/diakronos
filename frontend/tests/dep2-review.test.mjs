@@ -129,7 +129,7 @@ test('Fortschritt: null-Serie lässt den Balken stehen und beendet nichts (Punkt
 // ── Punkt 3: Warnungen vollständig und ohne Dubletten ──────────────────────
 
 test('Fortschritt: Warnungen kommen aus dem Server-Stand, nicht aus der Seite (Punkt 3)', async () => {
-  const warnung = 'Grosser Kalender: Import kann laenger dauern.'
+  const warnung = 'Großer Kalender: Der Import kann länger dauern.'
   const s = baueKomponente({
     status: { configured: true, authorized: true },
     staende: [
@@ -152,7 +152,7 @@ test('Fortschritt: eine Warnung, die zwischen zwei Abfragen kam, bleibt im Endst
       { status: 'importing', calendar_name: 'Chor', imported: 1, warnings: [] },
       // Der Abschluss trägt die Warnliste des gesamten Laufs.
       { status: 'done', total_imported: 5, total_skipped: 1, calendars: [],
-        warnings: ['Grosser Kalender: Import kann laenger dauern.'] },
+        warnings: ['Großer Kalender: Der Import kann länger dauern.'] },
     ],
   })
   await s.mounted[0]()
@@ -160,7 +160,7 @@ test('Fortschritt: eine Warnung, die zwischen zwei Abfragen kam, bleibt im Endst
   await s.poll()
   assert.deepEqual(s.warnings.value, [])
   await s.poll()
-  assert.deepEqual(s.warnings.value, ['Grosser Kalender: Import kann laenger dauern.'])
+  assert.deepEqual(s.warnings.value, ['Großer Kalender: Der Import kann länger dauern.'])
   assert.equal(s.importing.value, false)
 })
 

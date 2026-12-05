@@ -511,7 +511,7 @@ def _import_events_from_google(google_calendar_id, frappe_calendar_name, access_
     for items in _google_pages("/calendars/" + quote(google_calendar_id, safe="") + "/events", access_token, params):
         if seen == 0 and len(items) == 250:
             melde({"status": "warning",
-                   "warning": "Grosser Kalender: Import kann laenger dauern."})
+                   "warning": "Großer Kalender: Der Import kann länger dauern."})
         for event in items:
             seen += 1
             if seen > MAX_EVENTS:

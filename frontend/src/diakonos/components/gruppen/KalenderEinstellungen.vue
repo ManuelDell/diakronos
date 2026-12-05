@@ -82,13 +82,6 @@
               :disabled="Boolean(busy)"
               @click="bearbeiten(k)"
             >Bearbeiten</DkButton>
-            <DkButton
-              class="ke-loeschen"
-              variant="ghost"
-              size="md"
-              :disabled="Boolean(busy)"
-              @click="entfernen(k)"
-            >Löschen</DkButton>
             <!-- DES-1 (Review 1): EIN Weg zum Aufklappen — der Knopf im Kopf
                  hängt am selben Handler wie vorher der Körperknopf
                  (`umschalten`). Der zweite Knopf im Körper ist entfallen.
@@ -221,6 +214,10 @@
       </form>
 
       <template #footer>
+        <!-- DMB-1e26ca39e9fa: „Löschen“ steht nicht mehr in der Zeile neben
+             „Bearbeiten“, sondern hier — ein Fehlklick in der Liste löscht
+             keinen Kalender mehr. -->
+        <DkButton class="ke-loeschen" variant="ghost" size="md" :disabled="bearbeitenSpeichert || Boolean(busy)" @click="loeschenAusBearbeiten">Kalender löschen</DkButton>
         <DkButton variant="secondary" size="md" :disabled="bearbeitenSpeichert" @click="bearbeitenSchliessen">Abbrechen</DkButton>
         <DkButton variant="primary" size="md" type="submit" form="ke-form-bearbeiten" :loading="bearbeitenSpeichert">
           Speichern
@@ -1051,6 +1048,14 @@ function bearbeiten(k) {
   bearbeitenFehler.farbe = ''
   bearbeitenOffen.value = true
   schutzBearbeiten.merken()
+}
+
+/** Aus dem Bearbeiten-Fenster löschen: Fenster zu, dann der bekannte Weg. */
+function loeschenAusBearbeiten() {
+  const k = bearbeitet.value
+  if (!k) return
+  bearbeitenOffen.value = false
+  entfernen(k)
 }
 
 function bearbeitenSchliessen() {

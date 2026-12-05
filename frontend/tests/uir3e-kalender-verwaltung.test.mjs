@@ -222,6 +222,17 @@ async function baustein(rel) {
 // R1 · Kein Aufblitzen, auch wenn der geteilte Stand schon gefüllt ist (MUSS 1)
 // ══════════════════════════════════════════════════════════════════════════
 
+// ANGEPASST (DMB-1e26ca39e9fa, Manuel 05.12.): „Löschen“ steht nicht mehr in
+// der Kalenderzeile, sondern im Bearbeiten-Fenster („Kalender löschen“). Der
+// Helfer öffnet das Fenster der Zeile und gibt dessen Löschen-Knopf zurück.
+async function loeschKnopf(wurzel) {
+  const auf = [...wurzel.querySelectorAll('button')].find((b) => /^\s*Bearbeiten\s*$/.test(b.textContent || ''))
+  if (!auf) return undefined
+  auf.click()
+  await new Promise((r) => setTimeout(r, 20))
+  return [...document.querySelectorAll('button')].filter((b) => /^\s*Kalender löschen\s*$/.test(b.textContent || '')).pop()
+}
+
 test('UI-R3e/R1: „Kein Kalender zu verwalten“ erscheint nicht, wenn der geteilte Stand schon da ist', async () => {
   // BEFUND (UI-R3c-Stand): `antwortDa` des geteilten Stands ist beim Wechsel
   // von der Kalenderseite bereits true, das LOKALE `verwaltung` der Seite aber
@@ -460,7 +471,7 @@ test('UI-R3e/R4: nach dem Löschen ist die Zeile weg, BEVOR der Toast erscheint'
   // Marke `data-kalender` am Kartenkörper — gesucht wird in der ganzen Karte
   // (`.dk-ui-card`), nicht mehr im Körper allein.
   const karte = host.querySelector('[data-kalender="Proben"]').closest('.dk-ui-card')
-  const loeschen = [...karte.querySelectorAll('button')].find((b) => /^Löschen$/.test(b.textContent || ''))
+  const loeschen = await loeschKnopf(karte)
   assert.ok(loeschen, 'Vorbedingung: der Löschen-Knopf fehlt')
   loeschen.click()
   await warte(20)
@@ -472,9 +483,10 @@ test('UI-R3e/R4: nach dem Löschen ist die Zeile weg, BEVOR der Toast erscheint'
     'der Toast meldet das Löschen, während die Liste noch den alten Stand zeigt')
   assert.ok(host.querySelector('[data-kalender="Proben"]'), 'Vorbedingung: die Zeile sollte noch dastehen')
   const knopfJetzt = [...host.querySelector('[data-kalender="Proben"]').closest('.dk-ui-card').querySelectorAll('button')]
-    .find((b) => /^Löschen$/.test(b.textContent || ''))
+    .find((b) => /^Bearbeiten$/.test(b.textContent || ''))
+  // ANGEPASST (DMB-1e26ca39e9fa): der Weg zum Löschen führt über „Bearbeiten“.
   assert.equal(knopfJetzt.disabled, true,
-    'der Löschen-Knopf der gelöschten Zeile bleibt aktiv, während auf die frischen Daten gewartet wird')
+    '„Bearbeiten“ (der Weg zum Löschen) der gelöschten Zeile bleibt aktiv, während auf die frischen Daten gewartet wird')
 
   tor.oeffnen(frisch)
   await warte(60)

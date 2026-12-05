@@ -330,6 +330,17 @@ async function seiteMitSchleusen({ erste = mitRecht('Chor', { titel: 'Chorproben
 // L1 · Das ältere Promise wartet auf die jüngste Antwort (MUSS 1a)
 // ══════════════════════════════════════════════════════════════════════════
 
+// ANGEPASST (DMB-1e26ca39e9fa, Manuel 05.12.): „Löschen“ steht nicht mehr in
+// der Kalenderzeile, sondern im Bearbeiten-Fenster („Kalender löschen“). Der
+// Helfer öffnet das Fenster der Zeile und gibt dessen Löschen-Knopf zurück.
+async function loeschKnopf(wurzel) {
+  const auf = [...wurzel.querySelectorAll('button')].find((b) => /^\s*Bearbeiten\s*$/.test(b.textContent || ''))
+  if (!auf) return undefined
+  auf.click()
+  await new Promise((r) => setTimeout(r, 20))
+  return [...document.querySelectorAll('button')].filter((b) => /^\s*Kalender löschen\s*$/.test(b.textContent || '')).pop()
+}
+
 test('UI-R3i/L1: das Promise der älteren Nachladung ist 30 ms nach ihrer Antwort noch offen — erst die jüngste Antwort löst es auf', async () => {
   const { host, app, seite, spaet } = await seiteMitSchleusen()
 
@@ -455,8 +466,7 @@ test('UI-R3i/L4: „Löschen“ in der echten Fläche — Toast und „Rückgän
   // „Löschen“ der Zeile „Chorproben“ — das Löschen selbst antwortet sofort, die
   // Liste lädt über `nachladen` der SEITE nach (die Fläche wartet darauf).
   ueberschreibungen = { ...ueberschreibungen, 'delete_kalender$': { success: true } }
-  const zeile = [...host.querySelectorAll('[data-kalender="Chor"] button')]
-    .find((b) => /^\s*Löschen\s*$/.test(b.textContent || ''))
+  const zeile = await loeschKnopf(host.querySelector('[data-kalender="Chor"]'))
   assert.ok(zeile, 'Vorbedingung: der Löschen-Knopf der Zeile „Chorproben“ fehlt')
   zeile.click()
   await warte(20)

@@ -245,6 +245,17 @@ async function baustein(rel) {
 // R1 · Verwaltungsseite lädt beim Mount FRISCH (MUSS 1a)
 // ══════════════════════════════════════════════════════════════════════════
 
+// ANGEPASST (DMB-1e26ca39e9fa, Manuel 05.12.): „Löschen“ steht nicht mehr in
+// der Kalenderzeile, sondern im Bearbeiten-Fenster („Kalender löschen“). Der
+// Helfer öffnet das Fenster der Zeile und gibt dessen Löschen-Knopf zurück.
+async function loeschKnopf(wurzel) {
+  const auf = [...wurzel.querySelectorAll('button')].find((b) => /^\s*Bearbeiten\s*$/.test(b.textContent || ''))
+  if (!auf) return undefined
+  auf.click()
+  await new Promise((r) => setTimeout(r, 20))
+  return [...document.querySelectorAll('button')].filter((b) => /^\s*Kalender löschen\s*$/.test(b.textContent || '')).pop()
+}
+
 test('UI-R3f/R1: geteilter Stand „Alt“, Server „Neu“ — die Verwaltungsseite holt EINMAL frisch und zeigt „Neu“', async () => {
   // BEFUND (UI-R3e-Stand): `laden()` ohne `frisch` gibt bei `antwortDa` sofort
   // den GETEILTEN Stand zurück — die Seite zeigt die alte Liste (gelöschte
@@ -446,7 +457,7 @@ test('UI-R3f/R4: Google-Kalender löschen — der Toast „gelöscht“ kommt er
   assert.ok(host.querySelector('[data-kalender="Google"]'), 'Vorbedingung: die Zeile „Google-Import“ fehlt')
 
   const karte = host.querySelector('[data-kalender="Google"]')
-  const loeschen = [...karte.querySelectorAll('button')].find((b) => /^Löschen$/.test(b.textContent || ''))
+  const loeschen = await loeschKnopf(karte)
   assert.ok(loeschen, 'Vorbedingung: der Löschen-Knopf fehlt')
   loeschen.click()
   await warte(20)

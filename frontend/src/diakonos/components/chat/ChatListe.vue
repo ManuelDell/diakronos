@@ -344,7 +344,7 @@ function vorschau(zeile) {
 /* Das Rundensymbol sitzt in der Avatar-Fläche, ohne Bild — Strichzeichnung. */
 .dk-chat-av--runde { color: var(--muted); }
 .dk-chat-filter { margin: var(--sp-2) 0 var(--sp-3); }
-.dk-chat-filter-leer { margin: var(--sp-4) 0; color: var(--muted); font-size: var(--fs-14); }
+.dk-chat-filter-leer { margin: var(--sp-4) 0; padding-inline: var(--sp-4); color: var(--muted); font-size: var(--fs-14); }
 .dk-chat-abschnitt-titel {
   margin: 0;
   padding: var(--sp-3) var(--sp-4) var(--sp-1);

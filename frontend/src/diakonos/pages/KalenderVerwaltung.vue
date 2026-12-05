@@ -520,5 +520,8 @@ onMounted(() => {
 </script>
 
 <style scoped>
-.kv-seite { display: flex; flex-direction: column; gap: var(--sp-4); }
+/* DMB-98b27939777e: alle Adressen unter #/kalender tragen den scrollfreien
+   Kalender-Rahmen (`.dk-content--kronos`, overflow hidden) — die Seite muss
+   deshalb selbst rollen, sonst ist bei offenen Freigaben unten Schluss. */
+.kv-seite { display: flex; flex-direction: column; gap: var(--sp-4); flex: 1 1 auto; min-height: 0; overflow-y: auto; }
 </style>

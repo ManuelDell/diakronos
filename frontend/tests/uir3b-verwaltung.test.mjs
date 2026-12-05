@@ -261,6 +261,18 @@ function knopf(wurzel, muster) {
   return [...wurzel.querySelectorAll('button')].find((b) => new RegExp(muster).test(b.textContent || ''))
 }
 
+
+// ANGEPASST (DMB-1e26ca39e9fa, Manuel 05.12.): „Löschen“ steht nicht mehr in
+// der Kalenderzeile, sondern im Bearbeiten-Fenster („Kalender löschen“). Der
+// Helfer öffnet das Fenster der Zeile und gibt dessen Löschen-Knopf zurück.
+async function loeschKnopf(wurzel) {
+  const auf = [...wurzel.querySelectorAll('button')].find((b) => /^\s*Bearbeiten\s*$/.test(b.textContent || ''))
+  if (!auf) return undefined
+  auf.click()
+  await new Promise((r) => setTimeout(r, 20))
+  return [...document.querySelectorAll('button')].filter((b) => /^\s*Kalender löschen\s*$/.test(b.textContent || '')).pop()
+}
+
 /** Dialog nach Titel (Vue teleportiert in den `<body>`).
  *
  * UI-R3d: die JÜNGSTE Fundstelle — ein Dialog eines früheren Tests kann im
@@ -355,7 +367,7 @@ test('UI-R3b/M2: nur die Farbe ändern sendet den unveränderten Titel mit', asy
 // ── M3/M4/M5: Löschen ─────────────────────────────────────────────────────
 test('UI-R3b/M3: Löschen läuft sofort, sendet bestaetigt:1 und meldet sich am Stapel an', async () => {
   const { host, ereignisse } = await flaecheMounten()
-  const loeschen = knopf(host, '^Löschen$')
+  const loeschen = (await loeschKnopf(host))
   assert.ok(loeschen, 'Vorbedingung: „Löschen“ fehlt an der Kalenderzeile')
   loeschen.click()
   await warte(30)
@@ -381,7 +393,7 @@ test('UI-R3b/M3: Löschen läuft sofort, sendet bestaetigt:1 und meldet sich am 
 
 test('UI-R3b/M3: „Rückgängig“ legt den Kalender mit seinen Angaben neu an', async () => {
   const { host } = await flaecheMounten({ verwaltung: { kalender: [kalender({ selbstverwaltet: true })] } })
-  knopf(host, '^Löschen$').click()
+  ;(await loeschKnopf(host)).click()
   await warte(30)
   const meldung = [...document.querySelectorAll('.diakonos-toast--undo')]
     .find((t) => /Kalender „Proben“ gelöscht/.test(t.textContent || ''))
@@ -412,7 +424,7 @@ test('UI-R3b/M3: „Rückgängig“ legt den Kalender mit seinen Angaben neu an'
 test('UI-R3d/M9: „Rückgängig“ stellt die Zuordnung einer UNTERGRUPPE wieder her', async () => {
   const zeile = kalender({ name: 'Kinderchor-Proben', titel: 'Kinderchor-Proben', gruppe: 'G-Chor', untergruppe: 'U-Kinder', standard_gruppe_lesen: false })
   const { host } = await flaecheMounten({ verwaltung: { kalender: [zeile] } })
-  knopf(host, '^Löschen$').click()
+  ;(await loeschKnopf(host)).click()
   await warte(30)
   const meldung = [...document.querySelectorAll('.diakonos-toast--undo')]
     .find((t) => /Kinderchor-Proben/.test(t.textContent || ''))
@@ -467,7 +479,7 @@ test('UI-R3d/M10: ein Kalender MIT Freigaben bekommt die Rückfrage statt „Rü
     },
     dialoge: true,
   })
-  knopf(host, '^Löschen$').click()
+  ;(await loeschKnopf(host)).click()
   await warte(30)
 
   // Kein sofortiges Löschen: erst die Rückfrage (diese Dinge kämen nicht zurück).
@@ -520,7 +532,7 @@ test('UI-R3d/M10: die Fläche fragt bei Freigaben nach (Klick-Test, nicht Quellt
     },
     dialoge: true,
   })
-  knopf(host, '^Löschen$').click()
+  ;(await loeschKnopf(host)).click()
   await warte(30)
   assert.ok(dialog('Kalender löschen'), 'die Rückfrage fehlt trotz Freigaben/Sichtbarkeit')
   assert.equal(mit('delete_kalender$').length, 0, 'ohne Bestätigung wurde gelöscht')
@@ -532,7 +544,7 @@ test('UI-R3d/M11: nach dem Rückgängig holt auch die Seite ihre Daten neu', asy
   const vorher = mit('get_kalender_verwaltung$').length
   assert.ok(vorher >= 1, 'Vorbedingung: die Seite hat die Verwaltung nicht geladen')
 
-  knopf(host, '^Löschen$').click()
+  ;(await loeschKnopf(host)).click()
   await warte(60)
   const nachLoeschen = mit('get_kalender_verwaltung$').length
   assert.ok(nachLoeschen > vorher, 'die Seite lädt nach dem Löschen nicht nach')
@@ -568,7 +580,7 @@ test('UI-R3b/M4: ein Google-Import-Kalender fragt VOR dem Löschen nach', async 
     verwaltung: { kalender: [kalender({ calender_details: '{"quelle":"google"}' })], anlegen_gruppen: ['G-Chor'] },
     dialoge: true,
   })
-  knopf(host, '^Löschen$').click()
+  ;(await loeschKnopf(host)).click()
   await warte(30)
 
   assert.equal(mit('delete_kalender$').length, 0,
@@ -590,7 +602,7 @@ test('UI-R3b/M4: „Abbrechen“ in der Rückfrage löscht NICHTS', async () => 
     verwaltung: { kalender: [kalender({ calender_details: '{"quelle":"google"}' })], anlegen_gruppen: ['G-Chor'] },
     dialoge: true,
   })
-  knopf(host, '^Löschen$').click()
+  ;(await loeschKnopf(host)).click()
   await warte(30)
   const frage = dialog('Kalender löschen')
   assert.ok(frage, 'Vorbedingung: die Rückfrage fehlt')
@@ -619,7 +631,7 @@ test('UI-R3b/M5: 403 beim Ändern zeigt den Satz des Servers im Dialog', async (
 test('UI-R3b/M5: 403 beim Löschen nennt die Berechtigung statt eines Codes', async () => {
   const { host } = await flaecheMounten()
   ueberschreibungen['delete_kalender$'] = Object.assign(new Error('HTTP 403'), { status: 403 })
-  knopf(host, '^Löschen$').click()
+  ;(await loeschKnopf(host)).click()
   await warte(30)
 
   const meldung = [...document.querySelectorAll('.diakonos-toast--error')]
@@ -683,7 +695,7 @@ test('UI-R3b/M7: die Gruppenseite behält ihren eigenen Anlege-Knopf', async () 
     'auf der Gruppenseite fehlt der Hinweis der Fläche')
   // … und Bearbeiten/Löschen bekommt sie durch dieselbe Fläche.
   assert.ok(knopf(host, '^Bearbeiten$'), 'die Gruppenseite bekommt kein „Bearbeiten“')
-  assert.ok(knopf(host, '^Löschen$'), 'die Gruppenseite bekommt kein „Löschen“')
+  assert.ok((await loeschKnopf(host)), 'die Gruppenseite bekommt kein „Löschen“')
 })
 
 test('UI-R3b/M8: der Leerzustand im Modus alleKalender spricht nicht von „dieser Gruppe“', async () => {

@@ -306,12 +306,14 @@ onMounted(() => {
 .ldg-tabs {
   display: flex; gap: var(--sp-1); border-bottom: 1px solid var(--line);
   padding-bottom: var(--sp-3);
+  /* DMB-26fcaa868de1: die Reiter klebten an der Kopfkarte. */
+  margin-top: var(--sp-4);
   margin-bottom: var(--sp-4);
 }
 .ldg-tab {
   font-size: var(--fs-sm); padding: var(--sp-2) var(--sp-3); border-radius: var(--radius);
   border: 1px solid var(--line); background: var(--surface-2);
-  color: var(--muted); cursor: pointer;
+  color: var(--muted); cursor: pointer; white-space: nowrap;
   transition: background var(--fast) var(--ease), color var(--fast) var(--ease), border-color var(--fast) var(--ease);
 }
 .ldg-tab:hover { border-color: var(--primary); color: var(--text); }

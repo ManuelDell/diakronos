@@ -154,7 +154,7 @@ def test_worker_traegt_die_vollstaendige_warnliste(configured, patched_db, monke
     monkeypatch.setattr(g, "_ensure_kalender", lambda name, color, db: "Chor")
     monkeypatch.setattr(g, "_import_events_from_google",
                         lambda *a, **kw: (kw["pub"]({"status": "warning",
-                                                     "warning": "Grosser Kalender: Import kann laenger dauern."}) or (3, 1)))
+                                                     "warning": "Großer Kalender: Der Import kann länger dauern."}) or (3, 1)))
 
     g._do_import([{"google_id": "id", "google_name": "Chor", "create_new": True,
                    "target_kalender": "", "color": "#4285F4", "time_filter": "all"}], "Administrator")
@@ -163,6 +163,6 @@ def test_worker_traegt_die_vollstaendige_warnliste(configured, patched_db, monke
     abschluss = gemeldet[-1]
     assert abschluss["status"] == "done"
     # Die Warnung des Zwischenstands steht auch im Abschluss.
-    assert abschluss["warnings"] == ["Grosser Kalender: Import kann laenger dauern."]
+    assert abschluss["warnings"] == ["Großer Kalender: Der Import kann länger dauern."]
     # Jeder Stand traegt die Liste — auch die ohne eigene Warnung.
     assert all("warnings" in stand for stand in gemeldet)
