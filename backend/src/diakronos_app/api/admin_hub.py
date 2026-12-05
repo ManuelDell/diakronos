@@ -528,10 +528,9 @@ def _anmeldung_zu_mitglied(
             treffer = _dubletten_treffer(email)
             if treffer:
                 throw(
-                    "Es gibt bereits ein Mitglied mit dieser E-Mail-Adresse "
-                    f"({', '.join(treffer)}). Bitte pruefen: bestehendes Mitglied "
-                    "bearbeiten oder die Anmeldung mit ausdruecklicher Bestaetigung "
-                    "trotzdem annehmen.",
+                    "Es gibt bereits eine Person mit dieser E-Mail-Adresse "
+                    f"({', '.join(treffer)}). Jede Person braucht eine eigene "
+                    "Adresse — bitte zuerst dort die Adresse korrigieren.",
                     ValidationError,
                 )
 
@@ -686,12 +685,18 @@ def genehmige_anmeldung(anmeldung_id, dublette_bestaetigt=0, status=None, gruppe
             )
 
     doc = get_doc("Anmeldung", anmeldung_id)
-    doc.status = "Bestätigt"
+    # REG-FIX1: Eine ausdruecklich abgelehnte Anfrage wird nicht durch einen
+    # Fehlklick doch noch aufgenommen — der Server prueft den bisherigen Stand.
+    if doc.status == "Abgelehnt":
+        throw(
+            "Diese Anfrage wurde abgelehnt und kann nicht mehr aufgenommen "
+            "werden. Die Person kann sich neu anmelden.",
+            ValidationError,
+        )
     # Bestaetigung nur durchreichen, wenn sie gesetzt wurde (sonst wuerde das
     # Attribut die Semantik des Hooks veraendern).
     if _als_wahr(dublette_bestaetigt):
         doc.dublette_bestaetigt = 1
-    _update_doc("Anmeldung", anmeldung_id, {"status": "Bestätigt"})
 
     # B4: Warnungen aus der Mitgliedsanlage (z.B. nicht zuweisbare Gruppe)
     # werden durchgereicht, damit die freigebende Person sie sieht.
@@ -702,6 +707,11 @@ def genehmige_anmeldung(anmeldung_id, dublette_bestaetigt=0, status=None, gruppe
         )
         doc.mitglied = mitglied_name
         doc.verarbeitet = 1
+    # REG-FIX1: „Bestätigt“ erst NACH der Mitgliedsanlage schreiben. Vorher
+    # blieb eine Anfrage, deren Aufnahme abgelehnt wurde (E-Mail schon
+    # vergeben), als „aufgenommen“ ohne Mitglied stehen.
+    doc.status = "Bestätigt"
+    _update_doc("Anmeldung", anmeldung_id, {"status": "Bestätigt"})
 
     return {"success": True, "mitglied": doc.mitglied, "warnungen": warnungen}
 

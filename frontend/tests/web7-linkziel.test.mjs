@@ -179,3 +179,13 @@ test('WEB-7 · Meldung nur im Zweig ohne Weiterleitung, kein Token in der Konsol
       `${datei}: keine Konsolenausgaben (der Token steht in der Adresse)`)
   }
 })
+
+// ── REG-FIX1: der Server liefert bei „abgelaufen/voll/noch nicht gültig“ KEINEN
+// Token mit — die Erklärung muss trotzdem erscheinen, statt stumm umzuleiten.
+test('REG-FIX1: zeitliche Grenze ohne Token → keine Weiterleitung', () => {
+  for (const grund of ['abgelaufen', 'voll', 'ab_gleich', 'rate_limit', 'serverfehler']) {
+    assert.equal(brauchtWeiterleitung({ grund, tokenFehlt: true }), false, grund)
+  }
+  assert.equal(brauchtWeiterleitung({ grund: 'unbekannt', tokenFehlt: true }), true)
+  assert.equal(brauchtWeiterleitung({ grund: '', tokenFehlt: true }), true)
+})

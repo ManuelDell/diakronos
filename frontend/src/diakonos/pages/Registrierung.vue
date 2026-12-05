@@ -516,7 +516,7 @@
           wird als Person angelegt ({{ aufnehmenFuer.email || 'ohne E-Mail' }}).
           Wähle Status und Gruppe.
         </p>
-        <DkHint v-if="aufnehmenFuer.dublette" variant="err">
+        <DkHint v-if="aufnehmenFuer.dublette && !aufnehmenFehler" variant="err">
           Es gibt bereits eine Person mit dieser E-Mail-Adresse. Jede Person
           braucht eine eigene Adresse — bitte zuerst die vorhandene Person
           öffnen und dort die Adresse korrigieren.

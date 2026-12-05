@@ -362,7 +362,7 @@ async function absenden() {
                 // dieses Feld entstuende kein gueltiger Nachweis.
                 dsgvo: form.dsgvo,
                 // N-1: die Fassung, die der Person angezeigt wurde.
-                dsgvo_fassung: texte.einwilligung_fassung ?? '',
+                dsgvo_fassung: texte.value.einwilligung_fassung ?? '',
             }),
         })
         // `heileOderMelde` führt die Anfrage selbst aus und wiederholt sie nur

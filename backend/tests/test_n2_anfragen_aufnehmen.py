@@ -216,3 +216,48 @@ def test_anmeldeformulare_liefern_feldanzahl(client, seed_mitglieder, rollen, se
     formular = next(f for f in r.json()["message"]["formulare"] if f["name"] == "F-1")
     assert formular.get("felder_anzahl") == 3
 
+
+
+# ── REG-FIX1: Stand der Anfrage beim Aufnehmen ─────────────────────────────
+
+
+def test_abgelehnte_anfrage_wird_nicht_aufgenommen(client, seed_mitglieder, rollen, sess):
+    """Eine abgelehnte Anfrage laesst sich nicht per Fehlklick doch aufnehmen."""
+    from diakronos_app.models.diakonos import Anmeldung
+
+    _anmeldung(sess, "A-ABG1", email="abg1@example.org")
+    r = client.post(
+        "/api/method/admin_hub.lehne_anmeldung_ab", json={"anmeldung_id": "A-ABG1"}
+    )
+    assert r.status_code == 200, r.text
+    r = client.post(
+        "/api/method/admin_hub.genehmige_anmeldung", json={"anmeldung_id": "A-ABG1"}
+    )
+    assert r.status_code >= 400, r.text
+    assert "abgelehnt" in r.text
+    sess.expire_all()
+    a = sess.get(Anmeldung, "A-ABG1")
+    assert a.status == "Abgelehnt"
+    assert not a.mitglied
+
+
+def test_abgewiesene_aufnahme_laesst_anfrage_offen(client, seed_mitglieder, rollen, sess):
+    """Scheitert die Aufnahme an einer vergebenen E-Mail, bleibt die Anfrage
+    offen — vorher stand sie als „Bestätigt“ ohne Mitglied da."""
+    from diakronos_app.models.diakonos import Anmeldung
+
+    _anmeldung(sess, "A-DUB1", email="dub1@example.org")
+    _anmeldung(sess, "A-DUB2", email="dub1@example.org")
+    r = client.post(
+        "/api/method/admin_hub.genehmige_anmeldung", json={"anmeldung_id": "A-DUB1"}
+    )
+    assert r.status_code == 200, r.text
+    r = client.post(
+        "/api/method/admin_hub.genehmige_anmeldung", json={"anmeldung_id": "A-DUB2"}
+    )
+    assert r.status_code >= 400, r.text
+    assert "ausdruecklicher" not in r.text
+    sess.expire_all()
+    a = sess.get(Anmeldung, "A-DUB2")
+    assert a.status == "Anmeldeanfrage"
+    assert not a.verarbeitet and not a.mitglied

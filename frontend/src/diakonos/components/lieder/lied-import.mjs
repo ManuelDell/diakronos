@@ -4,7 +4,7 @@
  * Kein Vue, kein DOM. Die Seite `pages/LiedImport.vue` wählt Dateien (einzeln
  * oder einen ganzen Ordner), diese Datei entscheidet, welche gelesen werden,
  * wandelt Bytes in Text und schneidet Stapel. Was ein Lied ist, entscheidet
- * der Server (`diakronos.psalmos.api.liedimport`).
+ * der Server (Endpunkte siehe unten).
  */
 
 export const IMPORT_VORSCHAU = 'diakronos.psalmos.api.liedimport.import_lieder_vorschau'

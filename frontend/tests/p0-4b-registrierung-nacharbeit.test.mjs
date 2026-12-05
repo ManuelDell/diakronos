@@ -70,8 +70,13 @@ for (const rel of ['registrierung/components/DkAnmeldeformular.vue', 'gast/App.v
   // N12b (W2a): UND die angezeigte Fassung. Ohne sie nimmt der Server den
   // Rueckwaerts-Pfad und belegt die AKTUELLE statt der angezeigten Fassung —
   // der Nachweis waere dann nicht mehr Art. 7 DSGVO (angezeigt = bestaetigt).
-  assert.match(skript, /dsgvo_fassung:\s*texte\.einwilligung_fassung/,
-    rel + ': die angezeigte Fassung wird mitgesendet')
+  // ANGEPASST (REG-FIX1): Ist `texte` ein `computed`, braucht der Zugriff
+  // `.value` — ohne ging stets die leere Fassung an den Server (im Browser
+  // nachgewiesen), obwohl dieser Test grün war.
+  const fassung = /const texte\s*=\s*computed\(/.test(skript)
+    ? /dsgvo_fassung:\s*texte\.value\.einwilligung_fassung/
+    : /dsgvo_fassung:\s*texte\.einwilligung_fassung/
+  assert.match(skript, fassung, rel + ': die angezeigte Fassung wird mitgesendet')
 }
 
 console.log('P0-4b Frontend: Rollen kommen vom Server, bestehende Werte bleiben '

@@ -61,10 +61,13 @@ export function istToterLink(grund) {
  * @returns {boolean}
  */
 export function brauchtWeiterleitung({ grund = '', tokenFehlt = false } = {}) {
+    // REG-FIX1: Der Server trägt den Token NUR bei gültigem Link ein — bei
+    // „abgelaufen“, „voll“, „noch nicht gültig“ oder der Bremse ist er leer,
+    // obwohl die Person eine Erklärung braucht. Deshalb entscheidet zuerst die
+    // Einstufung des Servers; der fehlende Token zählt nur ohne Einstufung.
+    if (grund) return istToterLink(grund)
     // Ohne Token gibt es nichts anzuzeigen und keine Erklärung (U1).
-    if (tokenFehlt) return true
-    if (!grund) return false
-    return istToterLink(grund)
+    return tokenFehlt
 }
 
 /**
