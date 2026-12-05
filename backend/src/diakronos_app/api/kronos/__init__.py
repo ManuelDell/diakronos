@@ -41,6 +41,7 @@ from diakronos_app.api.kronos import ressource_api  # noqa: F401 — P4c1: Resso
 from diakronos_app.api.kronos import kalender  # noqa: F401 — P4c1: Anmelde-Kalender
 # P2-5: Kalenderverwaltung (anlegen/aendern/loeschen, Rechte, Moderatoren).
 from diakronos_app.api.kronos import kalender_verwaltung  # noqa: F401
+from diakronos_app.api.kronos import kalender_termine  # noqa: F401 — KAL-TERMINE: Termine im Stapel
 # P4c3: Ablaufplan + Kanban (Original: diakronos.kronos.api.{ablaufplan_api,kanban_api}).
 from diakronos_app.api.kronos import ablaufplan_api  # noqa: F401
 from diakronos_app.api.kronos import kanban_api  # noqa: F401

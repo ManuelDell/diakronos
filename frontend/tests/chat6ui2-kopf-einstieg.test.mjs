@@ -594,7 +594,10 @@ test('CHAT-6-UI-2/C (MUSS 1): nur Chat-Recht → keine Kalender-Werkzeuge, Ansic
   // Chat-Recht ja. Vorher hing `pruefTafel` an `!zeigeChat && canModerate` —
   // hier war es also `false`, und der Kopf zeigte Kalender-Auswahl, „Heute“,
   // ‹ › und Monat/Woche/Liste als UMSCHALTER (tote Knöpfe).
+  // ANGEPASST (DMB-47d03679fd12): die Meldungen stehen unter `#/meldungen` —
+  // dort gibt es den Kalender-Kopf gar nicht mehr (auch keine Ansichts-Links).
   const s = await moderationMontieren({
+    hash: '#/meldungen',
     server: {
       get_session_info: () => ({ can_moderate: false, chat_moderieren: true }),
       meldungen_liste: ({ stand }) => (stand === 'offen'
@@ -609,13 +612,7 @@ test('CHAT-6-UI-2/C (MUSS 1): nur Chat-Recht → keine Kalender-Werkzeuge, Ansic
   }
   assert.equal(knopfMit(s.host, /^Heute$/), undefined, '„Heute“ fehlt (auch mit aria-label)')
   // „Monat/Woche/Liste“ sind LINKS zurück in den Kalender — keine Umschalter.
-  const reiter = reiterIds(s.host)
-  for (const id of ['monat', 'woche', 'liste']) {
-    const punkt = reiter.find((r) => r.id === id)
-    assert.ok(punkt, `„${id}“ steht in der Leiste`)
-    assert.equal(punkt.tag, 'A', `„${id}“ ist ein Link, kein toter Umschalter`)
-    assert.equal(punkt.href, `#/kalender?ansicht=${id}`, `„${id}“ führt in den Kalender`)
-  }
+  assert.deepEqual(reiterIds(s.host), [], 'kein Kalender-Reiter auf der Seite der Meldungen')
   // Und der Chat steht da (die Seite ist offen, kein „Zugriff verweigert“).
   assert.equal(s.host.querySelector('.mod-zustand--verweigert'), null)
   assert.ok(s.host.querySelector('.dk-mpanel'), 'die Meldungen stehen da')
@@ -645,7 +642,7 @@ test('CHAT-6-UI-2/D (SOLL 1): der Chat steht genau EINMAL — kein zweiter, tote
 
   // Verhalten: mit Termine-Recht und gewähltem Chat-Reiter steht die Liste EINMAL.
   const s = await moderationMontieren({
-    hash: '#/kalender/pruefen?reiter=chat',
+    hash: '#/meldungen',
     server: { meldungen_liste: () => ({ meldungen: [meldungForm()], offen: 1 }) },
   })
   assert.equal(s.host.querySelectorAll('.dk-mpanel').length, 1, 'eine Liste, kein Duplikat')
@@ -667,14 +664,16 @@ test('CHAT-6-UI-2/D (SOLL 2): „‹ Termine“ am Handy nur mit Kalender-Recht'
     'ohne Kalender-Recht kein „‹ Termine“: ' + rueckwege().join(' | '))
   ohne.abbaum()
 
-  // Mit beiden Rechten und gewähltem Chat-Reiter: der Rückweg steht da.
+  // ANGEPASST (DMB-47d03679fd12): die Meldungen stehen nicht mehr am Kalender —
+  // auch mit beiden Rechten gibt es dort keinen Rückweg „‹ Termine“ (der Weg
+  // zurück ist der Pfeil der Kopfleiste zu den Nachrichten).
   const mit = await moderationMontieren({
     handy: true,
-    hash: '#/kalender/pruefen?reiter=chat',
+    hash: '#/meldungen',
     server: { meldungen_liste: () => ({ meldungen: [meldungForm()], offen: 1 }) },
   })
-  assert.ok(texte(mit.host, '.dk-moderation-mobile-back').includes('Termine'),
-    'mit Kalender-Recht führt „‹ Termine“ zurück')
+  assert.ok(!texte(mit.host, '.dk-moderation-mobile-back').includes('Termine'),
+    'auf der Seite der Meldungen steht kein „‹ Termine“')
   mit.abbaum()
 })
 
@@ -729,7 +728,7 @@ test('CHAT-6-UI-2/E (SOLL 3): ein 403 ist KEIN Fehler — Moderator sieht seine 
 
 test('CHAT-6-UI-2/F (SOLL 4): erledigt/verworfen werden genau EINMAL geholt, auch bei leerer Liste', async () => {
   const s = await moderationMontieren({
-    hash: '#/kalender/pruefen?reiter=chat',
+    hash: '#/meldungen',
     server: {
       meldungen_liste: ({ stand }) => (stand === 'offen'
         ? { meldungen: [meldungForm()], offen: 1 }
@@ -767,7 +766,7 @@ test('CHAT-6-UI-2/F (SOLL 4): erledigt/verworfen werden genau EINMAL geholt, auc
 
 test('CHAT-6-UI-2/F (SOLL 5): ein 403 bei erledigt/verworfen nimmt das Chat-Recht NICHT weg', async () => {
   const s = await moderationMontieren({
-    hash: '#/kalender/pruefen?reiter=chat',
+    hash: '#/meldungen',
     server: {
       meldungen_liste: ({ stand }) => {
         if (stand === 'offen') return { meldungen: [meldungForm()], offen: 1 }
@@ -783,7 +782,6 @@ test('CHAT-6-UI-2/F (SOLL 5): ein 403 bei erledigt/verworfen nimmt das Chat-Rech
 
   // Die Liste steht weiterhin — der Reiter ist nicht verschwunden.
   assert.ok(s.host.querySelector('.dk-mpanel'), 'die Meldungsliste bleibt')
-  assert.ok(s.host.querySelector('[data-reiter="chat"]'), 'der Reiter „Chat“ bleibt')
   assert.doesNotMatch(s.host.textContent, /Zugriff verweigert/,
     'ein 403 im zweiten Abschnitt sperrt die Seite nicht')
   // Der Hinweis steht im Abschnitt (role="alert" der Liste).
@@ -822,5 +820,29 @@ test('CHAT-6-UI-3/D (MUSS 1): ein Netzfehler schreibt NICHTS in den Merker', asy
   })
   assert.equal(s.merker.useChatPruefRecht().recht.value, null,
     'kein „nein“ aus einem Fehler — der Merker bleibt unentschieden')
+  s.abbaum()
+})
+
+// ── DMB-47d03679fd12 (Manuel 05.12.): die Meldungen stehen bei den Nachrichten ─
+test('DMB-47d0: die alte Adresse des Reiters „Chat“ führt auf #/meldungen', async () => {
+  const s = await moderationMontieren({
+    hash: '#/kalender/pruefen?reiter=chat',
+    server: { meldungen_liste: () => ({ meldungen: [], offen: 0 }) },
+  })
+  await warte(30)
+  assert.equal(dom.window.location.hash, '#/meldungen',
+    'wer die alte Adresse aufruft, landet auf der Seite der Meldungen')
+  s.abbaum()
+})
+
+test('DMB-47d0: nur Chat-Recht am Kalender → Wechsel auf #/meldungen statt Sperrseite', async () => {
+  const s = await moderationMontieren({
+    server: {
+      get_session_info: () => ({ can_moderate: false, chat_moderieren: true }),
+      meldungen_liste: () => ({ meldungen: [], offen: 0 }),
+    },
+  })
+  await warte(30)
+  assert.equal(dom.window.location.hash, '#/meldungen')
   s.abbaum()
 })

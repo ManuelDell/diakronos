@@ -64,6 +64,14 @@
 
   <!-- Tafel „Zu prüfen“ (UX3a: der vierte Reiter des Kalenders) -->
   <div v-else class="dk-screen dk-screen-wide dk-moderation dk-screen-enter">
+    <!-- DMB-47d03679fd12: Die gemeldeten Nachrichten stehen unter `#/meldungen`
+         mit dem normalen Seitenkopf (Titel in der Kopfleiste, ← zu den
+         Nachrichten) — NICHT mehr am Kalender-Kopf. -->
+    <DkPageHeader
+      v-if="chatSeite"
+      title="Gemeldete Nachrichten"
+      :krumen="[{ text: 'Nachrichten', href: '#/nachrichten' }, { text: 'Gemeldete Nachrichten' }]"
+    />
     <!-- UX3d: Kopf und Reiterleiste des Kalenders stehen auch hier — der
          vierte Reiter ist der aktive, „Monat/Woche/Liste“ führen zurück. So
          ist der Weg hinein und hinaus EIN Muster, und der Seitentitel
@@ -71,6 +79,7 @@
          Bedienung der Tafel bleibt unverändert (Alle freigeben, Erklärung,
          Änderungen, Brett). Vorher trug die Seite ihren eigenen Seitenkopf. -->
     <KronosTopbar
+      v-else
       class="dk-moderation-kopf"
       dateTitle="Zu prüfen"
       :currentView="'pruefen'"
@@ -104,7 +113,7 @@
                Kopfzeile trägt „Monat/Woche/Liste“ als Links in den Kalender,
                und am Handy führt „‹ Kalender“ (eigene Zeile) zurück. -->
           <a
-            v-if="canModerate"
+            v-if="canModerate && !chatSeite"
             class="dk-moderation-mobile-back"
             href="#/kalender/pruefen"
             @click.prevent="nurTermine"
@@ -205,9 +214,10 @@ import DkSymbol from '../components/ui/DkSymbol.vue'
 // Entscheidungen. Der Reiter erscheint nur, wenn der Server nicht 403 sagt.
 import ChatMeldungen from '../components/chat/ChatMeldungen.vue'
 import {
-  MELDUNGEN_ADRESSE, TEXTE as MELDE_TEXTE, keineRechte, meldungZeilen, offenZahl,
+  MELDUNGEN_ADRESSE, TEXTE as MELDE_TEXTE, istMeldungenAdresse, keineRechte, meldungZeilen, offenZahl,
   reiterAusAdresse,
 } from '../components/chat/meldung.mjs'
+import DkPageHeader from '../components/ui/DkPageHeader.vue'
 // CHAT-6-UI-2/UI-3 (MUSS 2): derselbe Merker wie `pages/Kalender.vue` — die
 // Prüfseite holt die Arbeitsliste selbst und SCHREIBT die Antwort hinein; der
 // Kalender-Kopf zeigt danach dieselbe Zahl. Kein zweiter Abrufweg.
@@ -265,8 +275,16 @@ const erledigtGeholt = ref(false)
 
 /** Der Reiter steht in der Adresse (`?reiter=chat`) — Lesezeichen, Zurück. */
 const aktiverReiter = ref(reiterAusAdresse(typeof window === 'undefined' ? '' : window.location.hash))
-const chatGewaehlt = computed(() => chatRecht.value && aktiverReiter.value === 'chat')
-const zeigeChat = computed(() => chatGewaehlt.value || (chatRecht.value && !canModerate.value))
+/**
+ * DMB-47d03679fd12 (Manuel 05.12.): Die Meldungen aus dem Chat stehen unter
+ * `#/meldungen` (Bereich Nachrichten). Am Kalender (`#/kalender/pruefen`)
+ * steht NUR noch die Termine-Tafel; wer dort den alten Reiter aufruft oder
+ * nur Meldungen prüfen darf, wird hierher geführt (`zurMeldungenSeite`).
+ */
+/** Die Adresse, wie die Seite sie zuletzt gelesen hat (folgt `hashchange`). */
+const adresse = ref(typeof window === 'undefined' ? '' : window.location.hash)
+const chatSeite = computed(() => istMeldungenAdresse(adresse.value))
+const zeigeChat = computed(() => chatSeite.value && chatRecht.value)
 
 /**
  * Ist die Seite überhaupt offen? Sperrseite nur, wenn BEIDE Wege zu sind UND
@@ -275,7 +293,18 @@ const zeigeChat = computed(() => chatGewaehlt.value || (chatRecht.value && !canM
  * „Zugriff verweigert“.
  */
 const beideGeantwortet = computed(() => termineRecht.value !== null && !chatLaedt.value)
-const darfEtwas = computed(() => canModerate.value || chatRecht.value)
+const darfEtwas = computed(() => (chatSeite.value ? chatRecht.value : canModerate.value))
+
+/** Am Kalender nach dem Chat gefragt (alte Adresse) oder nur Chat-Recht:
+ *  auf die eigene Seite der Meldungen wechseln. Gibt `true` zurück, wenn
+ *  gewechselt wurde. */
+function zurMeldungenSeite() {
+  if (typeof window === 'undefined' || chatSeite.value || !chatRecht.value) return false
+  const alt = reiterAusAdresse(window.location.hash) === 'chat'
+  if (!alt && canModerate.value) return false
+  navigate(MELDUNGEN_ADRESSE)
+  return true
+}
 
 // ── Board state ──────────────────────────────────────────────────────────────
 const board = ref(null)
@@ -330,13 +359,11 @@ function goToKalender() {
  */
 async function reiterAusAdresseLesen() {
   if (typeof window === 'undefined') return ''
+  adresse.value = window.location.hash
   const wert = reiterAusAdresse(window.location.hash)
-  if (wert === 'chat' && aktiverReiter.value !== 'chat') {
-    aktiverReiter.value = 'chat'
-    await meldungenLaden()
-    return wert
-  }
-  if (wert !== 'chat') aktiverReiter.value = ''
+  // Die alte Adresse des Reiters führt auf die eigene Seite der Meldungen.
+  if (zurMeldungenSeite()) return wert
+  aktiverReiter.value = chatSeite.value ? 'chat' : ''
   return wert
 }
 
@@ -563,6 +590,7 @@ async function rechteLaden() {
   // Die Arbeitsliste NUR mit Chat-Recht — und VOR dem Öffnen des Reiters ist
   // sie die Seite (`zeigeChat` hängt an `chatRecht`).
   if (lage.chat) await meldungenLaden()
+  zurMeldungenSeite()
 }
 
 /** „Erneut versuchen“ auf der Fehlerseite (SOLL 3). */

@@ -147,6 +147,7 @@ const sitzung = useSession()
 // Titel für Seiten, die (noch) keinen eigenen melden und nicht im Menü stehen.
 // Immer EIN Lesetext — nie ein Weg („Gruppen › Detail“), nie ein interner Name.
 const TITEL = {
+  Meldungen: 'Gemeldete Nachrichten',
   PlanrahmenPlan: 'Plan',
   PlanrahmenEinrichten: 'Vorlagen',
   PlanrahmenPlantypEditor: 'Planvorlage',

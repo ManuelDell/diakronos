@@ -1140,3 +1140,4 @@ tests/lied-import-*.test.mjs
 tests/menue-link-*.test.mjs
 tests/seitenkopf-*.test.mjs
 tests/lied-sammel-*.test.mjs
+tests/kal-termine-sammel.test.mjs

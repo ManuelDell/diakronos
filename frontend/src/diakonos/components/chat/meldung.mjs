@@ -291,11 +291,22 @@ export function ausschnittTitel(zeile) {
  * Konstante ist das Ziel der Glocke („Neue Meldung im Chat“) und der
  * Einstieg aus dem Nachrichtenbereich — kein zweiter Ort.
  */
-export const MELDUNGEN_ADRESSE = '#/kalender/pruefen?reiter=chat'
+export const MELDUNGEN_ADRESSE = '#/meldungen'
+
+/** DMB-47d03679fd12 (Manuel 05.12.): die frühere Adresse am Kalender-Kopf. Sie
+ *  bleibt gültig (Lesezeichen, alte Glocken-Einträge) und führt hierher. */
+export const MELDUNGEN_ADRESSE_ALT = '#/kalender/pruefen?reiter=chat'
+
+/** Steht die Adresse auf der eigenen Seite „Gemeldete Nachrichten“? */
+export function istMeldungenAdresse(hash) {
+  return String(hash || '').split('?')[0] === MELDUNGEN_ADRESSE
+}
 
 /** Wird dieser Reiter in der Adresse gewählt? Leer/anderes = die Termine. */
 export function reiterAusAdresse(hash) {
   const text = String(hash || '')
+  // Die eigene Seite der Meldungen IST der Chat-Zweig (DMB-47d03679fd12).
+  if (istMeldungenAdresse(text)) return 'chat'
   const frage = text.includes('?') ? text.slice(text.indexOf('?') + 1) : ''
   if (!frage) return ''
   const parameter = new URLSearchParams(frage)

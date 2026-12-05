@@ -22,6 +22,15 @@ const clientSecret = ref('')
 // WEB-5b: die Ruecksprungadresse liegt unter dem Betriebs-Praefix (WEB-5a).
 const redirectUri = ref(window.location.origin + mitBasis('/google-calendar-callback'))
 const calendars = ref([])
+// DMB-98c9bb38f3fc: wie weit zurück vergangene Termine importiert werden.
+const VERGANGENHEIT = [
+  { wert: 'all', text: 'Alle' },
+  { wert: 'last_year', text: '1 Jahr zurück' },
+  { wert: 'last_6_months', text: '6 Monate zurück' },
+  { wert: 'last_3_months', text: '3 Monate zurück' },
+  { wert: 'from_today', text: 'Keine (nur ab heute)' },
+]
+const vergangenheit = ref('all')
 const existing = ref([])
 const importing = ref(false)
 const result = ref(null)
@@ -60,7 +69,7 @@ async function loadStatus() {
     step.value = !status.configured ? 1 : !status.authorized ? 2 : 3
     if (step.value === 3) {
       const list = await apiCall(prefix + 'get_google_calendars')
-      calendars.value = list.map(cal => ({ ...cal, selected: true, target: '', timeFilter: 'all',
+      calendars.value = list.map(cal => ({ ...cal, selected: true, target: '',
         color: /^#[0-9a-f]{6}$/i.test(cal.backgroundColor) ? cal.backgroundColor : '#4285F4' }))
     }
   } catch {
@@ -158,7 +167,7 @@ async function startGoogleImport() {
   error.value = ''
   const mappings = calendars.value.filter(cal => cal.selected).map(cal => ({
     google_id: cal.id, google_name: cal.summary, create_new: !cal.target,
-    target_kalender: cal.target, color: cal.color, time_filter: cal.timeFilter,
+    target_kalender: cal.target, color: cal.color, time_filter: vergangenheit.value,
   }))
   if (!mappings.length) { error.value = 'Bitte mindestens einen Kalender auswählen.'; return }
   importing.value = true
@@ -279,11 +288,18 @@ onBeforeUnmount(() => {
         <h2>3. Kalender auswählen und importieren</h2>
         <p v-if="!calendars.length && !loading">Keine Google-Kalender gefunden.</p>
         <fieldset :disabled="disabled">
+          <!-- DMB-98c9bb38f3fc (Manuel 05.12.): EINE Einstellung für alle
+               Kalender — wie weit zurück vergangene Termine mitkommen. Vorher
+               stand je Kalender ein eigenes Feld „Zeitraum“. -->
+          <label v-if="calendars.length" class="dk-import-vergangenheit">Vergangene Termine importieren
+            <select v-model="vergangenheit">
+              <option v-for="o in VERGANGENHEIT" :key="o.wert" :value="o.wert">{{ o.text }}</option>
+            </select>
+          </label>
           <div v-for="cal in calendars" :key="cal.id" class="dk-import-mapping">
             <label><input v-model="cal.selected" type="checkbox"> {{ cal.summary }} {{ cal.primary ? '(Hauptkalender)' : '' }}</label>
             <label>Zielkalender<select v-model="cal.target"><option value="">Neuen Kalender anlegen</option><option v-for="target in existing" :key="target.name" :value="target.name">{{ target.calendar_name || target.name }}</option></select></label>
             <label>Farbe des neuen Kalenders<input v-model="cal.color" type="color" :disabled="!!cal.target"></label>
-            <label>Zeitraum<select v-model="cal.timeFilter"><option value="all">Alle Termine</option><option value="from_today">Ab heute</option><option value="last_year">Letztes Jahr</option><option value="last_3_years">Letzte 3 Jahre</option></select></label>
           </div>
           <div class="dk-import-actions">
             <DkButton size="md" @click="calendars.forEach(cal => cal.selected = true)">Alle auswählen</DkButton>
@@ -331,6 +347,8 @@ fieldset > label { display: flex; align-items: center; gap: var(--sp-2); margin:
 .dk-import-mapping { display: flex; flex-direction: column; gap: var(--sp-2); padding: var(--sp-3) var(--sp-4); border: 1px solid var(--line); border-radius: var(--radius); margin: var(--sp-3) 0; }
 .dk-import-mapping label { display: flex; align-items: center; gap: var(--sp-2); margin: 0; }
 .dk-import-mapping select, .dk-import-mapping input[type="color"] { margin-left: auto; }
+.dk-import-vergangenheit { display: flex; align-items: center; gap: var(--sp-2); margin: var(--sp-3) 0; }
+.dk-import-vergangenheit select { margin-left: auto; }
 .dk-import-actions { display: flex; gap: var(--sp-2); flex-wrap: wrap; margin-top: var(--sp-2); }
 .dk-import-error { color: var(--err); border-left: 3px solid var(--err); padding: var(--sp-3); background: var(--err-soft); border-radius: var(--radius-sm); }
 .dk-import-uri { overflow-wrap: anywhere; color: var(--muted); }

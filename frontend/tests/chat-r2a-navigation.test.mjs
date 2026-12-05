@@ -77,7 +77,7 @@ test('CHAT-R2a · Menü: „nachrichten“ steht an DERSELBEN Stelle der Gruppe 
   assert.equal(nachrichten.href, '#/nachrichten')
   assert.equal(nachrichten.icon, 'nachricht', 'Symbol `nachricht` (Karte)')
   assert.equal(nachrichten.modul, 'chat', 'Chat-Konzept 10.2: Modul `chat`')
-  assert.deepEqual(nachrichten.seiten, ['Nachrichten'], 'seiten: [Nachrichten, …]')
+  assert.deepEqual(nachrichten.seiten, ['Nachrichten', 'Meldungen'], 'seiten: [Nachrichten, …]') // ANGEPASST (DMB-47d03679fd12): „Gemeldete Nachrichten“ gehört zum Bereich
   assert.equal(nachrichten.suche, true, 'Ziel in der Befehlspalette')
 
   // Das Symbol gibt es WIRKLICH im Vorrat, in derselben Strichfamilie (24er-

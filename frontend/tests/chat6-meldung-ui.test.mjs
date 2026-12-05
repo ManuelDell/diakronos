@@ -392,7 +392,7 @@ test('CHAT-6-UI/A: Meldungen lesen — 1:1 neutral, Kontext aus DERSELBEN Antwor
   assert.equal(M.reiterAusAdresse('#/kalender/pruefen?reiter=chat'), 'chat')
   assert.equal(M.reiterAusAdresse('#/kalender/pruefen'), '')
   assert.equal(M.reiterAusAdresse('#/kalender/pruefen?reiter=termine'), '')
-  assert.equal(M.MELDUNGEN_ADRESSE, '#/kalender/pruefen?reiter=chat')
+  assert.equal(M.MELDUNGEN_ADRESSE, '#/meldungen') // ANGEPASST (DMB-47d03679fd12): eigene Seite im Bereich Nachrichten
 })
 
 // ════════════════════════════════════════════════════════════════════════════
@@ -859,18 +859,17 @@ test('CHAT-6-UI/E: mit Recht steht der Reiter am Kopf; er führt in die Meldunge
       ? { meldungen: [meldungForm()], offen: 1 }
       : { meldungen: [], offen: 1 }) },
   })
+  // ANGEPASST (DMB-47d03679fd12, Manuel 05.12.: „Chatkontrolle hat nichts beim
+  // Kalender zu suchen“): am Kalender-Kopf steht KEIN Reiter „Chat“ mehr — die
+  // Meldungen stehen unter `#/meldungen` im Bereich Nachrichten.
   const chat = [...s.host.querySelectorAll('.kal-reiter-punkt')].find((e) => /^Chat/.test(e.textContent.trim()))
-  assert.ok(chat, 'der Reiter „Chat“ steht am Kopf')
-  assert.equal(chat.getAttribute('data-reiter'), 'chat')
-  assert.equal(chat.getAttribute('href'), '#/kalender/pruefen?reiter=chat',
-    'der Reiter ist ein Link mit eigener Adresse')
-  assert.deepEqual(texte(s.host, '.kal-reiter-punkt .kal-reiter-zahl').filter(Boolean), ['1'],
-    'die Zahl der offenen Meldungen steht am Reiter')
+  assert.equal(chat, undefined, 'am Kalender-Kopf steht kein Reiter „Chat“')
+  assert.equal(s.host.querySelector('.dk-mpanel'), null, 'die Termine-Seite zeigt keine Meldungen')
   s.abbaum()
 
   // Die Adresse des Reiters zeigt die Meldungen (Liste + Ausschnitt).
   const zweite = await moderationMontieren({
-    hash: '#/kalender/pruefen?reiter=chat',
+    hash: '#/meldungen',
     server: { meldungen_liste: () => ({ meldungen: [meldungForm()], offen: 1 }) },
   })
   assert.ok(zweite.host.querySelector('.dk-mpanel'), 'der Reiter zeigt die Meldungen')
@@ -891,7 +890,7 @@ test('CHAT-6-UI/E: Ausschnitt — gemeldete Nachricht hervorgehoben, fünf davor
     geloescht: false, erstellt_am: `2026-11-17 20:0${i}:00`,
   }))
   const s = await moderationMontieren({
-    hash: '#/kalender/pruefen?reiter=chat',
+    hash: '#/meldungen',
     server: {
       meldungen_liste: () => ({
         meldungen: [meldungForm({ vorgeschichte: historie })], offen: 1,
@@ -919,7 +918,7 @@ test('CHAT-6-UI/E: Ausschnitt — gemeldete Nachricht hervorgehoben, fünf davor
 
 test('CHAT-6-UI/E: Entscheidung als POST; ohne Grund kein Entfernen', async () => {
   const s = await moderationMontieren({
-    hash: '#/kalender/pruefen?reiter=chat',
+    hash: '#/meldungen',
     server: {
       meldungen_liste: () => ({ meldungen: [meldungForm()], offen: 1 }),
       meldung_entscheiden: () => ({ ...meldungForm(), stand: 'erledigt' }),
@@ -971,7 +970,7 @@ test('CHAT-6-UI/E: Entscheidung als POST; ohne Grund kein Entfernen', async () =
 
   // Zurückweisen: Grund freiwillig.
   const zweite = await moderationMontieren({
-    hash: '#/kalender/pruefen?reiter=chat',
+    hash: '#/meldungen',
     server: {
       meldungen_liste: () => ({ meldungen: [meldungForm()], offen: 1 }),
       meldung_entscheiden: () => ({ ...meldungForm(), stand: 'verworfen' }),
@@ -995,14 +994,14 @@ test('CHAT-6-UI/E: Entscheidung als POST; ohne Grund kein Entfernen', async () =
 
 test('CHAT-6-UI/E: keine Namen der meldenden Person, wenn der Server keine liefert', async () => {
   const ohneMelder = await moderationMontieren({
-    hash: '#/kalender/pruefen?reiter=chat',
+    hash: '#/meldungen',
     server: { meldungen_liste: () => ({ meldungen: [meldungForm({ melder: null })], offen: 1 }) },
   })
   assert.doesNotMatch(ohneMelder.host.textContent, /Gemeldet von/)
   ohneMelder.abbaum()
 
   const mitMelder = await moderationMontieren({
-    hash: '#/kalender/pruefen?reiter=chat',
+    hash: '#/meldungen',
     server: { meldungen_liste: () => ({ meldungen: [meldungForm({ melder: 'Bert B.' })], offen: 1 }) },
   })
   assert.match(mitMelder.host.textContent, /Gemeldet von Bert B\./,
@@ -1015,7 +1014,7 @@ test('CHAT-6-UI/E: erledigte Meldungen stehen im zweiten Abschnitt (eigener Abru
   // zweiten Abschnitt immer leer. Die Seite holt deshalb beim Öffnen
   // `erledigt` UND `verworfen` — zusammen mit dem letzten `offen`-Stand.
   const s = await moderationMontieren({
-    hash: '#/kalender/pruefen?reiter=chat',
+    hash: '#/meldungen',
     server: {
       meldungen_liste: ({ stand }) => {
         if (stand === 'offen') return { meldungen: [], offen: 0 }
@@ -1046,7 +1045,10 @@ test('CHAT-6-UI/E: nur Chat-Recht (can_moderate false) — Reiter und Liste trot
   // Chat-Moderation ist ein EIGENES Recht (HV/MV/GL der Gruppe, Meldestelle im
   // 1:1) und hängt NICHT an `can_moderate` (Kalender). Der Server sagt für
   // beide Wege getrennt „ja“ oder „nein“ — hier: Termine nein, Chat ja.
+  // ANGEPASST (DMB-47d03679fd12): die Meldungen stehen unter `#/meldungen` —
+  // ohne Kalender-Kopf, also auch ohne Reiter.
   const s = await moderationMontieren({
+    hash: '#/meldungen',
     server: {
       get_session_info: () => ({ can_moderate: false, chat_moderieren: true }),
       meldungen_liste: ({ stand }) => (stand === 'offen'
@@ -1056,10 +1058,7 @@ test('CHAT-6-UI/E: nur Chat-Recht (can_moderate false) — Reiter und Liste trot
   })
   // Keine Sperrseite: die Seite ist offen.
   assert.equal(s.host.querySelector('.mod-zustand--verweigert'), null, 'kein „Zugriff verweigert“')
-  // Der Reiter „Chat“ steht am Kopf — auch ohne Termine-Recht.
-  const chat = [...s.host.querySelectorAll('.kal-reiter-punkt')].find((e) => /^Chat/.test(e.textContent.trim()))
-  assert.ok(chat, 'der Reiter „Chat“ steht ohne Kalender-Recht')
-  assert.equal(chat.getAttribute('data-reiter'), 'chat')
+  assert.equal(s.host.querySelectorAll('.kal-reiter-punkt').length, 0, 'kein Kalender-Kopf auf der Seite der Meldungen')
   // Ohne Termine-Recht gibt es den Reiter „Zu prüfen“ NICHT.
   const pruefen = [...s.host.querySelectorAll('.kal-reiter-punkt')]
     .find((e) => /^Zu prüfen/.test(e.textContent.trim()))
@@ -1083,7 +1082,7 @@ test('CHAT-6-UI/F: „Neue Meldung im Chat“ führt in den Reiter', () => {
   assert.equal(ZIELE.istChatMeldung({ subject: 'Datenanfrage von Anna' }), false)
   assert.equal(ZIELE.istChatMeldung({ type: 'Datenanfrage', subject: 'x' }), false)
   assert.equal(ZIELE.istChatMeldung(null), false)
-  assert.equal(ZIELE.meldungZiel(), '#/kalender/pruefen?reiter=chat')
+  assert.equal(ZIELE.meldungZiel(), '#/meldungen') // ANGEPASST (DMB-47d03679fd12)
   // Der Reiter der Adresse ist derselbe, den die Seite liest.
   assert.equal(M.reiterAusAdresse(ZIELE.meldungZiel()), 'chat')
   // Die Glocke zeichnet den Eintrag als Weg (Knopf mit Ziel), nicht als Text.

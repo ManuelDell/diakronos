@@ -1415,7 +1415,7 @@ test('CHAT-9b/F (R1): die Erwähnungs-Glocke springt über nachricht_kontext ins
   const meldung = { document_type: 'chat_meldung', document_name: 'M-1', subject: 'Neue Meldung im Chat' }
   assert.equal(ZIELE.istChatErwaehnung(meldung), false, 'eine Meldung ist keine Erwähnung')
   assert.equal(ZIELE.istChatMeldung(meldung), true)
-  assert.equal(ZIELE.meldungZiel(), '#/kalender/pruefen?reiter=chat')
+  assert.equal(ZIELE.meldungZiel(), '#/meldungen')
   // Alles andere ist keine Erwähnung.
   assert.equal(ZIELE.istChatErwaehnung({ document_type: 'chat_gespraech', subject: 'Chor: 3 neue' }), false)
   assert.equal(ZIELE.istChatErwaehnung(null), false)

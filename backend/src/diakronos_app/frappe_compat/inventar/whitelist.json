@@ -4960,6 +4960,64 @@
    "ausnahme": null,
    "ausnahme_art": null,
    "ausnahme_greift": false,
+   "ausnahme_quelle": null,
+   "deklariert": null,
+   "einstufung": "lesend",
+   "funktion": "diakronos_app.api.kronos.kalender_termine.get_kalender_termine",
+   "methoden": null,
+   "methoden_pflicht": null,
+   "modul": "diakronos_app.api.kronos.kalender_termine",
+   "nach_name": "lesend",
+   "nach_rumpf": "lesend",
+   "name": "get_kalender_termine",
+   "pfade": [
+    "api.get_kalender_termine",
+    "diakronos.diakonos.api.kronos.kalender_termine.get_kalender_termine",
+    "diakronos.kronos.api.kalender_termine.get_kalender_termine",
+    "diakronos_app.api.kronos.kalender_termine.get_kalender_termine",
+    "get_kalender_termine",
+    "kalender_termine.get_kalender_termine",
+    "kronos.get_kalender_termine",
+    "kronos.kalender_termine.get_kalender_termine"
+   ],
+   "rumpf_grund": "",
+   "rumpf_ueber": null
+  },
+  {
+   "allow_guest": false,
+   "ausnahme": null,
+   "ausnahme_art": null,
+   "ausnahme_greift": false,
+   "ausnahme_quelle": "rumpf, name, deklaration",
+   "deklariert": "schreibend",
+   "einstufung": "schreibend",
+   "funktion": "diakronos_app.api.kronos.kalender_termine.update_kalender_termine_sammel",
+   "methoden": [
+    "POST"
+   ],
+   "methoden_pflicht": "POST",
+   "modul": "diakronos_app.api.kronos.kalender_termine",
+   "nach_name": "schreibend",
+   "nach_rumpf": "schreibend",
+   "name": "update_kalender_termine_sammel",
+   "pfade": [
+    "api.update_kalender_termine_sammel",
+    "diakronos.diakonos.api.kronos.kalender_termine.update_kalender_termine_sammel",
+    "diakronos.kronos.api.kalender_termine.update_kalender_termine_sammel",
+    "diakronos_app.api.kronos.kalender_termine.update_kalender_termine_sammel",
+    "kalender_termine.update_kalender_termine_sammel",
+    "kronos.kalender_termine.update_kalender_termine_sammel",
+    "kronos.update_kalender_termine_sammel",
+    "update_kalender_termine_sammel"
+   ],
+   "rumpf_grund": "Aufruf _update_doc()",
+   "rumpf_ueber": null
+  },
+  {
+   "allow_guest": false,
+   "ausnahme": null,
+   "ausnahme_art": null,
+   "ausnahme_greift": false,
    "ausnahme_quelle": "rumpf, name, deklaration",
    "deklariert": "schreibend",
    "einstufung": "schreibend",
@@ -12048,12 +12106,12 @@
    "rumpf_ueber": null
   }
  ],
- "funktionen": 447,
+ "funktionen": 449,
  "nur_test": [],
- "registrierte_pfade": 2511,
+ "registrierte_pfade": 2527,
  "rumpf_zaehlung": {
-  "lesend": 205,
-  "schreibend": 242
+  "lesend": 206,
+  "schreibend": 243
  },
  "widersprueche": [
   {
@@ -12706,7 +12764,7 @@
   }
  ],
  "zaehlung": {
-  "lesend": 193,
-  "schreibend": 254
+  "lesend": 194,
+  "schreibend": 255
  }
 }

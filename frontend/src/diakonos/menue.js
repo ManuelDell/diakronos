@@ -73,7 +73,7 @@ export const MENUE = [
                 // nicht verschwunden. `modul: 'chat'` blendet den Eintrag
                 // ohne Chat-Leserecht aus (R-3, Boot `module_sichtbar`).
                 id: 'nachrichten', label: 'Nachrichten', href: '#/nachrichten', icon: 'nachricht',
-                seiten: ['Nachrichten'],
+                seiten: ['Nachrichten', 'Meldungen'],
                 rolle: 'alle', modul: 'chat', suche: true,
             },
             {
@@ -688,17 +688,10 @@ export function kalenderReiter({ can_moderate = false, offeneZahl = null,
     // (HV/MV/GL der Gruppe, Meldestelle im 1:1) hängt NICHT an
     // `can_moderate` (Kalender). Wer nur Meldungen prüfen darf, sieht diesen
     // Reiter — und die Seite führt ihn in den Chat-Zweig.
-    if (chatRecht === true) {
-        const chatN = Number(chatZahl)
-        reiter.push({
-            id: KALENDER_CHAT_REITER.id,
-            label: KALENDER_CHAT_REITER.label,
-            href: KALENDER_CHAT_REITER.href,
-            ansicht: false,
-            seite: KALENDER_CHAT_REITER.seite,
-            zahl: (Number.isFinite(chatN) && chatN > 0) ? chatN : null,
-            aktiv: KALENDER_CHAT_REITER.id,
-        })
-    }
+    // DMB-47d03679fd12 (Manuel 05.12.): „Chatkontrolle hat nichts beim Kalender
+    // zu suchen.“ Der Reiter „Chat“ ist entfallen — die Meldungen stehen unter
+    // `#/meldungen` im Bereich Nachrichten. `chatRecht`/`chatZahl` bleiben in
+    // der Signatur (Aufrufer reichen sie noch durch), bewirken hier aber nichts.
+    void chatRecht; void chatZahl
     return reiter
 }

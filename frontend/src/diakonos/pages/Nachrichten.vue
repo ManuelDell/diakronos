@@ -133,6 +133,14 @@
               </template>
             </template>
           </template>
+          <!-- DMB-47d03679fd12 (Manuel 05.12.): Die Chatkontrolle gehört zu den
+               Nachrichten, nicht an den Kalender. Der Einstieg erscheint nur,
+               wer Meldungen prüfen darf (Boot `chat_moderieren`; der Server
+               prüft die Seite ohnehin selbst). -->
+          <a v-if="darfMeldungenPruefen" class="dk-chat-meldungen-link" :href="MELDUNGEN_ADRESSE">
+            <DkSymbol name="melden" :groesse="16" />
+            <span>Gemeldete Nachrichten</span>
+          </a>
         </div>
 
         <!-- ── Verlauf ────────────────────────────────────────────────── -->
@@ -758,6 +766,7 @@ import ChatListe from '../components/chat/ChatListe.vue'
 import Glocke from '../components/Glocke.vue'
 import ChatNeuDialog from '../components/chat/ChatNeuDialog.vue'
 import ChatNeuKnopf from '../components/chat/ChatNeuKnopf.vue'
+import { MELDUNGEN_ADRESSE } from '../components/chat/meldung.mjs'
 import ChatPersonenListe from '../components/chat/ChatPersonenListe.vue'
 import ChatBlase from '../components/chat/ChatBlase.vue'
 // CHAT-12b: Anhänge — die Regeln in `anhaenge.mjs`, gezeichnet in zwei
@@ -817,6 +826,8 @@ const { istHandyLage } = useHandyLage()
 const boot = computed(() => (typeof window === 'undefined' ? {} : (window.__DIakonosBOOT || {})))
 /** Das Modul `chat` — dieselbe Regel wie Router-Guard und Handy-Leiste. */
 const modulAn = computed(() => modulChatErlaubt(boot.value))
+/** Darf die Person Meldungen aus dem Chat prüfen? (Boot, der Server prüft selbst.) */
+const darfMeldungenPruefen = computed(() => boot.value.chat_moderieren === true)
 /** „Ich“ = Mitglied-Kennung. Der Server setzt `eigene` je Nachricht; das hier
  *  ist nur der Rückfall, wenn eine Antwort das Feld nicht trägt. */
 const ich = computed(() => String(mitglied.value?.name || ''))
@@ -3746,6 +3757,12 @@ watch(suchBegriff, (neu) => {
 .dk-chat.is-handy:not(.is-gespraech) .dk-chat-bereich { background: transparent; }
 .dk-chat.is-handy :deep(.dk-chat-liste) { background: transparent; }
 .dk-chat.is-handy :deep(.dk-chat-liste-kopf) { background: var(--bg); }
+.dk-chat-meldungen-link {
+  display: flex; align-items: center; gap: var(--sp-2);
+  margin-top: auto; padding: var(--sp-3) var(--sp-4);
+  color: var(--muted); font-size: var(--fs-sm); text-decoration: none;
+}
+.dk-chat-meldungen-link:hover { color: var(--text); background: var(--surface-hover); }
 .dk-chat-bereich {
   flex: 1 1 auto;
   display: grid;

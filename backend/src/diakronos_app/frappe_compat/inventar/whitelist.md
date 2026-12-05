@@ -5,10 +5,10 @@ Grundlage: das lebende Register `diakronos_app.frappe_compat.registry`
 nach dem Import aller API-Module, dazu der Funktionsrumpf aus dem AST
 (`tools/whitelist_lesen.py`).
 
-* registrierte Pfade: **2511**
-* eindeutige Funktionen: **447**
-* lesend: **193**, schreibend: **254**
-* Rumpfbefund: schreibend 242, lesend 205, unbekannt 0
+* registrierte Pfade: **2527**
+* eindeutige Funktionen: **449**
+* lesend: **194**, schreibend: **255**
+* Rumpfbefund: schreibend 243, lesend 206, unbekannt 0
 
 ## Einstufung
 
@@ -181,6 +181,7 @@ Ausnahmen OHNE Wirkung (die Funktion ist ohnehin schreibend — Eintrag entferne
 | `diakronos_app.api.kronos.google_import.save_credentials` | ['POST'] | nein |
 | `diakronos_app.api.kronos.google_import.start_import` | ['POST'] | nein |
 | `diakronos_app.api.kronos.google_import.upload_ical` | ['POST'] | nein |
+| `diakronos_app.api.kronos.kalender_termine.update_kalender_termine_sammel` | ['POST'] | nein |
 | `diakronos_app.api.kronos.kalender_verwaltung.create_kalender` | ['POST'] | nein |
 | `diakronos_app.api.kronos.kalender_verwaltung.delete_kalender` | ['POST'] | nein |
 | `diakronos_app.api.kronos.kalender_verwaltung.update_kalender` | ['POST'] | nein |
@@ -399,6 +400,7 @@ Ausnahmen OHNE Wirkung (die Funktion ist ohnehin schreibend — Eintrag entferne
 | `diakronos_app.api.kronos.calendar_get.get_meine_abgelehnten_termine` | — | nein |
 | `diakronos_app.api.kronos.event_crud.get_offene_aenderungen` | — | nein |
 | `diakronos_app.api.kronos.kalender.get_events` | — | nein |
+| `diakronos_app.api.kronos.kalender_termine.get_kalender_termine` | — | nein |
 | `diakronos_app.api.kronos.kalender_verwaltung.get_kalender_verwaltung` | — | nein |
 | `diakronos_app.api.kronos.kanban_api.get_conflict_partner` | — | nein |
 | `diakronos_app.api.kronos.kanban_api.get_kanban_board_data` | — | nein |

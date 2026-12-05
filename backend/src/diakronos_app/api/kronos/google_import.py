@@ -400,7 +400,7 @@ def _validate_mappings(mappings):
                 or not fields["google_id"] or len(fields["google_id"]) > 1024
                 or len(fields["google_name"]) > 130 or len(fields["target_kalender"]) > 140
                 or type(fields["create_new"]) is not bool
-                or fields["time_filter"] not in {"all", "from_today", "last_year", "last_3_years"}
+                or fields["time_filter"] not in {"all", "from_today", "last_3_months", "last_6_months", "last_year", "last_3_years"}
                 or len(fields["color"]) != 7 or not fields["color"].startswith("#")):
             throw("Ungültige Kalenderzuordnung.")
         try:
@@ -503,7 +503,10 @@ def _import_events_from_google(google_calendar_id, frappe_calendar_name, access_
             publish_realtime("gcal_import_progress", data, user=user or session.user)
             _merke_fortschritt(user or session.user, data)
     params = {"maxResults": 250, "singleEvents": "true", "orderBy": "startTime"}
-    days = {"from_today": 0, "last_year": 365, "last_3_years": 1095}
+    # DMB-98c9bb38f3fc: „Vergangene Termine importieren“ — Alle, 1 Jahr,
+    # 6 Monate, 3 Monate, Keine (= ab heute). `last_3_years` bleibt gültig.
+    days = {"from_today": 0, "last_3_months": 91, "last_6_months": 182,
+            "last_year": 365, "last_3_years": 1095}
     if time_filter in days:
         params["timeMin"] = (datetime.now(timezone.utc) - timedelta(days=days[time_filter])).isoformat()
     known = set(db.scalars(select(Element.google_event_id).where(Element.element_calendar == frappe_calendar_name)))

@@ -75,6 +75,9 @@ const pages = {
     KalenderVerwaltung: () => import('./pages/KalenderVerwaltung.vue'),
     // UX3a (Entwurf A4): vierter Kalender-Reiter „Zu prüfen“ = Moderationsseite.
     Pruefen:         () => import('./pages/Moderation.vue'),
+    // DMB-47d03679fd12: „Gemeldete Nachrichten“ — dieselbe Prüfseite, aber
+    // unter eigener Adresse im Bereich Nachrichten statt am Kalender-Kopf.
+    Meldungen:       () => import('./pages/Moderation.vue'),
     Moderation:      () => import('./pages/Moderation.vue'),
     RessourcenVerwaltung: () => import('./pages/RessourcenVerwaltung.vue'),
     // UX3a: der Bereich „Dienste“ besteht aus vorhandenen Seiten (kein neues
@@ -213,6 +216,7 @@ const routeMap = {
     // UX3a (Entwurf A4): „Zu prüfen“ ist der vierte Reiter des Kalenders —
     // die bisherige Moderationsseite, nur für Moderatoren (Guard + Server).
     '#/kalender/pruefen': 'Pruefen',
+    '#/meldungen': 'Meldungen',
     // UX3a: EIN Bereich „Dienste“ mit den Reitern Meine Dienste ·
     // Dienstpläne · Vorlagen. Der Einstieg öffnet „Meine Dienste“.
     '#/dienste':                  'Dienste',

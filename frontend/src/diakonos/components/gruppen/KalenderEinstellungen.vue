@@ -82,6 +82,15 @@
               :disabled="Boolean(busy)"
               @click="bearbeiten(k)"
             >Bearbeiten</DkButton>
+            <!-- KAL-TERMINE (DMB-1e26ca39e9fa): Termine dieses Kalenders
+                 markieren und im Stapel verschieben oder löschen. -->
+            <DkButton
+              class="ke-termine"
+              variant="ghost"
+              size="md"
+              :disabled="Boolean(busy)"
+              @click="termineFuer = k"
+            >Termine</DkButton>
             <!-- DES-1 (Review 1): EIN Weg zum Aufklappen — der Knopf im Kopf
                  hängt am selben Handler wie vorher der Körperknopf
                  (`umschalten`). Der zweite Knopf im Körper ist entfallen.
@@ -224,6 +233,12 @@
         </DkButton>
       </template>
     </DkDialog>
+
+    <KalenderTermine
+      :kalender="termineFuer"
+      :alle-kalender="zeilen"
+      @schliessen="termineFuer = null"
+    />
   </div>
 </template>
 
@@ -249,6 +264,7 @@
  * Löschen prüft der Server selbst (`_require_kalender_verwalten`).
  */
 import { computed, reactive, ref, onMounted, watch } from 'vue'
+import KalenderTermine from './KalenderTermine.vue'
 import DkButton from '../ui/DkButton.vue'
 import DkCard from '../ui/DkCard.vue'
 import DkCheckbox from '../ui/DkCheckbox.vue'
@@ -1019,6 +1035,8 @@ async function anlegenJetzt() {
 defineExpose({ anlegenOeffnen: dialogOeffnen, freigabenFeldId })
 
 // ── Bearbeiten (UI-R3b) ───────────────────────────────────────────────────
+/** KAL-TERMINE: der Kalender, dessen Termine gerade offen sind (`null` = zu). */
+const termineFuer = ref(null)
 const bearbeitenOffen = ref(false)
 const bearbeitenSpeichert = ref(false)
 /** Die Zeile, die gerade bearbeitet wird (Name = Schlüssel des Kalenders). */

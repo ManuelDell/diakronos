@@ -47,7 +47,7 @@ export const FUSSTAB_TABS = [
     // nicht zusätzlich in der Glocke.
     // CHAT-R2a-2: `modul: 'chat'` — ohne das Modul kein Tab (fail closed,
     // dieselbe Regel wie der Router-Guard `modulChatErlaubt`, s. o.).
-    { href: '#/nachrichten', label: 'Nachrichten', icon: 'nachricht', seiten: ['Nachrichten'], nurMitglied: true, modul: 'chat', badge: 'nachrichten' },
+    { href: '#/nachrichten', label: 'Nachrichten', icon: 'nachricht', seiten: ['Nachrichten', 'Meldungen'], nurMitglied: true, modul: 'chat', badge: 'nachrichten' },
     { href: '#/gruppen',     label: 'Gruppen',     icon: 'layout-grid', seiten: ['GruppenBereich', 'GruppeDetail'], nurMitglied: true },
     { href: '#/kalender',    label: 'Kalender',    icon: 'calendar', seiten: ['Kalender', 'KalenderImport', 'KalenderVerwaltung', 'Pruefen', 'Moderation'] },
     // CHAT-3a (Chat-Konzept 10.1/10.2, von Manuel am 17.11. mit den Entwürfen

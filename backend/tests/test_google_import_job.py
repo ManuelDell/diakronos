@@ -19,7 +19,8 @@ def test_invalid_mappings_are_not_queued(configured, monkeypatch, payload):
     assert not queued
 
 
-@pytest.mark.parametrize("time_filter,has_min", [("all", False), ("from_today", True), ("last_year", True), ("last_3_years", True)])
+@pytest.mark.parametrize("time_filter,has_min", [("all", False), ("from_today", True), ("last_year", True), ("last_3_years", True),
+                                                   ("last_6_months", True), ("last_3_months", True)])
 def test_time_filter_parameters(client, patched_db, monkeypatch, time_filter, has_min):
     requests = []
     def handle(request):
