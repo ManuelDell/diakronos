@@ -22,7 +22,7 @@
  */
 
 /** Kennung des Abschnitts „Grunddaten“ — beim Öffnen immer der erste. */
-export const ERSTER_ABSCHNITT = 'grunddaten'
+export const ERSTER_ABSCHNITT = 'termine'
 
 /**
  * Sprungziele in der Reihenfolge der Seite.
@@ -32,13 +32,19 @@ export const ERSTER_ABSCHNITT = 'grunddaten'
  * tragen keine).
  */
 export const ABSCHNITTE = [
-    { id: 'grunddaten', name: 'Was?', erklaerung: ['kennung', 'anzeigename', 'dienstbereich', 'personenpool'] },
-    { id: 'termine', name: 'Wann?', erklaerung: ['terminreihe', 'feld'] },
-    { id: 'felder', name: 'Was wird geplant?', zaehler: 'felder', erklaerung: ['feld', 'feldart'] },
-    { id: 'anlaesse', name: 'Was ist besonders?', zaehler: 'anlaesse', erklaerung: ['anlass', 'wirkung'] },
-    { id: 'regeln', name: 'Was gilt?', zaehler: 'regeln', erklaerung: ['regel', 'stufe'] },
+    { id: 'termine', name: 'Wann?', erklaerung: ['terminreihe', 'anlass'] },
+    { id: 'wer', name: 'Wer?', erklaerung: ['personenpool', 'dienstbereich'] },
+    { id: 'felder', name: 'Was?', zaehler: 'felder', erklaerung: ['feld', 'feldart'] },
+    { id: 'regeln', name: 'Wie einteilen?', zaehler: 'regeln', erklaerung: ['regel', 'stufe'] },
     { id: 'ansichten', name: 'Wie sieht es aus?', zaehler: 'ansichten', erklaerung: ['ansicht', 'formatvorlage'] },
 ]
+
+/** VORL-S2: der Schritt vor/nach `id` (oder '' am Rand) — für „Zurück/Weiter“. */
+export function nachbarSchritt(id, richtung) {
+    const i = ABSCHNITTE.findIndex((a) => a.id === id)
+    if (i < 0) return ''
+    return ABSCHNITTE[i + (richtung < 0 ? -1 : 1)]?.id || ''
+}
 
 /**
  * Begriffserklärungen der Spalte „Was bedeutet das?“.

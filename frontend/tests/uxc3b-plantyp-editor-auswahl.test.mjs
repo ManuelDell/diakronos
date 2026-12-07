@@ -293,7 +293,7 @@ test('UX-C3b: „Felder“-Sprungziel hängt bei mehreren Reihen an der ersten',
   assert.match(REIHEN, /:id="ri === 0 && felderAnker \? felderAnker : undefined"/)
   assert.match(REIHEN, /:data-abschnitt="ri === 0 && felderAnker \? felderAnker : undefined"/)
   // Die Kurzform behält ihr Ziel an „Felder pro Termin“.
-  assert.match(REIHEN, /<h4 class="pr-re-titel" :id="felderAnker \|\| undefined"/)
+  assert.match(REIHEN, /<h4 v-show="teil !== 'termine'" class="pr-re-titel" :id="felderAnker \|\| undefined"/)
   // Kein zweites Element mit derselben Kennung in der Seite selbst.
   assert.equal((SEITE.match(/:id="zielId\('felder'\)"/g) || []).length, 0)
   assert.match(SEITE, /:felder-anker="zielId\('felder'\)"/)

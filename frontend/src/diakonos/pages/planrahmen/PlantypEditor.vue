@@ -24,7 +24,7 @@
       <p class="dk-screen-sub pr-pe-zustandszeile" :data-zustand="zustand" data-test="pr-pe-zustand">
         <template v-if="zustand === 'neu'">
           <span class="dk-badge dk-badge-success">Neue Vorlage</span>
-          <span class="pr-pe-meta">{{ definition.name ? `wird als „${definition.name}“ neu angelegt` : 'gib ihr unter „Was?“ einen Namen' }}</span>
+          <span class="pr-pe-meta">{{ definition.name ? `wird als „${definition.name}“ neu angelegt` : 'gib ihr unter „Name“ einen Namen' }}</span>
         </template>
         <template v-else-if="zustand === 'kollision'">
           <span class="dk-badge dk-badge-warning">Name vergeben</span>
@@ -119,15 +119,18 @@
           </p>
           <div class="pr-pe-kollision-wahl">
             <DkButton variant="secondary" size="md" as="a" :href="bestehendeRoute" data-test="pr-pe-kollision-bestehende">Bestehende Vorlage bearbeiten</DkButton>
-            <span class="pr-pe-meta">oder oben unter „Was?“ einen eigenen Namen vergeben — dann entsteht eine neue Vorlage.</span>
+            <span class="pr-pe-meta">oder oben unter „Name“ einen eigenen Namen vergeben — dann entsteht eine neue Vorlage.</span>
           </div>
           <label class="pr-pe-checkbox">
             <input type="checkbox" v-model="kollisionBestaetigt" />
             Diesen Entwurf als neue Version von „{{ vorhandeneKennungName }}“ speichern.
           </label>
         </div>
+        <!-- VORL-S2: der Steckbrief sagt in vier Sätzen, was die Vorlage tut. -->
+        <PrSteckbrief :definition="definition" :gruppen="gruppenAuswahl" :aktiv="aktiverAbschnittId" @aendern="springen" />
+
         <section :id="zielId('grunddaten')" class="pr-pe-abschnitt" :data-abschnitt="zielId('grunddaten')">
-          <h2 class="pr-pe-titel">Was?<PrHilfe id="grunddaten" /></h2>
+          <h2 class="pr-pe-titel">Name<PrHilfe id="grunddaten" /></h2>
           <div class="pr-pe-zeile">
             <!-- VORL-UX2: eingegeben wird der Name; die Kennung folgt ihm bis
                  zum ersten Speichern und steht klein daneben. -->
@@ -163,10 +166,28 @@
             <textarea v-model="definition.beschreibung" rows="2" class="dk-form-textarea" placeholder="Was regelt dieser Planvorlage?"></textarea>
             <PrPfadMeldungen :meldungen="pruefMeldungen" pfad="beschreibung" />
           </label>
+        </section>
+
+        <!-- VORL-S2: ab hier EIN Schritt zur Zeit (Wann? → Wer? → Was? → Wie
+             einteilen? → Wie sieht es aus?). Termine und Felder wohnen im
+             selben Baustein; `teil` zeigt den Teil des Schritts. -->
+        <section v-show="schritt === 'termine' || schritt === 'felder'" :id="zielId('termine')" class="pr-pe-abschnitt" :data-abschnitt="zielId('termine')">
+          <h2 v-show="schritt === 'termine'" class="pr-pe-titel">Wann?<PrHilfe id="termine" /></h2>
+          <!-- UX-C3a: das Sprungziel „Felder“ sitzt am Feld-Teil INNERHALB des
+               Bausteins (Zwischenüberschrift „Felder pro Termin“) — nicht
+               hinter dem ganzen Block, sonst landete man bei „Anlässe“. -->
+          <PrReihenEditor
+            :definition="definition" :kontext="kontext" :meldungen="pruefMeldungen"
+            :felder-anker="zielId('felder')" :teil="schritt === 'felder' ? 'felder' : 'termine'"
+          />
+        </section>
+
+        <section v-show="schritt === 'wer'" :id="zielId('wer')" class="pr-pe-abschnitt" :data-abschnitt="zielId('wer')">
+          <h2 class="pr-pe-titel">Wer?<PrHilfe id="personenpool" /></h2>
           <!-- ST3: Gruppenbindung (Personenpool) — nur Admin/Bereichsverantwortung
                aendert die Vorlage; die Liste liefert einrichten_rechte. -->
           <div class="pr-pe-abschnitt-teil">
-            <h3 class="pr-pe-unter-titel">Personen aus Gruppen (Personenpool)<PrHilfe id="personenpool" /></h3>
+            <h3 class="pr-pe-unter-titel">Personen aus Gruppen</h3>
             <p v-if="!gruppenAuswahl.length" class="pr-pe-leer">Keine Gruppen vorhanden.</p>
             <div v-else class="pr-pe-chips">
               <label v-for="g in gruppenAuswahl" :key="g.kennung" class="pr-pe-chip">
@@ -202,19 +223,8 @@
           </div>
         </section>
 
-        <section :id="zielId('termine')" class="pr-pe-abschnitt" :data-abschnitt="zielId('termine')">
-          <h2 class="pr-pe-titel">Wann?<PrHilfe id="termine" /></h2>
-          <!-- UX-C3a: das Sprungziel „Felder“ sitzt am Feld-Teil INNERHALB des
-               Bausteins (Zwischenüberschrift „Felder pro Termin“) — nicht
-               hinter dem ganzen Block, sonst landete man bei „Anlässe“. -->
-          <PrReihenEditor
-            :definition="definition" :kontext="kontext" :meldungen="pruefMeldungen"
-            :felder-anker="zielId('felder')"
-          />
-        </section>
-
-        <section :id="zielId('anlaesse')" class="pr-pe-abschnitt" :data-abschnitt="zielId('anlaesse')">
-          <h2 class="pr-pe-titel">Was ist besonders?<PrHilfe id="anlaesse" /></h2>
+        <section v-show="schritt === 'termine'" :id="zielId('anlaesse')" class="pr-pe-abschnitt" :data-abschnitt="zielId('anlaesse')">
+          <h2 class="pr-pe-titel">Besondere Termine<PrHilfe id="anlaesse" /></h2>
           <p v-if="!anlaesse.length" class="pr-pe-leer">Keine Anlässe — jeder Termin hat dieselbe Struktur.</p>
           <div v-for="(a, ai) in anlaesse" :key="ai" class="pr-pe-anlass">
             <div class="pr-pe-zeile">
@@ -304,8 +314,8 @@
           >+ Anlass anlegen</DkButton>
         </section>
 
-        <section :id="zielId('regeln')" class="pr-pe-abschnitt" :data-abschnitt="zielId('regeln')">
-          <h2 class="pr-pe-titel">Was gilt?<PrHilfe id="regeln" /></h2>
+        <section v-show="schritt === 'regeln'" :id="zielId('regeln')" class="pr-pe-abschnitt" :data-abschnitt="zielId('regeln')">
+          <h2 class="pr-pe-titel">Wie einteilen?<PrHilfe id="regeln" /></h2>
           <PrRegelnEditor :regeln="regeln" :bausteine="regelBausteine" :kontext="kontext" :meldungen="pruefMeldungen" />
           <p v-if="!Object.keys(regelBausteine).length" class="pr-pe-hinweis">
             Die Baustein-Registry wird noch nachgeladen — die Formularfelder der
@@ -313,10 +323,15 @@
           </p>
         </section>
 
-        <section :id="zielId('ansichten')" class="pr-pe-abschnitt" :data-abschnitt="zielId('ansichten')">
+        <section v-show="schritt === 'ansichten'" :id="zielId('ansichten')" class="pr-pe-abschnitt" :data-abschnitt="zielId('ansichten')">
           <h2 class="pr-pe-titel">Wie sieht es aus?<PrHilfe id="ansichten" /></h2>
           <PrAnsichtenEditor :ansichten="ansichten" :definition="definition" :meldungen="pruefMeldungen" :vorschau-darunter="!vorschauDaneben" />
         </section>
+
+        <div class="pr-pe-schritte" data-test="pr-pe-schritte">
+          <DkButton v-if="nachbarSchritt(schritt, -1)" variant="secondary" size="md" data-schritt="zurueck" @click="springen(nachbarSchritt(schritt, -1))">Zurück</DkButton>
+          <DkButton v-if="nachbarSchritt(schritt, 1)" variant="secondary" size="md" data-schritt="weiter" @click="springen(nachbarSchritt(schritt, 1))">Weiter: {{ schrittName(nachbarSchritt(schritt, 1)) }}</DkButton>
+        </div>
 
         <!-- VORL-UX3: Fachteile stehen eingeklappt am Ende. Meldet die
              Prüfung dort etwas, klappt der Block von selbst auf. -->
@@ -468,9 +483,10 @@ import BedarfDialog from '../../components/planrahmen/BedarfDialog.vue'
 import PrStammdatenPanel from '../../components/planrahmen/PrStammdatenPanel.vue'
 import PrSprungleiste from '../../components/planrahmen/PrSprungleiste.vue'
 import PrVorschau from '../../components/planrahmen/PrVorschau.vue'
+import PrSteckbrief from '../../components/planrahmen/PrSteckbrief.vue'
 import { usePlanVorschau, VORSCHAU } from '../../composables/usePlanVorschau.js'
 import PrInfo from '../../components/planrahmen/PrInfo.vue'
-import { ABSCHNITTE, ERSTER_ABSCHNITT, aktiverAbschnitt, istMessbar, lesekanteFuer, zielId } from '../../components/planrahmen/abschnitte.mjs'
+import { ABSCHNITTE, ERSTER_ABSCHNITT, aktiverAbschnitt, istMessbar, lesekanteFuer, nachbarSchritt, zielId } from '../../components/planrahmen/abschnitte.mjs'
 import { leereDefinition, jsonText, jsonUebernehmen as jsonPruefen, feldPfadListe, feldKennungen } from '../../components/planrahmen/editor.mjs'
 import { plantypOptionen } from '../../components/planrahmen/auswahl.mjs'
 import DkButton from '../../components/ui/DkButton.vue'
@@ -534,6 +550,11 @@ function handyHinweisSchliessen() {
 // wird gegen den scrollenden Behälter (.dk-content), nicht gegen das Fenster.
 // Die Regel selbst steht ohne DOM in abschnitte.mjs (dort geprüft).
 const aktiverAbschnittId = ref(ERSTER_ABSCHNITT)
+// VORL-S2: der sichtbare Schritt IST der aktive Abschnitt — gewählt in der
+// Schrittleiste, im Steckbrief oder mit „Zurück/Weiter“ (kein Mitlaufen beim
+// Scrollen mehr: es steht nur ein Schritt im Bild).
+const schritt = computed(() => (ABSCHNITTE.some((a) => a.id === aktiverAbschnittId.value) ? aktiverAbschnittId.value : ERSTER_ABSCHNITT))
+const schrittName = (id) => ABSCHNITTE.find((a) => a.id === id)?.name || ''
 // VORL-UX4: ab dieser Breite steht die Vorschau NEBEN dem Formular (Manuel:
 // „wenn genug Platz: neben dem Formular, wenn zu eng: unter jeder Ansicht“).
 const VORSCHAU_DANEBEN_AB_PX = 1400
@@ -570,6 +591,8 @@ function abschnittPositionen() {
 }
 
 function aktivenAbschnittMessen() {
+  // VORL-S2: mit EINEM sichtbaren Schritt gibt es nichts zu messen.
+  if (SCHRITTWEISE) return
   if (beendet || typeof document === 'undefined' || reiter.value !== 'formular') return
   // Nach einem Sprung gilt das Ziel, bis der Nutzer selbst weiterscrollt
   // (sprungZiel wird von beiScroll gelöscht) oder die Zeit abläuft.
@@ -591,8 +614,22 @@ function aktivenAbschnittMessen() {
 // Zählt die Scroll-Meldungen seit dem Sprung (das erste gehört zum Sprung).
 let sprungMessungen = 0
 
+const SCHRITTWEISE = true
+/** Besondere Termine gehören zum Schritt „Wann?“. */
+const SCHRITT_ZU = { anlaesse: 'termine', grunddaten: '' }
+
+/** Schritt wechseln: anzeigen und an den Anfang des Formulars rollen. */
+function schrittZeigen(id) {
+  const ziel = Object.prototype.hasOwnProperty.call(SCHRITT_ZU, id) ? SCHRITT_ZU[id] : id
+  if (ziel) aktiverAbschnittId.value = ziel
+  if (typeof document === 'undefined') return
+  const el = document.querySelector('[data-test="pr-pe-raster"]')
+  el?.scrollIntoView?.({ behavior: 'smooth', block: 'start' })
+}
+
 /** Sprung: zum Abschnitt scrollen und ihn als aktiv setzen. */
 async function springen(id) {
+  if (SCHRITTWEISE) { schrittZeigen(id); return }
   if (typeof document === 'undefined') return
   aktiverAbschnittId.value = id
   const el = document.getElementById(zielId(id))
@@ -1222,6 +1259,7 @@ async function stammdatenPanelGeschlossen() {
   color: var(--dk-text); margin: 0; border-bottom: 1px solid var(--dk-divider); padding-bottom: var(--sp-2);
 }
 .pr-pe-json-kopf { margin: 0; font-size: var(--fs-12); font-weight: var(--fw-fett); text-transform: uppercase; letter-spacing: 0.05em; color: var(--dk-text-muted); }
+.pr-pe-schritte { display: flex; flex-wrap: wrap; gap: var(--sp-3); padding-top: var(--sp-2); }
 .pr-pe-zustandszeile { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); }
 .pr-pe-kollision-wahl { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3); }
 .pr-pe-hinweis { font-size: var(--fs-14); color: var(--dk-text-muted); margin: 0; line-height: 1.5; }

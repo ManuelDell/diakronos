@@ -2,12 +2,13 @@
   <div class="pr-re">
     <!-- Kurzform: eine Zeitachse, Felder ohne Präfix -->
     <template v-if="!reihen.length">
-      <PrTermineEditor :termine="sicherTermine()" :reihen-ids="['standard']" :kontext="kontext" :meldungen="meldungen" basis-pfad="termine" />
+      <PrTermineEditor v-show="teil !== 'felder'" :termine="sicherTermine()" :reihen-ids="['standard']" :kontext="kontext" :meldungen="meldungen" basis-pfad="termine" />
       <!-- UX-C3a: Kennung der Zwischenüberschrift „Felder pro Termin“ kommt von
            außen (Sprungziel „Felder“ des Plantyp-Editors) — hier nur der Halt. -->
-      <h4 class="pr-re-titel" :id="felderAnker || undefined" :data-abschnitt="felderAnker || undefined">Was wird geplant?<PrHilfe id="felder" /></h4>
-      <PrFelderEditor :felder="sicherFelder()" :kontext="kontext" :meldungen="meldungen" basis-pfad="felder/" />
+      <h4 v-show="teil !== 'termine'" class="pr-re-titel" :id="felderAnker || undefined" :data-abschnitt="felderAnker || undefined">Was wird geplant?<PrHilfe id="felder" /></h4>
+      <PrFelderEditor v-show="teil !== 'termine'" :felder="sicherFelder()" :kontext="kontext" :meldungen="meldungen" basis-pfad="felder/" />
       <DkButton
+        v-show="teil !== 'felder'"
         variant="secondary"
         size="md"
         @click="zuReihenWechseln"
@@ -39,18 +40,20 @@
             @click="reiheLoeschen(ri)"
           >✕</DkButton>
         </div>
-        <PrTermineEditor :termine="sicherReihenTermine(reihe)" :reihen-ids="reihenIds" :kontext="kontext" :meldungen="meldungen" :basis-pfad="'terminreihen/' + ri + '/termine'" />
+        <PrTermineEditor v-show="teil !== 'felder'" :termine="sicherReihenTermine(reihe)" :reihen-ids="reihenIds" :kontext="kontext" :meldungen="meldungen" :basis-pfad="'terminreihen/' + ri + '/termine'" />
         <h5
+          v-show="teil !== 'termine'"
           class="pr-re-unter-titel"
           :id="ri === 0 && felderAnker ? felderAnker : undefined"
           :data-abschnitt="ri === 0 && felderAnker ? felderAnker : undefined"
         >Felder dieser Reihe<span v-if="reihe.id"> — Pfade beginnen mit „{{ reihe.id }}:“</span></h5>
         <PrFelderEditor
+          v-show="teil !== 'termine'"
           :felder="sicherReihenFelder(reihe)" :kontext="kontext"
           :meldungen="meldungen" :basis-pfad="'terminreihen/' + ri + '/felder/'"
         />
       </div>
-      <div class="pr-re-knopfzeile">
+      <div v-show="teil !== 'felder'" class="pr-re-knopfzeile">
         <DkButton
           variant="secondary"
           size="md"
@@ -96,6 +99,8 @@ const props = defineProps({
    * Sprungliste und Markup dieselbe Quelle nutzen. Leer = kein Sprungziel.
    */
   felderAnker: { type: String, default: '' },
+  /** VORL-S2: 'termine' oder 'felder' zeigt nur diesen Teil (Schritt „Wann?“ bzw. „Was?“); 'alles' beide. */
+  teil: { type: String, default: 'alles' },
 })
 
 const reihen = computed(() => (Array.isArray(props.definition.terminreihen) ? props.definition.terminreihen : []))

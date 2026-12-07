@@ -40,13 +40,13 @@ const REIHEN = lies('components/planrahmen/PrReihenEditor.vue')
 
 // ── 1 · Sprungziele ────────────────────────────────────────────────────────
 
-test('UX-C3a: sechs Abschnitte in der Reihenfolge des Auftrags', () => {
+test('UX-C3a: die Abschnitte sind die fünf Schritte (VORL-S2)', () => {
   assert.deepEqual(ABSCHNITTE.map((a) => a.id),
-    ['grunddaten', 'termine', 'felder', 'anlaesse', 'regeln', 'ansichten'])
+    ['termine', 'wer', 'felder', 'regeln', 'ansichten'])
   assert.deepEqual(ABSCHNITTE.map((a) => a.name),
     // VORL-UX3: die Abschnitte heißen wie die Frage, die sie beantworten.
-    ['Was?', 'Wann?', 'Was wird geplant?', 'Was ist besonders?', 'Was gilt?', 'Wie sieht es aus?'])
-  assert.equal(ERSTER_ABSCHNITT, 'grunddaten')
+    ['Wann?', 'Wer?', 'Was?', 'Wie einteilen?', 'Wie sieht es aus?'])
+  assert.equal(ERSTER_ABSCHNITT, 'termine')
 })
 
 test('UX-C3a: jede Sprungkennung steht genau einmal im Markup', () => {
@@ -79,7 +79,7 @@ test('UX-C3a: „Felder“ springt in den Feld-Teil, nicht hinter den Block', ()
   assert.match(SEITE, /:felder-anker="zielId\('felder'\)"/)
   // Im Baustein sitzt die Kennung an der Zwischenüberschrift, und zwar nur,
   // wenn sie von außen kommt (`undefined` sonst — kein leeres id="").
-  assert.match(REIHEN, /<h4 class="pr-re-titel" :id="felderAnker \|\| undefined" :data-abschnitt="felderAnker \|\| undefined">Was wird geplant\?<PrHilfe id="felder" \/><\/h4>/)
+  assert.match(REIHEN, /<h4 v-show="teil !== 'termine'" class="pr-re-titel" :id="felderAnker \|\| undefined" :data-abschnitt="felderAnker \|\| undefined">Was wird geplant\?<PrHilfe id="felder" \/><\/h4>/)
   assert.match(REIHEN, /felderAnker: \{ type: String, default: '' \}/)
   // Der Anker steht INNERHALB des Abschnitts „Termine“.
   const abschnitt = SEITE.slice(SEITE.indexOf(`:id="zielId('termine')"`), SEITE.indexOf(`:id="zielId('anlaesse')"`))
@@ -128,7 +128,7 @@ test('UX-C3a: ausgeblendete Abschnitte liefern keine Position', () => {
 })
 
 test('UX-C3a: die Sprungliste führt alle Abschnitte und markiert den aktiven', () => {
-  assert.match(SPRUNG, /v-for="a in abschnitte"/)
+  assert.match(SPRUNG, /v-for="\(a, i\) in abschnitte"/)
   assert.match(SPRUNG, /:class="\{ 'is-aktiv': a\.id === aktiv \}"/)
   assert.match(SPRUNG, /:aria-current="a\.id === aktiv \? 'true' : undefined"/)
   assert.match(SPRUNG, /:href="'#' \+ zielId\(a\.id\)"/)
@@ -140,7 +140,8 @@ test('UX-C3a: Zähler nur wo eine Zahl etwas aussagt', () => {
   assert.equal(zaehler('grunddaten', { felder: [1, 2] }), null)
   assert.equal(zaehler('termine', { anlaesse: [1] }), null)
   assert.equal(zaehler('felder', { felder: [1, 2, 3] }), 3)
-  assert.equal(zaehler('anlaesse', { anlaesse: [{}, {}] }), 2)
+  // VORL-S2: „Besondere Termine“ gehören zum Schritt „Wann?“ — kein eigener Eintrag.
+  assert.equal(zaehler('anlaesse', { anlaesse: [{}, {}] }), null)
   assert.equal(zaehler('regeln', { regeln: [] }), 0)
   assert.equal(zaehler('ansichten', {}), 0)
 })
@@ -151,7 +152,7 @@ test('UX-C3a: vor dem ersten Abschnitt gilt der erste', () => {
   // Seite ganz oben: der erste Abschnitt steht UNTER der Lesekante, der
   // letzte ist weit weg — es bleibt beim ersten.
   const p = ABSCHNITTE.map((a, i) => ({ id: a.id, top: 40 + i * 600 }))
-  assert.equal(aktiverAbschnitt(p, 120), 'grunddaten')
+  assert.equal(aktiverAbschnitt(p, 120), ABSCHNITTE[0].id)
   // Auch wenn der letzte Abschnitt zufällig knapp unter der Kante steht, darf
   // der Seitenende-Puffer NICHT greifen, solange die Seite noch weitergeht —
   // sonst wäre beim Öffnen schon der letzte Eintrag markiert (im Bild gefunden).
@@ -261,8 +262,8 @@ test('UX-C3a: die Spalte zeigt die Begriffe des Abschnitts und blendet sich schm
   assert.equal(erklaerspalteZeigen(1199), false)
   assert.equal(erklaerspalteZeigen(390), false)
   // Die Begriffe des aktiven Abschnitts stehen zuerst (Reihenfolge des Textes).
-  const grunddaten = erklaerungenFuer('grunddaten').map((e) => e.id)
-  assert.deepEqual(grunddaten, ['kennung', 'anzeigename', 'dienstbereich', 'personenpool'])
+  const wer = erklaerungenFuer('wer').map((e) => e.id)
+  assert.deepEqual(wer, ['personenpool', 'dienstbereich'])
 })
 
 // ── 3b · Quellenangaben gegen die Doku prüfen ──────────────────────────────

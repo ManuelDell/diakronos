@@ -1148,3 +1148,4 @@ tests/vorl-ux2-name-kennung.test.mjs
 tests/vorl-ux3-fragen-muster.test.mjs
 tests/vorl-ux4-vorschau.test.mjs
 tests/vorl-s1-zustand.test.mjs
+tests/vorl-s2-schritte.test.mjs

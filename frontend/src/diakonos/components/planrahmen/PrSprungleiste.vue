@@ -4,7 +4,7 @@
        über der Seite. Sie ersetzt kein Menü — sie springt nur. -->
   <nav class="pr-sprung" :aria-label="'Abschnitte'" data-test="pr-pe-sprung">
     <a
-      v-for="a in abschnitte"
+      v-for="(a, i) in abschnitte"
       :key="a.id"
       class="pr-sprung-punkt"
       :class="{ 'is-aktiv': a.id === aktiv }"
@@ -13,6 +13,7 @@
       :data-abschnitt-sprung="a.id"
       @click.prevent="$emit('springen', a.id)"
     >
+      <span class="pr-sprung-nr" aria-hidden="true">{{ i + 1 }}</span>
       <span class="pr-sprung-name">{{ a.name }}</span>
       <span v-if="zahl(a.id) !== null" class="pr-sprung-zahl">{{ zahl(a.id) }}</span>
     </a>
@@ -108,4 +109,11 @@ function zahl(id) {
   }
   .pr-sprung-punkt.is-aktiv { border-color: var(--dk-accent); }
 }
+.pr-sprung-nr {
+  flex: none; width: var(--sp-5); height: var(--sp-5); border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: var(--fs-12); font-weight: var(--fw-fett);
+  background: var(--dk-surface-2); color: var(--dk-text-muted);
+}
+.pr-sprung-punkt.is-aktiv .pr-sprung-nr { background: var(--primary); color: var(--primary-ink); }
 </style>

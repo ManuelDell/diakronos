@@ -11,18 +11,20 @@ import { ABSCHNITTE } from '../src/diakonos/components/planrahmen/abschnitte.mjs
 const hier = dirname(fileURLToPath(import.meta.url))
 const quelle = (pfad) => readFileSync(join(hier, '..', 'src', 'diakonos', pfad), 'utf8')
 const EDITOR = quelle('pages/planrahmen/PlantypEditor.vue')
-const FRAGEN = ['Was?', 'Wann?', 'Was wird geplant?', 'Was ist besonders?', 'Was gilt?', 'Wie sieht es aus?']
+// VORL-S2: aus den sechs Fragen wurden fünf Schritte in Manuels Reihenfolge.
+const FRAGEN = ['Wann?', 'Wer?', 'Was?', 'Wie einteilen?', 'Wie sieht es aus?']
 
-test('die Sprungleiste nennt die sechs Fragen, die Kennungen bleiben', () => {
+test('die Sprungleiste nennt die Schritte als Fragen', () => {
   assert.deepEqual(ABSCHNITTE.map((a) => a.name), FRAGEN)
-  assert.deepEqual(ABSCHNITTE.map((a) => a.id), ['grunddaten', 'termine', 'felder', 'anlaesse', 'regeln', 'ansichten'])
+  assert.deepEqual(ABSCHNITTE.map((a) => a.id), ['termine', 'wer', 'felder', 'regeln', 'ansichten'])
 })
 
 test('die Abschnitte der Seite tragen dieselben Fragen', () => {
-  for (const frage of ['Was?', 'Wann?', 'Was ist besonders?', 'Was gilt?', 'Wie sieht es aus?']) {
-    assert.ok(EDITOR.includes(`<h2 class="pr-pe-titel">${frage}<PrHilfe`), frage)
+  for (const frage of ['Wer?', 'Wie einteilen?', 'Wie sieht es aus?', 'Besondere Termine', 'Name']) {
+    assert.ok(EDITOR.includes(`class="pr-pe-titel">${frage}<PrHilfe`), frage)
   }
   assert.match(quelle('components/planrahmen/PrReihenEditor.vue'), />Was wird geplant\?<PrHilfe id="felder" \/><\/h4>/)
+  assert.match(EDITOR, /<h2 v-show="schritt === 'termine'" class="pr-pe-titel">Wann\?<PrHilfe/)
 })
 
 test('Parameter, Angaben, Listen, Rollen und Versionen liegen unter „Erweitert“', () => {
