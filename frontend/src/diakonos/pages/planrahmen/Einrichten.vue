@@ -17,20 +17,28 @@
     <!-- UXP-R21: Der Anlege-Bereich steht auch OHNE vorhandene Vorlagen bereit —
          sonst kommt man auf einer frischen Installation nie zur ersten Vorlage. -->
     <section v-if="!laden && !fehler.length && rechte.darf_anlegen" class="pr-ein-neu">
-      <h2>Neue Planvorlage</h2>
-      <label for="pr-ein-vorlage">Vorlage</label>
-      <select id="pr-ein-vorlage" v-model="vorlage" class="dk-form-select">
-        <option value="">Leer anfangen</option>
-        <option v-for="name in freieVorlagen" :key="name" :value="name">{{ vorlagenName(name) }}</option>
-      </select>
-      <p v-if="kochbuch.length && !freieVorlagen.length" class="pr-ein-hinweis">
-        Alle mitgelieferten Vorlagen sind bereits angelegt. Bearbeite eine bestehende
-        Vorlage, um eine neue Version anzulegen.
-      </p>
-      <DkButton
-        variant="primary"
-        @click="anlegen"
-      >Planvorlage anlegen</DkButton>
+      <h2>Neue Planvorlage: Womit möchtest du anfangen?</h2>
+      <!-- VORL-UX3: Muster statt leerem Formular. Ein Muster ist nur der
+           Anfang — der Name wird im Editor vergeben, die Kennung folgt ihm. -->
+      <ul class="pr-ein-muster" data-muster>
+        <li v-for="name in kochbuch" :key="name">
+          <DkButton variant="secondary" class="pr-ein-karte" :data-muster-karte="name" @click="anlegen(name)">
+            <span class="pr-ein-karte-inhalt">
+              <strong class="pr-ein-karte-titel">{{ vorlagenName(name) }}</strong>
+              <span class="pr-ein-karte-text">{{ vorlagenText(name) }}</span>
+              <span v-if="bekannteKennungen.has(name)" class="pr-ein-karte-notiz">Gibt es schon — beim Anlegen einen eigenen Namen vergeben.</span>
+            </span>
+          </DkButton>
+        </li>
+        <li>
+          <DkButton variant="ghost" class="pr-ein-karte pr-ein-karte--leer" data-muster-karte="" @click="anlegen('')">
+            <span class="pr-ein-karte-inhalt">
+              <strong class="pr-ein-karte-titel">Leere Vorlage</strong>
+              <span class="pr-ein-karte-text">Alles selbst anlegen.</span>
+            </span>
+          </DkButton>
+        </li>
+      </ul>
     </section>
     <template v-if="!laden && !fehler.length && typen.length">
       <section v-for="typ in typen" :key="typ.id" class="pr-ein-typ">
@@ -113,11 +121,24 @@ const VORLAGEN_NAMEN = {
   predigerplan: 'Predigerplan', putzplan: 'Putzplan', technik: 'Technik',
 }
 const vorlagenName = key => VORLAGEN_NAMEN[key] || key
-// UXP-R5: nur noch Vorlagen anbieten, deren Kennung es noch nicht gibt.
-const freieVorlagen = computed(() => kochbuch.value.filter((k) => !bekannteKennungen.value.has(k)))
+// VORL-UX3: ein Satz je Muster, damit die Auswahl ohne Öffnen verständlich ist.
+const VORLAGEN_TEXTE = {
+  chorplan: 'Lieder je Chortermin, mit Dirigent und Klavier.',
+  freizeit: 'Tagesprogramm einer Freizeit in Blöcken.',
+  musikteams: 'Musikteams wechseln sich an den Gottesdiensten ab.',
+  programm: 'Ablauf eines einzelnen Programms.',
+  gottesdienstablauf: 'Ablauf des Gottesdienstes, frei sortierbar.',
+  kindergottesdienst: 'Mitarbeitende im Kindergottesdienst.',
+  musikerplan: 'Einzelne Musiker je Gottesdienst.',
+  predigerplan: 'Wer predigt an welchem Sonntag.',
+  putzplan: 'Putzdienst der Reihe nach.',
+  technik: 'Technikdienst je Gottesdienst.',
+}
+const vorlagenText = key => VORLAGEN_TEXTE[key] || 'Mitgeliefertes Muster.'
 const bekannteKennungen = computed(() => new Set(typen.value.map((t) => t.schluessel)))
 
-function anlegen() {
+function anlegen(muster = '') {
+  vorlage.value = muster
   sessionStorage.setItem('pr-editor-vorlage', vorlage.value)
   window.location.hash = editorRoute('neu')
 }
@@ -156,7 +177,15 @@ onUnmounted(() => { aktiv = false; request++ })
 </script>
 
 <style scoped>
-.pr-ein-neu { display: grid; gap: var(--sp-3); padding: var(--sp-4); border: 1px solid var(--dk-border); border-radius: 12px; background: var(--dk-surface); margin-bottom: var(--sp-5); max-width: 600px; }
+.pr-ein-neu { display: grid; gap: var(--sp-3); margin-bottom: var(--sp-5); }
+.pr-ein-muster { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-3); grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+.pr-ein-muster li { display: flex; min-width: 0; }
+.pr-ein-muster .pr-ein-karte { width: 100%; height: auto; min-height: 0; padding: var(--sp-4); justify-content: flex-start; text-align: left; white-space: normal; border-radius: var(--radius-lg); }
+.pr-ein-muster .pr-ein-karte--leer { border: var(--rahmen-breite) dashed var(--rahmen-farbe); }
+.pr-ein-karte-inhalt { display: flex; flex-direction: column; gap: var(--sp-1); min-width: 0; }
+.pr-ein-karte-titel { font-size: var(--fs-16); color: var(--dk-text); }
+.pr-ein-karte-text, .pr-ein-karte-notiz { font-size: var(--fs-12); font-weight: var(--fw-normal); color: var(--dk-text-muted); }
+.pr-ein-karte-notiz { color: var(--dk-text-subtle); }
 .pr-ein-neu h2,.pr-ein-typ h2,.pr-ein-kopf p { margin: 0; }
 .pr-ein-neu h2,.pr-ein-typ h2 { font-size: var(--fs-16); }
 .pr-ein-typ { padding: var(--sp-4); border: 1px solid var(--dk-border); border-radius: 12px; margin-top: var(--sp-3); min-width: 0; }
@@ -167,5 +196,4 @@ onUnmounted(() => { aktiv = false; request++ })
 .pr-ein-versionen { padding-left: var(--sp-5); }
 .pr-ein-versionen li { margin-top: var(--sp-3); overflow-wrap: anywhere; }
 .pr-ein-versionen span,.pr-ein-versionen small { display: block; margin-top: var(--sp-1); }
-.pr-ein-hinweis { font-size: var(--fs-14); color: var(--dk-text-muted); margin: 0; }
 </style>

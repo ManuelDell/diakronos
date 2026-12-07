@@ -5,7 +5,7 @@
       <PrTermineEditor :termine="sicherTermine()" :reihen-ids="['standard']" :kontext="kontext" :meldungen="meldungen" basis-pfad="termine" />
       <!-- UX-C3a: Kennung der Zwischenüberschrift „Felder pro Termin“ kommt von
            außen (Sprungziel „Felder“ des Plantyp-Editors) — hier nur der Halt. -->
-      <h4 class="pr-re-titel" :id="felderAnker || undefined" :data-abschnitt="felderAnker || undefined">Felder pro Termin<PrHilfe id="felder" /></h4>
+      <h4 class="pr-re-titel" :id="felderAnker || undefined" :data-abschnitt="felderAnker || undefined">Was wird geplant?<PrHilfe id="felder" /></h4>
       <PrFelderEditor :felder="sicherFelder()" :kontext="kontext" :meldungen="meldungen" basis-pfad="felder/" />
       <DkButton
         variant="secondary"
@@ -153,7 +153,8 @@ function zurKurzform() {
    (`felderAnker`). Der Abstand zur Lesekante muss HIER stehen: das scoped-CSS
    der Seite erreicht ein Element im Kind nicht (Scoped-Attribut fehlt), die
    Überschrift klebte sonst unter dem Band der Sprungleiste. */
-.pr-re-titel { scroll-margin-top: 90px; font-size: var(--fs-12); font-weight: var(--fw-fett); text-transform: uppercase; letter-spacing: 0.05em; color: var(--dk-text-muted); margin: var(--sp-1) 0 0; }
+/* VORL-UX3: „Was wird geplant?“ steht wie die übrigen Fragen der Seite. */
+.pr-re-titel { scroll-margin-top: 90px; font-size: var(--fs-20); font-weight: var(--fw-fett); color: var(--dk-text); margin: var(--sp-4) 0 0; }
 .pr-re-reihe { border: 1px solid var(--dk-border); border-radius: 12px; background: var(--dk-surface); padding: var(--sp-3); display: flex; flex-direction: column; gap: var(--sp-2); }
 .pr-re-kopf { display: flex; align-items: center; gap: var(--sp-2); flex-wrap: wrap; }
 .pr-re-id { max-width: 180px; font-family: var(--font-mono); }

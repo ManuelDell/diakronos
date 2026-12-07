@@ -32,12 +32,12 @@ export const ERSTER_ABSCHNITT = 'grunddaten'
  * tragen keine).
  */
 export const ABSCHNITTE = [
-    { id: 'grunddaten', name: 'Grunddaten', erklaerung: ['kennung', 'anzeigename', 'dienstbereich', 'personenpool'] },
-    { id: 'termine', name: 'Termine', erklaerung: ['terminreihe', 'feld'] },
-    { id: 'felder', name: 'Felder', zaehler: 'felder', erklaerung: ['feld', 'feldart'] },
-    { id: 'anlaesse', name: 'Anlässe', zaehler: 'anlaesse', erklaerung: ['anlass', 'wirkung'] },
-    { id: 'regeln', name: 'Regeln', zaehler: 'regeln', erklaerung: ['regel', 'stufe'] },
-    { id: 'ansichten', name: 'Ansichten', zaehler: 'ansichten', erklaerung: ['ansicht', 'formatvorlage'] },
+    { id: 'grunddaten', name: 'Was?', erklaerung: ['kennung', 'anzeigename', 'dienstbereich', 'personenpool'] },
+    { id: 'termine', name: 'Wann?', erklaerung: ['terminreihe', 'feld'] },
+    { id: 'felder', name: 'Was wird geplant?', zaehler: 'felder', erklaerung: ['feld', 'feldart'] },
+    { id: 'anlaesse', name: 'Was ist besonders?', zaehler: 'anlaesse', erklaerung: ['anlass', 'wirkung'] },
+    { id: 'regeln', name: 'Was gilt?', zaehler: 'regeln', erklaerung: ['regel', 'stufe'] },
+    { id: 'ansichten', name: 'Wie sieht es aus?', zaehler: 'ansichten', erklaerung: ['ansicht', 'formatvorlage'] },
 ]
 
 /**

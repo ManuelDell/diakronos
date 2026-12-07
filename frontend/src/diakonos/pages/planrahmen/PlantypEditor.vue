@@ -113,7 +113,7 @@
           </label>
         </div>
         <section :id="zielId('grunddaten')" class="pr-pe-abschnitt" :data-abschnitt="zielId('grunddaten')">
-          <h2 class="pr-pe-titel">Grunddaten<PrHilfe id="grunddaten" /></h2>
+          <h2 class="pr-pe-titel">Was?<PrHilfe id="grunddaten" /></h2>
           <div class="pr-pe-zeile">
             <!-- VORL-UX2: eingegeben wird der Name; die Kennung folgt ihm bis
                  zum ersten Speichern und steht klein daneben. -->
@@ -189,7 +189,7 @@
         </section>
 
         <section :id="zielId('termine')" class="pr-pe-abschnitt" :data-abschnitt="zielId('termine')">
-          <h2 class="pr-pe-titel">Termine und Felder<PrHilfe id="termine" /></h2>
+          <h2 class="pr-pe-titel">Wann?<PrHilfe id="termine" /></h2>
           <!-- UX-C3a: das Sprungziel „Felder“ sitzt am Feld-Teil INNERHALB des
                Bausteins (Zwischenüberschrift „Felder pro Termin“) — nicht
                hinter dem ganzen Block, sonst landete man bei „Anlässe“. -->
@@ -200,7 +200,7 @@
         </section>
 
         <section :id="zielId('anlaesse')" class="pr-pe-abschnitt" :data-abschnitt="zielId('anlaesse')">
-          <h2 class="pr-pe-titel">Anlässe<PrHilfe id="anlaesse" /></h2>
+          <h2 class="pr-pe-titel">Was ist besonders?<PrHilfe id="anlaesse" /></h2>
           <p v-if="!anlaesse.length" class="pr-pe-leer">Keine Anlässe — jeder Termin hat dieselbe Struktur.</p>
           <div v-for="(a, ai) in anlaesse" :key="ai" class="pr-pe-anlass">
             <div class="pr-pe-zeile">
@@ -290,13 +290,8 @@
           >+ Anlass anlegen</DkButton>
         </section>
 
-        <section id="pr-pe-deklarationen" class="pr-pe-abschnitt">
-          <h2 class="pr-pe-titel">Deklarationen</h2>
-          <PrDeklarationenEditor :definition="definition" :kontext="kontext" :meldungen="pruefMeldungen" />
-        </section>
-
         <section :id="zielId('regeln')" class="pr-pe-abschnitt" :data-abschnitt="zielId('regeln')">
-          <h2 class="pr-pe-titel">Regeln<PrHilfe id="regeln" /></h2>
+          <h2 class="pr-pe-titel">Was gilt?<PrHilfe id="regeln" /></h2>
           <PrRegelnEditor :regeln="regeln" :bausteine="regelBausteine" :kontext="kontext" :meldungen="pruefMeldungen" />
           <p v-if="!Object.keys(regelBausteine).length" class="pr-pe-hinweis">
             Die Baustein-Registry wird noch nachgeladen — die Formularfelder der
@@ -305,23 +300,31 @@
         </section>
 
         <section :id="zielId('ansichten')" class="pr-pe-abschnitt" :data-abschnitt="zielId('ansichten')">
-          <h2 class="pr-pe-titel">Ansichten<PrHilfe id="ansichten" /></h2>
+          <h2 class="pr-pe-titel">Wie sieht es aus?<PrHilfe id="ansichten" /></h2>
           <PrAnsichtenEditor :ansichten="ansichten" :definition="definition" :meldungen="pruefMeldungen" />
         </section>
 
-        <section class="pr-pe-abschnitt">
-          <h2 class="pr-pe-titel">Versionen<PrHilfe id="versionen" /></h2>
-          <p v-if="!versionen.length" class="pr-pe-leer">Diese Definition wurde noch nie gespeichert.</p>
-          <ul v-else class="pr-pe-versionen">
-            <li v-for="v in versionen.slice().reverse()" :key="v.id" class="pr-pe-version">
-              <span class="pr-pe-version-haupt">Version {{ v.versionsnummer }} · gültig ab {{ datumText(v.gueltig_ab, false) }}</span>
-              <span class="pr-pe-version-neben">
-                <span v-if="v.erstellt_von" class="dk-badge">{{ v.erstellt_von }}</span>
-                <span v-if="v.kommentar" class="pr-pe-version-kommentar">{{ v.kommentar }}</span>
-              </span>
-            </li>
-          </ul>
-        </section>
+        <!-- VORL-UX3: Fachteile stehen eingeklappt am Ende. Meldet die
+             Prüfung dort etwas, klappt der Block von selbst auf. -->
+        <details class="pr-pe-erweitert" :open="erweitertOffen" @toggle="erweitertOffen = $event.target.open">
+          <summary class="pr-pe-erweitert-kopf">Erweitert: Parameter, Angaben, Listen, Rollen, Versionen</summary>
+          <section id="pr-pe-deklarationen" class="pr-pe-abschnitt">
+            <PrDeklarationenEditor :definition="definition" :kontext="kontext" :meldungen="pruefMeldungen" />
+          </section>
+          <section class="pr-pe-abschnitt">
+            <h2 class="pr-pe-titel">Versionen<PrHilfe id="versionen" /></h2>
+            <p v-if="!versionen.length" class="pr-pe-leer">Diese Definition wurde noch nie gespeichert.</p>
+            <ul v-else class="pr-pe-versionen">
+              <li v-for="v in versionen.slice().reverse()" :key="v.id" class="pr-pe-version">
+                <span class="pr-pe-version-haupt">Version {{ v.versionsnummer }} · gültig ab {{ datumText(v.gueltig_ab, false) }}</span>
+                <span class="pr-pe-version-neben">
+                  <span v-if="v.erstellt_von" class="dk-badge">{{ v.erstellt_von }}</span>
+                  <span v-if="v.kommentar" class="pr-pe-version-kommentar">{{ v.kommentar }}</span>
+                </span>
+              </li>
+            </ul>
+          </section>
+        </details>
         </div>
 
         <!-- UX-C3a: nur im Formular-Reiter; unter 1200 px per CSS ausgeblendet. -->
@@ -899,6 +902,13 @@ async function ladenAlles() {
 
 const grundstand = ref('')
 
+// VORL-UX3: „Erweitert“ ist zu, solange dort nichts zu klären ist.
+const erweitertOffen = ref(false)
+const ERWEITERT_PFADE = ['parameter', 'merkmale', 'sammlungen', 'rollen']
+watch(() => pruefMeldungen.value, (liste) => {
+  if ((liste || []).some((m) => ERWEITERT_PFADE.some((p) => String(m.pfad || '').replace(/^\//, '').startsWith(p)))) erweitertOffen.value = true
+})
+
 // VORL-UX2: Kennungen des zuletzt geladenen/gespeicherten Standes bleiben
 // fest — nur neue Einträge folgen ihrem Namen. Bei einer NEUEN Vorlage ist
 // die Kennung der Vorlage selbst noch frei (auch wenn ein Muster sie mitbringt).
@@ -1146,9 +1156,13 @@ async function stammdatenPanelGeschlossen() {
    Kind-Baustein — ihr Abstand steht dort (scoped-CSS der Seite erreicht sie
    nicht, siehe PrReihenEditor.vue). */
 .pr-pe-abschnitt { display: flex; flex-direction: column; gap: var(--sp-2); scroll-margin-top: 90px; }
+.pr-pe-erweitert { display: flex; flex-direction: column; gap: var(--sp-4); }
+.pr-pe-erweitert-kopf { cursor: pointer; font-size: var(--fs-14); font-weight: var(--fw-fett); color: var(--dk-text-muted); padding: var(--sp-2) 0; }
+.pr-pe-erweitert[open] > .pr-pe-erweitert-kopf { margin-bottom: var(--sp-3); }
+/* VORL-UX3: die Abschnitte heißen wie die Frage, die sie beantworten. */
 .pr-pe-titel {
-  font-size: var(--fs-12); font-weight: var(--fw-fett); text-transform: uppercase; letter-spacing: 0.05em;
-  color: var(--dk-text-muted); margin: 0; border-bottom: 1px solid var(--dk-divider); padding-bottom: var(--sp-2);
+  font-size: var(--fs-20); font-weight: var(--fw-fett);
+  color: var(--dk-text); margin: 0; border-bottom: 1px solid var(--dk-divider); padding-bottom: var(--sp-2);
 }
 .pr-pe-json-kopf { margin: 0; font-size: var(--fs-12); font-weight: var(--fw-fett); text-transform: uppercase; letter-spacing: 0.05em; color: var(--dk-text-muted); }
 .pr-pe-hinweis { font-size: var(--fs-14); color: var(--dk-text-muted); margin: 0; line-height: 1.5; }
