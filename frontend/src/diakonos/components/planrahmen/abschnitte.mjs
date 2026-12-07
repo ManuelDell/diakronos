@@ -127,7 +127,7 @@ export const ERKLAERUNGEN = [
         id: 'stufe',
         begriff: 'Stufe',
         text: 'Wie streng eine Regel gilt: muss wird nie verletzt, sollte möglichst erfüllt, hinweis ist nur ein Anzeigepunkt.',
-        quelle: 'REFERENZ.md:316 (`stufe`) · LEITFADEN.md B8 (Regeln)',
+        quelle: 'REFERENZ.md:319 (`stufe`) · LEITFADEN.md B8 (Regeln)',
     },
     {
         id: 'ansicht',

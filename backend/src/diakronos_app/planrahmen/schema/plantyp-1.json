@@ -457,6 +457,11 @@
           "$ref": "#/$defs/fuellstrategie",
           "description": "Wie der Generator dieses Feld befuellt: manuell, reihum, der_reihe_nach, vorbelegen oder optimieren. Ohne Angabe gilt 'optimieren' bei Rollen-/Sammlungsfeldern, sonst 'manuell'."
         },
+        "fortsetzung": {
+          "type": "string",
+          "description": "Nur bei art 'text': das Feld setzt ein Thema am Stueck fort (z. B. 'Markus-Evangelium'). Je Termin wird als Wert eingetragen, bis wohin man gekommen ist ('Mk 4,20'); der naechste Termin zeigt 'weiter ab Mk 4,20'. Reine Darstellung — die Automatik fuellt das Feld nicht.",
+          "examples": ["Markus-Evangelium"]
+        },
         "aus": {
           "type": "string",
           "description": "Nur bei fuellen 'vorbelegen': woher der Wert kommt. Entweder ein Merkmal des Sammlungseintrags ('eintrag.<merkmal>', z. B. 'eintrag.dirigent') oder ein Feld-Pfad eines anderen Felds. Darf Parameterreferenzen enthalten."

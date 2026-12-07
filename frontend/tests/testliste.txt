@@ -1152,3 +1152,4 @@ tests/vorl-s2-schritte.test.mjs
 tests/vorl-s3-personentabelle.test.mjs
 tests/vorl-s3c-listenpflege.test.mjs
 tests/vorl-s4-saetze-herkunft.test.mjs
+tests/vorl-s5-fortsetzung.test.mjs

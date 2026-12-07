@@ -159,6 +159,9 @@ Beispiele: `{"gruppe_unter": "Musikteams"}`, `["Gruppe 1", "Gruppe 3"]`.
 - **`anzeigenamen`** — Nur bei art 'auswahl': Anzeigename je Auswahlwert, z. B. {"Maennerchor": "Männerchor"}. Der Schluessel ist der gespeicherte Wert aus `werte`, der Text das, was die Oberflaeche zeigt. Fehlt ein Eintrag, wird der Wert selbst angezeigt.
 - **`mehrfach`** (Vorgabe: `False`) — Nur bei art 'auswahl': ob das Feld mehrere Werte zugleich halten darf (z. B. Ensemble 'Chor' UND Begleitung 'Orchester' — 'Mir/Orch' als Kombination aus Person und Ensemble).
 - **`fuellen`** — Wie der Generator dieses Feld befuellt: manuell, reihum, der_reihe_nach, vorbelegen oder optimieren. Ohne Angabe gilt 'optimieren' bei Rollen-/Sammlungsfeldern, sonst 'manuell'.
+- **`fortsetzung`** — Nur bei art 'text': das Feld setzt ein Thema am Stueck fort (z. B. 'Markus-Evangelium'). Je Termin wird als Wert eingetragen, bis wohin man gekommen ist ('Mk 4,20'); der naechste Termin zeigt 'weiter ab Mk 4,20'. Reine Darstellung — die Automatik fuellt das Feld nicht.
+
+Beispiele: `"Markus-Evangelium"`.
 - **`aus`** — Nur bei fuellen 'vorbelegen': woher der Wert kommt. Entweder ein Merkmal des Sammlungseintrags ('eintrag.<merkmal>', z. B. 'eintrag.dirigent') oder ein Feld-Pfad eines anderen Felds. Darf Parameterreferenzen enthalten.
 - **`inhalt`** — Nur bei art 'gruppe': die Unterfelder dieser Gruppe.
 - **`varianten`** — Nur bei art 'gruppe': alternative Auspraegungen, von denen EINE gilt (z. B. 'sonne'/'regen'); beide werden geplant, es gilt je Termin eine. Jede Variante ist ein Objekt {id, name?, inhalt?, bedingung?} ODER die Kurzform eines Strings (dann sind 'name', 'inhalt' und 'bedingung' leer). Ohne eigenes 'inhalt' gilt das der Gruppe; mit eigenem 'inhalt' ersetzt es das der Gruppe fuer diese Variante (die Regen-Variante darf so andere Felder haben).

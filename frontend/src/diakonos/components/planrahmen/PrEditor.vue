@@ -142,7 +142,7 @@
 
         <!-- Freie Werte nach Feldart -->
         <div v-else-if="art === 'text'" class="pr-ed-feld">
-          <label class="pr-ed-label" for="pr-ed-text">Text</label>
+          <label class="pr-ed-label" for="pr-ed-text">{{ fortsetzungThema ? `${fortsetzungThema}: bis wohin gekommen?` : 'Text' }}</label>
           <textarea id="pr-ed-text" class="dk-form-textarea" rows="3" :value="stringWert" @input="wahl = $event.target.value"></textarea>
         </div>
 
@@ -280,6 +280,8 @@ const speichert = ref(false)
 const slot = computed(() => props.slots.find((s) => s.feld_pfad === zielPfad.value) || null)
 const art = computed(() => slot.value?.art || '')
 const feldDeklaration = computed(() => slot.value?.feld || {})
+/** VORL-S5: Thema eines Fortsetzungs-Felds (leer bei gewöhnlichem Text). */
+const fortsetzungThema = computed(() => (art.value === 'text' ? String(feldDeklaration.value.fortsetzung || '') : ''))
 
 const KANDIDATEN_ARTEN = new Set(['person', 'personen', 'team', 'eintrag', 'auswahl'])
 const istMehrfach = computed(() => art.value === 'personen' || !!feldDeklaration.value.mehrfach)

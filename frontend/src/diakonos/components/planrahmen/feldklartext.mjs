@@ -78,6 +78,7 @@ function inhaltText(feld, kontext) {
     const n = (feld.elemente || []).length
     return `Ablauf mit ${n} ${n === 1 ? 'Art' : 'Arten'} von Einträgen`
   }
+  if (art === 'text' && feld.fortsetzung) return `Fortsetzung „${feld.fortsetzung}“ — jeder trägt ein, bis wohin er kam`
   return { text: 'Text', zahl: 'Zahl', datum: 'Datum' }[art] || art
 }
 

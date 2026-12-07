@@ -85,6 +85,23 @@
           </label>
         </div>
 
+        <!-- VORL-S5: woher kommt der Inhalt? Liste (der Reihe nach), Fortsetzung
+             (ein Thema am Stück) oder frei. Die Wahl stellt Feldart und
+             Angaben passend ein. -->
+        <div v-if="f.art === 'eintrag' || f.art === 'text'" class="pr-fb-zeile" data-herkunft-wahl>
+          <label class="pr-fb-label">Woher kommt der Inhalt?
+            <select class="dk-form-select" :value="herkunftVon(f)" aria-label="Woher kommt der Inhalt?" @change="herkunftSetzen(f, $event.target.value)">
+              <option value="liste">Aus einer Liste — der Reihe nach oder nach Regeln</option>
+              <option value="fortsetzung">Fortsetzung — ein Buch oder Thema am Stück</option>
+              <option value="frei">Frei — jeder trägt es selbst ein</option>
+            </select>
+          </label>
+          <label v-if="herkunftVon(f) === 'fortsetzung'" class="pr-fb-label">Woran wird fortgesetzt?
+            <input v-model="f.fortsetzung" type="text" class="dk-form-input" placeholder="Markus-Evangelium" />
+            <span class="pr-fb-hilfe">Nach jedem Termin wird eingetragen, bis wohin man kam. Der nächste Termin zeigt „weiter ab …“.</span>
+          </label>
+        </div>
+
         <!-- Art-spezifisch -->
         <div v-if="f.art === 'person' || f.art === 'personen'" class="pr-fb-zeile">
           <label class="pr-fb-label"><span class="pr-fb-label-zeile">Wer kommt in Frage?<PrHilfe id="kriterien" /></span>
@@ -428,6 +445,26 @@ function ausWarnung(feld) {
 
 /** VORL-S4: springt in einen Schritt des Editors (fehlt außerhalb des Editors). */
 const schrittZeigen = inject(SCHRITT_ZEIGEN, null)
+
+/** VORL-S5: 'liste' | 'fortsetzung' | 'frei' — abgelesen an Feldart und Angaben. */
+function herkunftVon(feld) {
+  if (feld?.art === 'eintrag') return 'liste'
+  return typeof feld?.fortsetzung === 'string' ? 'fortsetzung' : 'frei'
+}
+function herkunftSetzen(feld, wahl) {
+  if (wahl === 'liste') {
+    feld.art = 'eintrag'
+    delete feld.fortsetzung
+    return
+  }
+  feld.art = 'text'
+  delete feld.sammlung
+  delete feld.aus
+  // Text füllt die Automatik nicht — eine Füllart aus der Listen-Zeit entfällt.
+  delete feld.fuellen
+  if (wahl === 'fortsetzung') feld.fortsetzung = typeof feld.fortsetzung === 'string' ? feld.fortsetzung : ''
+  else delete feld.fortsetzung
+}
 
 /** VORL-S3c: ein Eintrag-Feld mit EIGENER Liste (die Liedliste hat ihre eigene Pflege). */
 function eigeneListe(feld) {

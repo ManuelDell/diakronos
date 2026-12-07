@@ -292,7 +292,7 @@ test('UX-C3a: die Quellenangaben zeigen auf die richtigen Doku-Zeilen', () => {
     ['kennung', 'REFERENZ.md', 11, /`id`/],
     ['anzeigename', 'REFERENZ.md', 14, /`name`/],
     ['personenpool', 'REFERENZ.md', 27, /`gruppen`/],
-    ['stufe', 'REFERENZ.md', 316, /`stufe`/],
+    ['stufe', 'REFERENZ.md', 319, /`stufe`/],
   ]
   for (const [id, datei, nr, muster] of erwartet) {
     const zeile = dokuZeile(datei, nr)

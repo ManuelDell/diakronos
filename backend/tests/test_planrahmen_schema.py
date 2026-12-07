@@ -875,3 +875,19 @@ def test_programm_kopf_platzhalter_geprueft() -> None:
     d = _plantyp(ansichten=[{"art": "programm", "kopf": "{parameter.gibtsnicht}"}])
     m = _fehler_mit_code(pruefe_plantyp(d), "format_unbekannter_parameter")
     assert m.stufe == "warnung"
+
+
+def test_fortsetzung_nur_am_textfeld() -> None:
+    """VORL-S5: 'fortsetzung' ist am Text-Feld gueltig, sonst eine Warnung."""
+    def definition(art: str) -> dict:
+        feld = {"id": "thema", "art": art, "fortsetzung": "Markus-Evangelium"}
+        if art == "auswahl":
+            feld["werte"] = ["a"]
+        return {"schema": "diakronos/plantyp@1", "id": "fs", "name": "Fortsetzung",
+                "termine": {"regel": "FREQ=WEEKLY;BYDAY=SU"}, "felder": [feld]}
+
+    gut = pruefe_plantyp(definition("text"))
+    assert not [m for m in gut if m.code == "fortsetzung_ohne_text"]
+    assert not [m for m in gut if m.stufe == "fehler"], [m.meldung for m in gut]
+    schlecht = pruefe_plantyp(definition("auswahl"))
+    assert [m for m in schlecht if m.code == "fortsetzung_ohne_text" and m.stufe == "warnung"]

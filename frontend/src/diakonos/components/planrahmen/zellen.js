@@ -36,8 +36,35 @@ export function feldWertText(feld, wert) {
     return wertText(wert)
 }
 
+/**
+ * VORL-S5: der zuletzt eingetragene Stand eines Fortsetzungs-Felds VOR diesem
+ * Termin („bis Mk 4,20“ vom Sonntag davor) — oder '' ohne Vorgänger.
+ * Braucht die Termine des Plans (für die Reihenfolge nach Datum).
+ */
+export function vorherigerStand(eintraege, termine, termin, feldPfad) {
+    const datum = new Map((termine || []).map((t) => [t.id, String(t.datum || '')]))
+    const heute = String(termin?.datum || datum.get(termin?.id) || '')
+    if (!heute) return ''
+    let bestes = ''
+    let stand = ''
+    for (const e of eintraege || []) {
+        if (e.feld_pfad !== feldPfad || typeof e.wert !== 'string' || !e.wert.trim()) continue
+        const d = datum.get(e.termin) || String(e.datum || '')
+        if (d && d < heute && d > bestes) { bestes = d; stand = e.wert.trim() }
+    }
+    return stand
+}
+
+/** VORL-S5: „Markus-Evangelium · weiter ab Mk 3,7 · bis Mk 4,20“. */
+export function fortsetzungText(feld, wert, vorher) {
+    const teile = [String(feld?.fortsetzung || '')]
+    if (vorher) teile.push(`weiter ab ${vorher}`)
+    if (typeof wert === 'string' && wert.trim()) teile.push(`bis ${wert.trim()}`)
+    return teile.filter(Boolean).join(' · ')
+}
+
 /** Eine Zeile je Instanz eines einfachen Felds. */
-export function feldZellen({ eintraege, plan, termin, feldPfad, feld, format }) {
+export function feldZellen({ eintraege, plan, termin, feldPfad, feld, format, termine }) {
     const unterDeklaration = new Map()
     for (const u of feld?.inhalt || []) unterDeklaration.set(u.id, u)
     return instanzenZu(eintraege, termin?.id, feldPfad).map((instanz) => {
@@ -48,6 +75,9 @@ export function feldZellen({ eintraege, plan, termin, feldPfad, feld, format }) 
         let text = ''
         if (format && (gesetzt || unter.length)) {
             text = formatVorlage(format, zellenKontext(plan, termin, instanz, feld))
+        }
+        if (!text && feld?.fortsetzung) {
+            text = fortsetzungText(feld, wert, vorherigerStand(eintraege, termine, termin, feldPfad))
         }
         if (!text) {
             const teile = gesetzt ? [feldWertText(feld, wert)] : []
@@ -71,7 +101,7 @@ export function pfadBlattName(vollerPfad, basis) {
  * `inhalt` sind die deklarierten Unterfelder — daraus loesen Auswahlwerte
  * ihren Anzeigenamen auf.
  */
-export function gruppenZellen({ eintraege, termin, basis, inhalt }) {
+export function gruppenZellen({ eintraege, termin, basis, inhalt, termine }) {
     const deklaration = new Map()
     for (const u of inhalt || []) deklaration.set(u.id, u)
     const treffer = (eintraege || []).filter((e) => e.termin === termin?.id && feldGehoertZu(e.feld_pfad, basis))
@@ -81,7 +111,12 @@ export function gruppenZellen({ eintraege, termin, basis, inhalt }) {
         // Variantenpfade enden auf 'name@variante' oder '#variante' — die
         // Deklaration ist unter der reinen Feld-id abgelegt.
         const basisId = blatt.split(/[@#]/)[0]
-        const w = feldWertText(deklaration.get(blatt) || deklaration.get(basisId), e.wert)
+        const dekl = deklaration.get(blatt) || deklaration.get(basisId)
+        // VORL-S5: ein Fortsetzungs-Feld zeigt Thema und Anschluss auch OHNE
+        // eigenen Wert — sonst wüsste der Nächste nicht, wo er weitermacht.
+        const w = dekl?.fortsetzung
+            ? fortsetzungText(dekl, e.wert, vorherigerStand(eintraege, termine, termin, e.feld_pfad))
+            : feldWertText(dekl, e.wert)
         if (w === '–' && !e.fixiert) continue
         result.push({
             name: blatt,
@@ -94,10 +129,10 @@ export function gruppenZellen({ eintraege, termin, basis, inhalt }) {
 }
 
 /** Zelleninhalt je Feldart (gruppe → Unterfeldzeilen, sonst Instanzzeilen). */
-export function zellenInhalt({ eintraege, plan, termin, feld, format }) {
+export function zellenInhalt({ eintraege, plan, termin, feld, format, termine }) {
     if (!feld) return []
     if (feld.art === 'gruppe') {
-        return gruppenZellen({ eintraege, termin, basis: feld.pfad || feld.id, inhalt: feld.inhalt })
+        return gruppenZellen({ eintraege, termin, basis: feld.pfad || feld.id, inhalt: feld.inhalt, termine })
     }
-    return feldZellen({ eintraege, plan, termin, feldPfad: feld.pfad || feld.id, feld, format })
+    return feldZellen({ eintraege, plan, termin, feldPfad: feld.pfad || feld.id, feld, format, termine })
 }

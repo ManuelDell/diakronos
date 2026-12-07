@@ -742,6 +742,11 @@ def _pruefe_feldbaum(
                 m.append(_fehler(f"{pfad}/anzahl", "anzahl_umgekehrt",
                                  f"Anzahl-Bereich {anzahl!r} ist widerspruechlich (min > max).",
                                  f"Schreibe min..max mit min <= max, z. B. '0..2'."))
+        # VORL-S5: 'fortsetzung' ist eine Darstellung von Text-Feldern.
+        if f.get("fortsetzung") and art != "text":
+            m.append(_warnung(f"{pfad}/fortsetzung", "fortsetzung_ohne_text",
+                              f"Feld {fid!r} hat 'fortsetzung', ist aber kein 'text'.",
+                              "'fortsetzung' wirkt nur bei Feldern der art 'text' — entferne es oder stelle art auf 'text'."))
         # varianten/teile nur bei gruppe
         if f.get("varianten") and art != "gruppe":
             m.append(_warnung(f"{pfad}/varianten", "varianten_ohne_gruppe",

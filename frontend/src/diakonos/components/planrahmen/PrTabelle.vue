@@ -234,7 +234,7 @@ function zeilenFuer(t, s) {
         .flatMap(r => r.felder.map(f => ({ ...f, pfad: reihePraefix(r.id) + f.id })))
         .find(f => f.pfad === s.pfad)
     if (!feld) return []
-    return zellenInhalt({ eintraege: props.eintraege, plan: props.plan, termin: t, feld: { ...feld, pfad: s.pfad }, format: s.format })
+    return zellenInhalt({ eintraege: props.eintraege, plan: props.plan, termin: t, feld: { ...feld, pfad: s.pfad }, format: s.format, termine: props.termine })
 }
 function instanzen(t, s) { return s.anlass || s.feld?.art === 'gruppe' ? [] : zeilenFuer(t, s) }
 function gruppenZellen(t, s) { return s.feld?.art === 'gruppe' ? zeilenFuer(t, s) : [] }
