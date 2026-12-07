@@ -54,3 +54,8 @@ test('die Vorschau nennt den Grund, wenn sie nichts zeigen kann, und bietet „G
   assert.match(v, /nichts wird gespeichert/)
   assert.match(v, /:bearbeitbar="false"/)
 })
+
+test('die Vorschau übernimmt die Anzeigenamen des Probelaufs (Namen statt Kennungen)', () => {
+  assert.match(quelle('pages/planrahmen/PlantypEditor.vue'), /anzeige: anzeigeUebernehmen,/)
+  assert.match(LOGIK, /optionen\.anzeige\?\.\(antwort\?\.anzeige \|\| \{\}\)/)
+})

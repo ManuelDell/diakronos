@@ -458,7 +458,7 @@ import DkPageHeader from '../../components/ui/DkPageHeader.vue'
  */
 import { ref, computed, watch, onMounted, onUnmounted, provide } from 'vue'
 import { getRouteParam, onBeforeEach } from '../../router.js'
-import { usePlanrahmen, fehlerMeldungen, datumText } from '../../composables/usePlanrahmen.js'
+import { usePlanrahmen, fehlerMeldungen, datumText, anzeigeUebernehmen } from '../../composables/usePlanrahmen.js'
 import { useEntwurf } from '../../composables/useEntwurf.js'
 import { showToast } from '../../composables/useToast.js'
 import { bestaetigen } from '../../composables/useBestaetigen.js'
@@ -1014,6 +1014,9 @@ const gespeicherteKennungen = computed(() => {
 const planVorschau = usePlanVorschau(() => definition.value, trockenlauf, {
   // Eine Vorlage mit Fehlern lässt sich nicht rechnen — dann gar nicht erst fragen.
   aktiv: () => reiter.value === 'formular' && !pruefFehler.value.length,
+  // Namen statt Kennungen: der Probelauf liefert die Anzeigenamen der
+  // Personen und Listeneinträge mit (wie im Reiter „Probelauf“).
+  anzeige: anzeigeUebernehmen,
 })
 provide(VORSCHAU, planVorschau.stand)
 // VORL-S3c: Bausteine tief im Formular (Listenpflege am Feld) erfahren, ob
