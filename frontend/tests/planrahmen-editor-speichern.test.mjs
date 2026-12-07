@@ -15,6 +15,8 @@ function editor() {
     watch() {}, onMounted() {}, onUnmounted() {}, defineEmits: () => () => {}, defineExpose() {},
     // VORL-UX2: gespeicherte Kennungen für PrNameKennung — hier nicht Gegenstand.
     provide() {}, GESPEICHERTE_KENNUNGEN: Symbol('test'), kennungenAus: () => new Set(),
+    // VORL-UX4: Plan-Vorschau — hier nicht Gegenstand.
+    usePlanVorschau: () => ({ stand: {}, rechnen() {}, planen() {} }), VORSCHAU: Symbol('vorschau'),
     // UX2d3a: Ladeplatzhalter — hier nicht Gegenstand des Tests.
     useLadeSkelett: laedt => ({ skelettSichtbar: laedt }),
     getRouteParam: () => 'neu', onBeforeEach: () => () => {}, showToast() {},

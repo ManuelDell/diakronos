@@ -249,7 +249,6 @@ const OBERGRENZE = {
   'frontend/src/diakonos/components/planrahmen/PrDeklarationenEditor.vue': 17,
   'frontend/src/diakonos/components/planrahmen/PrDiff.vue': 7,
   'frontend/src/diakonos/components/planrahmen/PrEditor.vue': 20,
-  'frontend/src/diakonos/components/planrahmen/PrErklaerung.vue': 3,
   'frontend/src/diakonos/components/planrahmen/PrErststart.vue': 7,
   'frontend/src/diakonos/components/planrahmen/PrFelderEditor.vue': 23,
   'frontend/src/diakonos/components/planrahmen/PrHandyHinweis.vue': 2,

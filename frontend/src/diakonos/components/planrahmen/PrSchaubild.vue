@@ -26,7 +26,7 @@
     <path class="pr-sb-trenner" d="M70 66 H378 M70 88 H378" />
     <text class="pr-sb-goldtext" x="2" y="58">Termin</text><text class="pr-sb-leise" x="2" y="70">= Zeile</text>
     <text class="pr-sb-goldtext" x="240" y="12">Feld = Spalte</text>
-    <text class="pr-sb-goldtext" x="316" y="104">Anlass ändert den Termin</text>
+    <text class="pr-sb-goldtext" x="378" y="104" text-anchor="end">Anlass ändert den Termin</text>
   </svg>
 
   <svg
@@ -52,7 +52,7 @@
     <path class="pr-sb-linie" d="M84 26 H98 M184 26 H198 M284 26 H298" />
     <path class="pr-sb-pfeil" d="M98 26 l-5 -3 v6 z M198 26 l-5 -3 v6 z M298 26 l-5 -3 v6 z" />
     <path class="pr-sb-strich" d="M142 46 V68 H196" /><path class="pr-sb-pfeil" d="M198 68 l-5 -3 v6 z" />
-    <text class="pr-sb-goldtext" x="204" y="72">niemand übrig: Feld bleibt leer, mit Meldung</text>
+    <text class="pr-sb-goldtext" x="204" y="72">niemand übrig: Feld bleibt leer</text>
   </svg>
 </template>
 
@@ -70,11 +70,11 @@ defineProps({
 .pr-sb-kasten { fill: var(--dk-surface-2); stroke: var(--dk-border); }
 .pr-sb-gold { fill: var(--accent-soft); stroke: var(--accent); }
 .pr-sb-marke { fill: var(--primary); }
-.pr-sb-text { fill: var(--dk-text); font-size: calc(var(--fs-12) * 0.84); }
-.pr-sb-fett { fill: var(--dk-text); font-size: calc(var(--fs-12) * 0.84); font-weight: var(--fw-fett); }
-.pr-sb-leise { fill: var(--dk-text-muted); font-size: calc(var(--fs-12) * 0.76); }
-.pr-sb-hell { fill: var(--primary-ink); font-size: calc(var(--fs-12) * 0.84); font-weight: var(--fw-fett); }
-.pr-sb-goldtext { fill: var(--accent-ink, var(--dk-text-muted)); font-size: calc(var(--fs-12) * 0.76); font-weight: var(--fw-fett); }
+.pr-sb-text { fill: var(--dk-text); font-size: calc(var(--fs-12) * 0.92); }
+.pr-sb-fett { fill: var(--dk-text); font-size: calc(var(--fs-12) * 0.92); font-weight: var(--fw-fett); }
+.pr-sb-leise { fill: var(--dk-text-muted); font-size: calc(var(--fs-12) * 0.84); }
+.pr-sb-hell { fill: var(--primary-ink); font-size: calc(var(--fs-12) * 0.92); font-weight: var(--fw-fett); }
+.pr-sb-goldtext { fill: var(--accent-ink, var(--dk-text-muted)); font-size: calc(var(--fs-12) * 0.84); font-weight: var(--fw-fett); }
 .pr-sb-linie { stroke: var(--dk-text-muted); stroke-width: 1.2; fill: none; }
 .pr-sb-strich { stroke: var(--dk-text-muted); stroke-width: 1.2; fill: none; stroke-dasharray: 3 3; }
 .pr-sb-trenner { stroke: var(--dk-border); stroke-width: 1; fill: none; }

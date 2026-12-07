@@ -61,7 +61,6 @@ frontend/src/diakonos/components/planrahmen/PrAnsichtenEditor.vue	3
 frontend/src/diakonos/components/planrahmen/PrDeklarationenEditor.vue	2
 frontend/src/diakonos/components/planrahmen/PrDiff.vue	2
 frontend/src/diakonos/components/planrahmen/PrEditor.vue	6
-frontend/src/diakonos/components/planrahmen/PrErklaerung.vue	3
 frontend/src/diakonos/components/planrahmen/PrErststart.vue	1
 frontend/src/diakonos/components/planrahmen/PrFelderEditor.vue	7
 frontend/src/diakonos/components/planrahmen/PrHandyHinweis.vue	2

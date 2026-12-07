@@ -58,7 +58,8 @@ function umschalten(ereignis) {
 <style scoped>
 .pr-hilfe { position: relative; display: inline-flex; align-items: center; vertical-align: middle; margin-left: var(--sp-2); }
 .pr-hilfe .pr-hilfe-knopf {
-  width: var(--sp-5); min-width: 0; height: var(--sp-5); min-height: 0; padding: 0; line-height: 1;
+  flex: none; width: var(--sp-5); min-width: 0; height: var(--sp-5); min-height: 0; max-height: var(--sp-5);
+  padding: 0; line-height: 1;
   font-size: var(--fs-12); font-weight: var(--fw-fett); font-style: italic; text-transform: none;
   color: var(--dk-text-muted); background: var(--dk-surface);
   border: var(--rahmen-breite) solid var(--rahmen-farbe); border-radius: 50%; cursor: help;
@@ -93,7 +94,10 @@ function umschalten(ereignis) {
 /* Inhaltsumbruch, kein Layout: am Handy schwebt nichts — der Block steht auf
    Tippen unter der Überschrift. */
 @media (max-width: 640px) {
-  .pr-hilfe { position: static; }
+  /* `contents`: das „i“ bleibt in der Überschrift, der Block bricht darunter
+     auf die volle Breite um (statt sich neben das „i“ zu quetschen). */
+  .pr-hilfe { position: static; display: contents; }
+  .pr-hilfe .pr-hilfe-knopf { margin-left: var(--sp-2); vertical-align: middle; }
   .pr-hilfe-block { position: static; width: 100%; box-shadow: none; margin-top: var(--sp-2); }
   .pr-hilfe:hover .pr-hilfe-block, .pr-hilfe:focus-within .pr-hilfe-block { display: none; }
   .pr-hilfe.is-offen .pr-hilfe-block { display: flex; }

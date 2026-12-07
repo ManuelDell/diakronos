@@ -87,7 +87,7 @@
            in der 190-px-Spalte, weil das Raster sie mit umschloss). -->
       <div
         v-if="reiter === 'formular'"
-        class="pr-pe-raster" :class="{ 'pr-pe-raster--mit-erklaerung': erklaerungZeigen }"
+        class="pr-pe-raster" :class="{ 'pr-pe-raster--mit-vorschau': vorschauDaneben }"
         data-test="pr-pe-raster"
       >
         <PrSprungleiste
@@ -301,7 +301,7 @@
 
         <section :id="zielId('ansichten')" class="pr-pe-abschnitt" :data-abschnitt="zielId('ansichten')">
           <h2 class="pr-pe-titel">Wie sieht es aus?<PrHilfe id="ansichten" /></h2>
-          <PrAnsichtenEditor :ansichten="ansichten" :definition="definition" :meldungen="pruefMeldungen" />
+          <PrAnsichtenEditor :ansichten="ansichten" :definition="definition" :meldungen="pruefMeldungen" :vorschau-darunter="!vorschauDaneben" />
         </section>
 
         <!-- VORL-UX3: Fachteile stehen eingeklappt am Ende. Meldet die
@@ -327,11 +327,16 @@
         </details>
         </div>
 
-        <!-- UX-C3a: nur im Formular-Reiter; unter 1200 px per CSS ausgeblendet. -->
-        <PrErklaerung
-          :abschnitt="aktiverAbschnittId"
-          :breite="breiteAmFenster"
-        />
+        <!-- VORL-UX4: bei genug Breite wächst der Plan neben dem Formular
+             mit; sonst steht die Vorschau unter jeder Ansicht. -->
+        <aside v-if="vorschauDaneben" class="pr-pe-vorschau" data-test="pr-pe-vorschau" aria-label="Vorschau des Plans">
+          <label v-if="ansichten.length > 1" class="pr-pe-vorschau-wahl">Ansicht
+            <select v-model.number="vorschauAnsicht" class="dk-form-select">
+              <option v-for="(a, i) in ansichten" :key="i" :value="i">{{ a.name || ansichtArtName(a.art) }}</option>
+            </select>
+          </label>
+          <PrVorschau :ansicht="ansichten[vorschauAnsicht] || ansichten[0] || null" />
+        </aside>
       </div>
 
       <!-- JSON: synchron und verlustfrei (eigene Fläche, volle Breite) -->
@@ -448,16 +453,17 @@ import PrHandyHinweis from '../../components/planrahmen/PrHandyHinweis.vue'
 import BedarfDialog from '../../components/planrahmen/BedarfDialog.vue'
 import PrStammdatenPanel from '../../components/planrahmen/PrStammdatenPanel.vue'
 import PrSprungleiste from '../../components/planrahmen/PrSprungleiste.vue'
-import PrErklaerung from '../../components/planrahmen/PrErklaerung.vue'
+import PrVorschau from '../../components/planrahmen/PrVorschau.vue'
+import { usePlanVorschau, VORSCHAU } from '../../composables/usePlanVorschau.js'
 import PrInfo from '../../components/planrahmen/PrInfo.vue'
-import { ABSCHNITTE, ERSTER_ABSCHNITT, aktiverAbschnitt, erklaerspalteZeigen, istMessbar, lesekanteFuer, zielId } from '../../components/planrahmen/abschnitte.mjs'
+import { ABSCHNITTE, ERSTER_ABSCHNITT, aktiverAbschnitt, istMessbar, lesekanteFuer, zielId } from '../../components/planrahmen/abschnitte.mjs'
 import { leereDefinition, jsonText, jsonUebernehmen as jsonPruefen, feldPfadListe, feldKennungen } from '../../components/planrahmen/editor.mjs'
 import { plantypOptionen } from '../../components/planrahmen/auswahl.mjs'
 import DkButton from '../../components/ui/DkButton.vue'
 
 const emit = defineEmits(['gespeichert'])
 
-const { schemaHolen, kochbuchListe, kochbuchHolen, plantypPruefen, plantypSpeichern, plantypVersionenListe, plantypAuswirkung, plantypenListe, bedarf, einrichtenRechte } = usePlanrahmen()
+const { schemaHolen, kochbuchListe, kochbuchHolen, plantypPruefen, plantypSpeichern, plantypVersionenListe, plantypAuswirkung, plantypenListe, bedarf, einrichtenRechte, trockenlauf } = usePlanrahmen()
 
 // UXP-R5: Kennungen, die bereits eine Vorlage belegen (Anlege-Weg warnt dann).
 const bekannteKennungen = ref(new Map())
@@ -514,7 +520,13 @@ function handyHinweisSchliessen() {
 // wird gegen den scrollenden Behälter (.dk-content), nicht gegen das Fenster.
 // Die Regel selbst steht ohne DOM in abschnitte.mjs (dort geprüft).
 const aktiverAbschnittId = ref(ERSTER_ABSCHNITT)
-const erklaerungZeigen = computed(() => erklaerspalteZeigen(breiteAmFenster.value))
+// VORL-UX4: ab dieser Breite steht die Vorschau NEBEN dem Formular (Manuel:
+// „wenn genug Platz: neben dem Formular, wenn zu eng: unter jeder Ansicht“).
+const VORSCHAU_DANEBEN_AB_PX = 1400
+const vorschauDaneben = computed(() => breiteAmFenster.value >= VORSCHAU_DANEBEN_AB_PX)
+const vorschauAnsicht = ref(0)
+const ANSICHT_ARTEN_NAMEN = { tabelle: 'Tabelle', kalender: 'Kalender', raster: 'Raster', druck: 'Druck', programm: 'Programm', ablauf: 'Ablauf' }
+const ansichtArtName = (art) => ANSICHT_ARTEN_NAMEN[art] || art || 'Ansicht'
 
 /** Der scrollende Behälter der App — sonst das Dokument. */
 function scrollBehaelter() {
@@ -918,6 +930,10 @@ const gespeicherteKennungen = computed(() => {
   if (stand && typeof stand === 'object' && istNeu.value) stand = { ...stand, id: '' }
   return kennungenAus(stand)
 })
+// VORL-UX4: EIN Probelauf für alle Vorschauen der Seite (neben dem Formular
+// oder unter den Ansichten) — gerechnet nur im Formular-Reiter.
+const planVorschau = usePlanVorschau(() => definition.value, trockenlauf, { aktiv: () => reiter.value === 'formular' })
+provide(VORSCHAU, planVorschau.stand)
 provide(GESPEICHERTE_KENNUNGEN, (kennung) => gespeicherteKennungen.value.has(kennung))
 const dirty = computed(() => darfVorlageBearbeiten.value && !laden.value && !seitenFehler.value.length
   && (signatur.value !== grundstand.value || !!jsonFehler.value))
@@ -1140,7 +1156,14 @@ async function stammdatenPanelGeschlossen() {
    Ab 1200 px drei Spalten, darunter zwei (Erklärspalte entfällt), unter
    900 px eine — dort wird die Sprungliste zur waagerechten Leiste. */
 .pr-pe-raster { display: grid; grid-template-columns: 1fr; gap: var(--sp-alt-20); align-items: start; }
-.pr-pe-raster--mit-erklaerung { grid-template-columns: 190px minmax(0, 1fr) 300px; }
+.pr-pe-raster--mit-vorschau { grid-template-columns: 190px minmax(0, 1fr) minmax(380px, 0.9fr); }
+.pr-pe-vorschau {
+  position: sticky; top: var(--sp-4); align-self: start; min-width: 0;
+  max-height: calc(100vh - var(--sp-8)); overflow: auto;
+  background: var(--bg-subtle, var(--dk-surface-2)); border: var(--rahmen-breite) solid var(--rahmen-farbe);
+  border-radius: var(--radius-lg); padding: var(--sp-4); display: flex; flex-direction: column; gap: var(--sp-3);
+}
+.pr-pe-vorschau-wahl { display: flex; flex-direction: column; gap: var(--sp-1); font-size: var(--fs-12); font-weight: var(--fw-fett); color: var(--dk-text-muted); max-width: 260px; }
 .pr-pe-raster > .pr-pe-form { grid-column: 2; }
 @media (max-width: 1199px) {
   .pr-pe-raster { grid-template-columns: 170px minmax(0, 1fr); }

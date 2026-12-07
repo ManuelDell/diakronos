@@ -111,6 +111,10 @@
           @click="formatHinzufuegen(a)"
         >+ Formatvorlage hinzufügen</DkButton>
       </div>
+
+      <!-- VORL-UX4: am schmalen Bildschirm steht die Vorschau unter der
+           Ansicht (bei genug Breite steht sie neben dem Formular). -->
+      <PrVorschau v-if="vorschauDarunter" class="pr-an-plan" :ansicht="a" />
     </div>
 
     <DkButton
@@ -127,7 +131,7 @@
  * und Formatvorlagen mit lebender Beispielvorschau (formatTemplate mit
  * Beispielwerten aus der eigenen Definition — keine erfundenen Inhalte).
  */
-import { computed } from 'vue'
+import { computed, defineAsyncComponent } from 'vue'
 import PrAuswahl from './PrAuswahl.vue'
 import PrPfadMeldungen from './PrPfadMeldungen.vue'
 import { ANSICHTS_ARTEN, DRUCK_FORMATE, feldPfadListe } from './editor.mjs'
@@ -135,10 +139,16 @@ import { formatTemplate } from './format.mjs'
 import { feldPfadOptionen as feldPfadOptionenAus } from './auswahl.mjs'
 import DkButton from '../../components/ui/DkButton.vue'
 
+// VORL-UX4: die Vorschau zieht die ganze Plan-Darstellung nach — erst laden,
+// wenn sie hier wirklich gezeigt wird (schmaler Bildschirm).
+const PrVorschau = defineAsyncComponent(() => import('./PrVorschau.vue'))
+
 const props = defineProps({
   ansichten: { type: Array, required: true },
   definition: { type: Object, required: true },
   meldungen: { type: Array, default: () => [] }, // Prüfmeldungen (Inline am Pfad)
+  /** VORL-UX4: true = die Plan-Vorschau steht unter jeder Ansicht (schmaler Bildschirm). */
+  vorschauDarunter: { type: Boolean, default: false },
 })
 
 /** Alle Feldpfade der Definition (Kurzform und Terminreihen). */

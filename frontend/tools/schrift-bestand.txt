@@ -38,7 +38,6 @@ frontend/src/diakonos/components/kronos/KronosTopbar.vue	1
 frontend/src/diakonos/components/kronos/ModerationAenderungen.vue	2
 frontend/src/diakonos/components/lieder/LiedgruppeBearbeiten.vue	2
 frontend/src/diakonos/components/mitglieder/LoeschantraegeListe.vue	3
-frontend/src/diakonos/components/planrahmen/PrErklaerung.vue	2
 frontend/src/diakonos/components/planrahmen/PrSprungleiste.vue	1
 frontend/src/diakonos/components/ui/DkBadge.vue	1
 frontend/src/diakonos/components/ui/DkBereichsliste.vue	5

@@ -34,7 +34,8 @@ const lies = (p) => readFileSync(new URL(p, root), 'utf8')
 
 const SEITE = lies('pages/planrahmen/PlantypEditor.vue')
 const SPRUNG = lies('components/planrahmen/PrSprungleiste.vue')
-const ERKLAERUNG = lies('components/planrahmen/PrErklaerung.vue')
+// VORL-UX4: die Erklärspalte ist der Plan-Vorschau gewichen (Erklärungen stehen am „i“).
+const VORSCHAU = lies('components/planrahmen/PrVorschau.vue')
 const REIHEN = lies('components/planrahmen/PrReihenEditor.vue')
 
 // ── 1 · Sprungziele ────────────────────────────────────────────────────────
@@ -251,9 +252,9 @@ test('UX-C3a: jeder Abschnitt hat Erklärungen, Lücken stehen als Platzhalter',
 })
 
 test('UX-C3a: die Spalte zeigt die Begriffe des Abschnitts und blendet sich schmal aus', () => {
-  assert.match(ERKLAERUNG, /Was bedeutet das\?/)
-  assert.match(ERKLAERUNG, /:aria-hidden="sichtbar \? undefined : 'true'"/)
-  assert.match(ERKLAERUNG, /@media \(max-width: 1199px\)/)
+  // VORL-UX4: die Spalte selbst gibt es nicht mehr — das Glossar dahinter
+  // speist weiter die „i“ an den Auswahlfeldern (PrInfo).
+  assert.doesNotMatch(SEITE, /Was bedeutet das\?/)
   assert.equal(ERKLAERSPALTE_AB_PX, 1200)
   assert.equal(erklaerspalteZeigen(1366), true)
   assert.equal(erklaerspalteZeigen(1200), true)
@@ -319,13 +320,13 @@ test('UX-C3a: „unbekannter Bereich“ ist belegt, nicht behauptet', () => {
 
 test('UX-C3a: ab 1200 px drei Spalten, unter 900 px waagerechte Leiste', () => {
   const css = SEITE.slice(SEITE.indexOf('<style'))
-  assert.match(css, /\.pr-pe-raster--mit-erklaerung \{ grid-template-columns: 190px minmax\(0, 1fr\) 300px; \}/)
+  assert.match(css, /\.pr-pe-raster--mit-vorschau \{ grid-template-columns: 190px minmax\(0, 1fr\) minmax\(380px, 0\.9fr\); \}/)
   assert.match(css, /@media \(max-width: 1199px\) \{\s*\.pr-pe-raster \{ grid-template-columns: 170px minmax\(0, 1fr\); \}/)
   assert.match(css, /@media \(max-width: 900px\) \{\s*\.pr-pe-raster \{ grid-template-columns: 1fr;/)
   const sprungCss = SPRUNG.slice(SPRUNG.indexOf('<style'))
   assert.match(sprungCss, /@media \(max-width: 900px\)[\s\S]*?flex-direction: row;/)
   // Die Erklärspalte sitzt im Raster und nur im Formular-Reiter.
-  assert.match(SEITE, /'pr-pe-raster--mit-erklaerung': erklaerungZeigen/)
+  assert.match(SEITE, /'pr-pe-raster--mit-vorschau': vorschauDaneben/)
 })
 
 test('UX-C3a: das Raster gilt nur für den Formular-Reiter', () => {
@@ -339,7 +340,7 @@ test('UX-C3a: das Raster gilt nur für den Formular-Reiter', () => {
   // und Probelauf dahinter — sonst wären sie wieder Rasterkinder.
   const rumpf = SEITE.slice(SEITE.indexOf('<div\n        v-if="reiter === \'formular\''))
   const rasterEnde = rumpf.indexOf('<div v-else-if="reiter === \'json\'"')
-  const erklaerungPos = rumpf.indexOf('<PrErklaerung')
+  const erklaerungPos = rumpf.indexOf('<aside v-if="vorschauDaneben"')
   const formPos = rumpf.indexOf('<div class="pr-pe-form">')
   assert.ok(formPos > -1 && erklaerungPos > formPos && erklaerungPos < rasterEnde,
     'Reihenfolge im Raster stimmt nicht (Formular · Erklärung · Ende)')
@@ -347,7 +348,7 @@ test('UX-C3a: das Raster gilt nur für den Formular-Reiter', () => {
   // jetzt der Reiter-Filter) — sonst stünde `reiter === 'formular'` doppelt.
   assert.equal((SEITE.match(/v-if="reiter === 'formular'"/g) || []).length, 1)
   // Der Sonderfall aus dem alten CSS ist mit dem Raster entfallen.
-  assert.ok(!/.pr-pe-raster--mit-erklaerung > .pr-pe-form/.test(SEITE))
+  assert.ok(!/.pr-pe-raster--mit-(erklaerung|vorschau) > .pr-pe-form/.test(SEITE))
 })
 
 test('UX-C3a: der Felder-Anker hat seinen Scroll-Abstand im Kind-Baustein', () => {
@@ -364,7 +365,7 @@ test('UX-C3a: der Felder-Anker hat seinen Scroll-Abstand im Kind-Baustein', () =
 // ── 5 · Hausregeln ─────────────────────────────────────────────────────────
 
 test('UX-C3a: keine harten Farbwerte in den neuen Bausteinen', () => {
-  for (const [name, text] of [['PrSprungleiste.vue', SPRUNG], ['PrErklaerung.vue', ERKLAERUNG]]) {
+  for (const [name, text] of [['PrSprungleiste.vue', SPRUNG], ['PrVorschau.vue', VORSCHAU]]) {
     const stil = text.slice(text.indexOf('<style'))
     const farben = stil.match(/#[0-9a-fA-F]{3,8}\b|rgba?\(/g) || []
     assert.deepEqual(farben, [], `${name}: harte Farbwerte ${farben.join(', ')}`)
