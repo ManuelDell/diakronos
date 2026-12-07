@@ -49,7 +49,21 @@
         </span>
       </div>
       <!-- VORL-UX2: zugeklappt sagt EIN Satz, was das Feld tut. -->
-      <p v-if="auf !== i" class="pr-fb-klartext" data-feld-klartext>{{ feldKlartext(f, kontext) }}</p>
+      <p v-if="auf !== i" class="pr-fb-klartext" data-feld-klartext>
+        {{ feldKlartext(f, kontext) }}
+        <!-- VORL-S4: woher die Personen kommen — ein Klick führt zu „Wer?“. -->
+        <DkButton v-if="schrittZeigen && (f.art === 'person' || f.art === 'personen')" variant="ghost" size="sm" class="pr-fb-herkunft" data-herkunft="wer" @click="schrittZeigen('wer')">Personen ansehen</DkButton>
+      </p>
+      <!-- VORL-S4: ein zugeklappter Block zeigt, was in ihm geplant wird —
+           sonst bliebe verborgen, woher z. B. das Thema kommt. -->
+      <ul v-if="auf !== i && f.art === 'gruppe' && (f.inhalt || []).length" class="pr-fb-unterzeilen" data-unterzeilen>
+        <li v-for="(u, ui) in f.inhalt" :key="ui" class="pr-fb-unterzeile">
+          <span><strong class="pr-fb-untername">{{ u.name || lesbarerName(u.id) }}:</strong> {{ feldKlartext(u, kontext) }}
+            <DkButton v-if="schrittZeigen && (u.art === 'person' || u.art === 'personen')" variant="ghost" size="sm" class="pr-fb-herkunft" data-herkunft="wer" @click="schrittZeigen('wer')">Personen ansehen</DkButton>
+          </span>
+          <PrListenPflege v-if="eigeneListe(u)" :sammlung="u.sammlung" :name="listenName(u.sammlung)" />
+        </li>
+      </ul>
       <!-- VORL-S3c: woher der Eintrag kommt — die Liste direkt hier pflegen. -->
       <PrListenPflege v-if="eigeneListe(f)" :sammlung="f.sammlung" :name="listenName(f.sammlung)" />
       <PrMeldungen :meldungen="meldungenFuer(i)" kompakt />
@@ -356,7 +370,7 @@
  * Unterfelder, Varianten, Teile, Elementtypen). Der Baum wird IN PLACE
  * verwaltet — die Referenz zur Definition bleibt erhalten.
  */
-import { ref, computed } from 'vue'
+import { ref, computed, inject } from 'vue'
 import PrKnotenEditor from './PrKnotenEditor.vue'
 import PrAuswahl from './PrAuswahl.vue'
 import PrMeldungen from './PrMeldungen.vue'
@@ -364,6 +378,8 @@ import PrHilfe from './PrHilfe.vue'
 import PrNameKennung from './PrNameKennung.vue'
 import { feldKlartext } from './feldklartext.mjs'
 import PrListenPflege from './PrListenPflege.vue'
+import { lesbarerName } from './klartext.mjs'
+import { SCHRITT_ZEIGEN } from './abschnitte.mjs'
 import { FELD_ARTEN, FUELLSTRATEGIEN, leeresFeld, anzahlLesen, anzahlAus, feldVerschieben, feldEinruecken, feldPruefPfad, meldungenAmFeld } from './editor.mjs'
 import {
   bezugOptionen, gruppenOptionen, sammlungOptionen,
@@ -409,6 +425,9 @@ function ausWarnung(feld) {
   return `„${wert}“ ist kein Feldpfad dieser Vorlage — der Wert bleibt erhalten, `
     + 'die Prüfung meldet ihn als unbekanntes Bezugsfeld.'
 }
+
+/** VORL-S4: springt in einen Schritt des Editors (fehlt außerhalb des Editors). */
+const schrittZeigen = inject(SCHRITT_ZEIGEN, null)
 
 /** VORL-S3c: ein Eintrag-Feld mit EIGENER Liste (die Liedliste hat ihre eigene Pflege). */
 function eigeneListe(feld) {
@@ -531,6 +550,11 @@ function stufenFuer(i) {
 .pr-fb { display: flex; flex-direction: column; gap: var(--sp-2); min-width: 0; }
 .pr-fb-feld { border: 1px solid var(--dk-border); border-radius: 10px; background: var(--dk-surface); padding: var(--sp-2) var(--sp-3); }
 .pr-fb-feld--tief { background: var(--dk-surface-2); }
+.pr-fb-unterzeilen { list-style: none; margin: var(--sp-1) 0 0 var(--sp-6); padding: 0; display: flex; flex-direction: column; gap: var(--sp-1); font-size: var(--fs-12); color: var(--dk-text-muted); }
+.pr-fb-unterzeile { display: flex; flex-direction: column; min-width: 0; }
+.pr-fb-unterzeile :deep(.pr-lp) { margin-left: 0; }
+.pr-fb-untername { color: var(--dk-text); font-weight: var(--fw-fett); }
+.pr-fb-herkunft { font-size: var(--fs-12); }
 .pr-fb-klartext { margin: var(--sp-1) 0 0 var(--sp-6); font-size: var(--fs-12); color: var(--dk-text-muted); overflow-wrap: anywhere; }
 .pr-fb-kopf { display: flex; align-items: center; gap: var(--sp-1); flex-wrap: wrap; }
 .pr-fb-auf { background: none; border: none; cursor: pointer; font-size: var(--fs-14); color: var(--dk-text-muted); padding: 2px var(--sp-2); }

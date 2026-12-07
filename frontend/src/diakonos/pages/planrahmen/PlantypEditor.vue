@@ -490,7 +490,7 @@ import PrSteckbrief from '../../components/planrahmen/PrSteckbrief.vue'
 import PrPersonenTabelle from '../../components/planrahmen/PrPersonenTabelle.vue'
 import { usePlanVorschau, VORSCHAU } from '../../composables/usePlanVorschau.js'
 import PrInfo from '../../components/planrahmen/PrInfo.vue'
-import { ABSCHNITTE, ERSTER_ABSCHNITT, aktiverAbschnitt, istMessbar, lesekanteFuer, nachbarSchritt, zielId } from '../../components/planrahmen/abschnitte.mjs'
+import { ABSCHNITTE, ERSTER_ABSCHNITT, aktiverAbschnitt, istMessbar, lesekanteFuer, nachbarSchritt, zielId, SCHRITT_ZEIGEN } from '../../components/planrahmen/abschnitte.mjs'
 import { leereDefinition, jsonText, jsonUebernehmen as jsonPruefen, feldPfadListe, feldKennungen } from '../../components/planrahmen/editor.mjs'
 import { plantypOptionen } from '../../components/planrahmen/auswahl.mjs'
 import DkButton from '../../components/ui/DkButton.vue'
@@ -809,6 +809,8 @@ const kontext = computed(() => ({
   definition: definition.value,
   gruppen: gruppenAuswahl.value,
   untergruppen: untergruppenAuswahl.value,
+  // VORL-S4: Eigenschaften der Personen mit Namen — Sätze nennen den Namen, nicht die Kennung.
+  merkmale: Array.isArray(definition.value.merkmale?.person) ? definition.value.merkmale.person : [],
   plantypen: plantypAuswahl.value,
   eigenerPlantyp: definition.value.id || '',
 }))
@@ -1016,6 +1018,8 @@ const planVorschau = usePlanVorschau(() => definition.value, trockenlauf, {
 provide(VORSCHAU, planVorschau.stand)
 // VORL-S3c: Bausteine tief im Formular (Listenpflege am Feld) erfahren, ob
 // es die Vorlage auf dem Server schon gibt.
+// VORL-S4: „Personen ansehen“ am Feld führt in den Schritt „Wer?“.
+provide(SCHRITT_ZEIGEN, (id) => springen(id))
 provide(VORLAGE_ORT, { plantyp: gespeicherterPlantyp, stand: grundstand })
 provide(GESPEICHERTE_KENNUNGEN, (kennung) => gespeicherteKennungen.value.has(kennung))
 const dirty = computed(() => darfVorlageBearbeiten.value && !laden.value && !seitenFehler.value.length

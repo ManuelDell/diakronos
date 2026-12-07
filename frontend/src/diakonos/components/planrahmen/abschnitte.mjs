@@ -39,6 +39,9 @@ export const ABSCHNITTE = [
     { id: 'ansichten', name: 'Wie sieht es aus?', zaehler: 'ansichten', erklaerung: ['ansicht', 'formatvorlage'] },
 ]
 
+/** VORL-S4: Schlüssel für `provide`/`inject` — Funktion `(schritt) => void`, die einen Schritt zeigt. */
+export const SCHRITT_ZEIGEN = Symbol('pr-schritt-zeigen')
+
 /** VORL-S2: der Schritt vor/nach `id` (oder '' am Rand) — für „Zurück/Weiter“. */
 export function nachbarSchritt(id, richtung) {
     const i = ABSCHNITTE.findIndex((a) => a.id === id)

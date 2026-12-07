@@ -2,7 +2,15 @@
   <div class="pr-rg">
 
     <p v-if="!regeln.length" class="pr-rg-leer">Keine Regeln — der Generator füllt nach Vorgabe (Pflichtfelder zuerst).</p>
-    <div v-for="(r, i) in regeln" :key="i" class="pr-rg-karte">
+    <div v-for="(r, i) in regeln" :key="i" class="pr-rg-karte" :class="{ 'is-offen': offen === i }">
+      <!-- VORL-S4: zugeklappt liest sich die Regel als Satz; „ändern“ öffnet
+           ihre Einstellungen. Meldungen der Prüfung klappen sie auf. -->
+      <div class="pr-rg-satzzeile" data-regel-satz>
+        <span class="pr-rg-satz">{{ regelSatz(r, kontext) }}</span>
+        <span class="dk-badge" :class="r.stufe === 'muss' ? 'dk-badge-danger' : 'dk-badge'">{{ stufeText(r.stufe) }}</span>
+        <DkButton variant="ghost" size="sm" :aria-expanded="offen === i ? 'true' : 'false'" :data-regel-aendern="i" @click="offen = offen === i ? null : i">{{ offen === i ? 'fertig' : 'ändern' }}</DkButton>
+      </div>
+      <div v-show="offen === i || hatMeldung(i)" class="pr-rg-einstellungen">
       <div class="pr-rg-zeile">
         <!-- UX-C3b: Baustein und Stufe sind Kennungen — Auswahl, kein Freitext.
              Ein gespeicherter Baustein, den die Registry nicht kennt (alte
@@ -146,6 +154,7 @@
         />
         <PrPfadMeldungen :meldungen="meldungen" :pfad="regelPfad(i) + '/' + feld.name" />
       </div>
+      </div>
     </div>
 
     <DkButton
@@ -163,10 +172,11 @@
  * {name: {beschreibung, parameter_schema}}). Ist die Registry noch nicht
  * geladen, bleibt ein Hinweis — die Regeln selbst bleiben lesbar und änderbar.
  */
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import PrKnotenEditor from './PrKnotenEditor.vue'
 import PrAuswahl from './PrAuswahl.vue'
 import PrPfadMeldungen from './PrPfadMeldungen.vue'
+import { regelSatz, stufeText } from './regelsatz.mjs'
 import { STUFEN, regelParameterForm, feldPruefPfad, feldPfadListe, alsListe } from './editor.mjs'
 import {
   feldOptionen as feldOptionenAus, feldPfadOptionen,
@@ -297,9 +307,21 @@ function listeToggle(regel, name, wert, an) {
 /** Pfad einer Regel, z. B. 0 → 'regeln/0'; Parameter hängen darunter. */
 function regelPfad(i) { return feldPruefPfad(props.basisPfad, i) }
 
+// VORL-S4: welche Regel gerade ihre Einstellungen zeigt (null = keine).
+const offen = ref(null)
+/** Meldet die Prüfung etwas an dieser Regel, bleiben ihre Einstellungen sichtbar. */
+function hatMeldung(i) {
+  const pfad = regelPfad(i).replace(/^\//, '')
+  return (props.meldungen || []).some((m) => {
+    const p = String(m?.pfad || '').replace(/^\//, '')
+    return p === pfad || p.startsWith(pfad + '/')
+  })
+}
+
 function regelnHinzufuegen() {
   if (!Array.isArray(props.regeln)) return
   props.regeln.push({ baustein: '', stufe: 'sollte' })
+  offen.value = props.regeln.length - 1
 }
 
 const PARAM_NAMEN = {
@@ -398,4 +420,7 @@ function textSetzen(regel, name, roh) {
 .pr-rg-chip { display: inline-flex; align-items: center; gap: var(--sp-1); font-size: var(--fs-14); color: var(--dk-text); cursor: pointer; }
 .pr-rg-altwert { font-size: var(--fs-12); color: var(--dk-warning); margin: 0; display: flex; gap: var(--sp-1); align-items: baseline; flex-wrap: wrap; }
 .pr-rg-link { background: none; border: none; padding: 0; font: inherit; color: var(--dk-brand-800); text-decoration: underline; cursor: pointer; }
+.pr-rg-satzzeile { display: flex; align-items: center; gap: var(--sp-3); flex-wrap: wrap; }
+.pr-rg-satz { flex: 1 1 240px; min-width: 0; font-size: var(--fs-14); color: var(--dk-text); }
+.pr-rg-einstellungen { display: flex; flex-direction: column; gap: var(--sp-2); margin-top: var(--sp-2); padding-top: var(--sp-2); border-top: var(--rahmen-breite) solid var(--rahmen-farbe); }
 </style>
