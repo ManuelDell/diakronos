@@ -43,7 +43,7 @@ test('„Erweitert“ klappt auf, sobald die Prüfung dort etwas meldet', () => 
 test('neue Vorlage: Muster als Karten, dazu „Leere Vorlage“', () => {
   const seite = quelle('pages/planrahmen/Einrichten.vue')
   assert.match(seite, /<li v-for="name in kochbuch" :key="name">/)
-  assert.match(seite, /:data-muster-karte="name" @click="anlegen\(name\)"/)
+  assert.match(seite, /:data-muster-karte="name" @click="musterGewaehlt\(name\)"/)
   assert.match(seite, /data-muster-karte="" @click="anlegen\(''\)"/)
   assert.doesNotMatch(seite, /<select id="pr-ein-vorlage"/)
   // Jedes mitgelieferte Muster mit Namen hat auch seinen Satz.

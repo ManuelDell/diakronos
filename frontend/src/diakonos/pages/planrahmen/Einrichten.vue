@@ -22,11 +22,11 @@
            Anfang — der Name wird im Editor vergeben, die Kennung folgt ihm. -->
       <ul class="pr-ein-muster" data-muster>
         <li v-for="name in kochbuch" :key="name">
-          <DkButton variant="secondary" class="pr-ein-karte" :data-muster-karte="name" @click="anlegen(name)">
+          <DkButton variant="secondary" class="pr-ein-karte" :data-muster-karte="name" @click="musterGewaehlt(name)">
             <span class="pr-ein-karte-inhalt">
               <strong class="pr-ein-karte-titel">{{ vorlagenName(name) }}</strong>
               <span class="pr-ein-karte-text">{{ vorlagenText(name) }}</span>
-              <span v-if="bekannteKennungen.has(name)" class="pr-ein-karte-notiz">Gibt es schon — beim Anlegen einen eigenen Namen vergeben.</span>
+              <span v-if="bekannteKennungen.has(name)" class="pr-ein-karte-notiz">Gibt es schon</span>
             </span>
           </DkButton>
         </li>
@@ -40,6 +40,23 @@
         </li>
       </ul>
     </section>
+    <!-- VORL-S1: das Muster gibt es schon — VORHER fragen, was gemeint ist. -->
+    <DkDialog v-model="frageOffen" :title="`„${vorlagenName(frageMuster)}“ gibt es schon`" size="md">
+      <div class="pr-ein-frage" data-muster-frage>
+        <DkButton variant="secondary" class="pr-ein-karte" data-frage="bestehende" @click="bestehendeOeffnen">
+          <span class="pr-ein-karte-inhalt">
+            <strong class="pr-ein-karte-titel">Bestehende Vorlage bearbeiten</strong>
+            <span class="pr-ein-karte-text">Speichern legt dort eine weitere Version an. Vergangene Termine bleiben, wie sie sind.</span>
+          </span>
+        </DkButton>
+        <DkButton variant="secondary" class="pr-ein-karte" data-frage="neu" @click="anlegen(frageMuster, true)">
+          <span class="pr-ein-karte-inhalt">
+            <strong class="pr-ein-karte-titel">Neue Vorlage aus dem Muster anlegen</strong>
+            <span class="pr-ein-karte-text">Du vergibst einen eigenen Namen. Die bestehende Vorlage bleibt unberührt.</span>
+          </span>
+        </DkButton>
+      </div>
+    </DkDialog>
     <template v-if="!laden && !fehler.length && typen.length">
       <section v-for="typ in typen" :key="typ.id" class="pr-ein-typ">
         <div class="pr-ein-kopf">
@@ -95,6 +112,7 @@ import { usePlanrahmen, fehlerMeldungen, datumText } from '../../composables/use
 import { stammdatenRoute } from '../../components/planrahmen/einrichten-flow.mjs'
 import PrMeldungen from '../../components/planrahmen/PrMeldungen.vue'
 import DkSkelett from '../../components/ui/DkSkelett.vue'
+import DkDialog from '../../components/ui/DkDialog.vue'
 import { useLadeSkelett } from '../../composables/useLadeSkelett.js'
 import DkButton from '../../components/ui/DkButton.vue'
 
@@ -137,8 +155,24 @@ const VORLAGEN_TEXTE = {
 const vorlagenText = key => VORLAGEN_TEXTE[key] || 'Mitgeliefertes Muster.'
 const bekannteKennungen = computed(() => new Set(typen.value.map((t) => t.schluessel)))
 
-function anlegen(muster = '') {
+const frageOffen = ref(false)
+const frageMuster = ref('')
+/** Ein Muster, das es schon gibt, fragt zuerst; alle anderen legen direkt an. */
+function musterGewaehlt(muster) {
+  if (!bekannteKennungen.value.has(muster)) { anlegen(muster); return }
+  frageMuster.value = muster
+  frageOffen.value = true
+}
+/** Kein Link: der Dialog fängt Verweise ab — die Adresse wird gesetzt. */
+function bestehendeOeffnen() {
+  frageOffen.value = false
+  window.location.hash = editorRoute(frageMuster.value)
+}
+function anlegen(muster = '', eigenerName = false) {
+  frageOffen.value = false
   vorlage.value = muster
+  if (eigenerName) sessionStorage.setItem('pr-editor-vorlage-eigener-name', '1')
+  else sessionStorage.removeItem('pr-editor-vorlage-eigener-name')
   sessionStorage.setItem('pr-editor-vorlage', vorlage.value)
   window.location.hash = editorRoute('neu')
 }
@@ -182,6 +216,9 @@ onUnmounted(() => { aktiv = false; request++ })
 .pr-ein-muster li { display: flex; min-width: 0; }
 .pr-ein-muster .pr-ein-karte { width: 100%; height: auto; min-height: 0; padding: var(--sp-4); justify-content: flex-start; text-align: left; white-space: normal; border-radius: var(--radius-lg); }
 .pr-ein-muster .pr-ein-karte--leer { border: var(--rahmen-breite) dashed var(--rahmen-farbe); }
+.pr-ein-frage { display: flex; flex-direction: column; gap: var(--sp-3); }
+.pr-ein-frage .pr-ein-karte { width: 100%; height: auto; min-height: 0; padding: var(--sp-4); justify-content: flex-start; border-radius: var(--radius-lg); }
+.pr-ein-frage .pr-ein-karte :deep(.dk-ui-btn-label) { display: block; width: 100%; min-width: 0; white-space: normal; text-align: left; }
 .pr-ein-karte-inhalt { display: flex; flex-direction: column; gap: var(--sp-1); min-width: 0; width: 100%; white-space: normal; text-align: left; }
 /* Der Knopf-Baustein hält seine Beschriftung einzeilig — eine Karte bricht um. */
 .pr-ein-muster .pr-ein-karte :deep(.dk-ui-btn-label) { display: block; width: 100%; min-width: 0; white-space: normal; text-align: left; }

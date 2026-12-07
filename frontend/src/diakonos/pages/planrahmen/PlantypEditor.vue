@@ -14,14 +14,28 @@
           variant="primary"
           size="md"
           v-if="darfVorlageBearbeiten && !laden" :disabled="speichert || !!jsonFehler" @click="speichernOffen = true"
-        >Als neue Version speichern …</DkButton>
+          data-test="pr-pe-speichern"
+        >{{ speichernText }} …</DkButton>
       </div>
       </template>
     </DkPageHeader>
-      <p class="dk-screen-sub">
-        <span v-if="definition.id" class="dk-badge">{{ definition.id }}</span>
-        <span v-if="aktuelleVersion" class="pr-pe-meta">Version {{ aktuelleVersion.versionsnummer }} · gültig ab {{ datumText(aktuelleVersion.gueltig_ab, false) }}<template v-if="aktuelleVersion.erstellt_von"> · von {{ aktuelleVersion.erstellt_von }}</template></span>
-        <span v-else-if="definition.id" class="pr-pe-meta">noch keine Version gespeichert</span>
+      <!-- VORL-S1 (Manuel 07.12.): der Kopf sagt IMMER, was Speichern tut —
+           neu anlegen oder eine weitere Version der bestehenden Vorlage. -->
+      <p class="dk-screen-sub pr-pe-zustandszeile" :data-zustand="zustand" data-test="pr-pe-zustand">
+        <template v-if="zustand === 'neu'">
+          <span class="dk-badge dk-badge-success">Neue Vorlage</span>
+          <span class="pr-pe-meta">{{ definition.name ? `wird als „${definition.name}“ neu angelegt` : 'gib ihr unter „Was?“ einen Namen' }}</span>
+        </template>
+        <template v-else-if="zustand === 'kollision'">
+          <span class="dk-badge dk-badge-warning">Name vergeben</span>
+          <span class="pr-pe-meta">„{{ vorhandeneKennungName }}“ gibt es schon — siehe unten</span>
+        </template>
+        <template v-else>
+          <span class="dk-badge">Bestehende Vorlage</span>
+          <span class="pr-pe-meta">
+            Speichern legt Version {{ naechsteVersion }} an<template v-if="aktuelleVersion">; Version {{ aktuelleVersion.versionsnummer }} (gültig ab {{ datumText(aktuelleVersion.gueltig_ab, false) }}) bleibt für vergangene Termine</template>
+          </span>
+        </template>
         <span v-if="dirty" class="dk-badge dk-badge-warning">ungesicherte Änderungen</span>
       </p>
 
@@ -98,18 +112,18 @@
 
         <div class="pr-pe-form">
         <!-- UXP-R5: Kennung gehört schon einer Vorlage -> nicht still überschreiben. -->
-        <div v-if="istNeu && vorhandeneKennung" class="pr-pe-kollision dk-card" data-test="pr-pe-kennung-kollision">
+        <div v-if="zustand === 'kollision'" class="pr-pe-kollision dk-card" data-test="pr-pe-kennung-kollision">
           <p class="pr-pe-kollision-text">
-            Die Kennung <strong>{{ definition.id }}</strong> gehört bereits zur Planvorlage
-            „{{ vorhandeneKennungName }}“. Speichern legt dort eine NEUE VERSION an, die
-            bestehende Vorlage wird ab dem Stichtag geändert.
+            <strong>„{{ vorhandeneKennungName }}“ gibt es schon.</strong>
+            Was möchtest du tun?
           </p>
-          <p class="pr-pe-kollision-text">
-            Für eine eigenständige Vorlage bitte eine andere Kennung wählen.
-          </p>
+          <div class="pr-pe-kollision-wahl">
+            <DkButton variant="secondary" size="md" as="a" :href="bestehendeRoute" data-test="pr-pe-kollision-bestehende">Bestehende Vorlage bearbeiten</DkButton>
+            <span class="pr-pe-meta">oder oben unter „Was?“ einen eigenen Namen vergeben — dann entsteht eine neue Vorlage.</span>
+          </div>
           <label class="pr-pe-checkbox">
             <input type="checkbox" v-model="kollisionBestaetigt" />
-            Ich möchte eine neue Version der bestehenden Vorlage „{{ vorhandeneKennungName }}“ anlegen.
+            Diesen Entwurf als neue Version von „{{ vorhandeneKennungName }}“ speichern.
           </label>
         </div>
         <section :id="zielId('grunddaten')" class="pr-pe-abschnitt" :data-abschnitt="zielId('grunddaten')">
@@ -367,7 +381,7 @@
       @geschlossen="stammdatenPanelGeschlossen"
     />
     <!-- Speichern: neue Version mit Pflichtangaben -->
-    <DkModal variant="planrahmen" v-model="speichernOffen" title="Als neue Version speichern">
+    <DkModal variant="planrahmen" v-model="speichernOffen" :title="speichernText">
       <!-- OP-UI-23: <form @submit.prevent> — Enter im Feld speichert. -->
       <form class="pr-pe-speichern" @submit.prevent="speichern">
         <button type="submit" class="pr-pe-sr-submit" tabindex="-1" aria-hidden="true"></button>
@@ -701,6 +715,20 @@ const vorhandeneKennung = computed(() =>
 const vorhandeneKennungName = computed(() =>
   bekannteKennungen.value.get(definition.value.id) || definition.value.id)
 
+// VORL-S1: was tut Speichern? `neu` = eine Vorlage entsteht, `kollision` = der
+// Name gehört schon einer anderen Vorlage, `bestehend` = eine weitere Version.
+const zustand = computed(() => {
+  if (!istNeu.value || (gespeicherteTypId.value && gespeicherteTypId.value === definition.value.id)) return 'bestehend'
+  return vorhandeneKennung.value ? 'kollision' : 'neu'
+})
+const naechsteVersion = computed(() => (Number(aktuelleVersion.value?.versionsnummer) || 0) + 1)
+const speichernText = computed(() => {
+  if (zustand.value === 'neu') return 'Vorlage anlegen'
+  if (zustand.value === 'kollision' && !kollisionBestaetigt.value) return 'Vorlage anlegen'
+  return `Als Version ${zustand.value === 'kollision' ? 'der bestehenden Vorlage' : naechsteVersion.value} speichern`
+})
+const bestehendeRoute = computed(() => '#/dienste/vorlagen/' + encodeURIComponent(definition.value.id || ''))
+
 function gruppeToggle(kennung, an) {
   const liste = gewaehlteGruppen.value.slice()
   const i = liste.indexOf(kennung)
@@ -876,9 +904,15 @@ async function ladenAlles() {
         const vorlagenDefinition = await kochbuchHolen(vorlage)
         if (n !== ladeNummer) return
         definition.value = vorlagenDefinition
+        // VORL-S1: „Neue Vorlage aus dem Muster“ — der eigene Name ist Pflicht,
+        // die Kennung folgt ihm; die bestehende Vorlage bleibt unberührt.
+        if (window.sessionStorage.getItem('pr-editor-vorlage-eigener-name') === '1') {
+          definition.value = { ...vorlagenDefinition, id: '', name: '' }
+        }
       } else {
         definition.value = leereDefinition()
       }
+      window.sessionStorage.removeItem('pr-editor-vorlage-eigener-name')
       versionen.value = []
       aktuelleVersion.value = null
     } else {
@@ -1188,6 +1222,8 @@ async function stammdatenPanelGeschlossen() {
   color: var(--dk-text); margin: 0; border-bottom: 1px solid var(--dk-divider); padding-bottom: var(--sp-2);
 }
 .pr-pe-json-kopf { margin: 0; font-size: var(--fs-12); font-weight: var(--fw-fett); text-transform: uppercase; letter-spacing: 0.05em; color: var(--dk-text-muted); }
+.pr-pe-zustandszeile { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); }
+.pr-pe-kollision-wahl { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3); }
 .pr-pe-hinweis { font-size: var(--fs-14); color: var(--dk-text-muted); margin: 0; line-height: 1.5; }
 .pr-pe-hinweis--warnung {
   border: 1px solid color-mix(in oklch, var(--dk-warning) 45%, var(--dk-border));
