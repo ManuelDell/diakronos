@@ -327,7 +327,8 @@ def test_einrichten_rechte_auch_bei_leerer_liste(client, patched_db):
     rechte = aufruf(client, "einrichten_rechte")
     assert rechte == {"darf_anlegen": True, "bereiche": ["Chor"],
                       "bereich_liste": [{"kennung": "Chor", "name": "Chor"}],
-                      "gruppen": [{"kennung": "G-Chor", "name": "G-Chor"}], "admin": False}
+                      "gruppen": [{"kennung": "G-Chor", "name": "G-Chor"}],
+                      "untergruppen": [], "admin": False}
     # Planverantwortung ohne Bereich: sehen ja, anlegen nein.
     anmelden(client, "Administrator")
     aufruf(client, "plantyp_speichern", definition=definition("fz-ui2", "Freizeit UI2", "Freizeit"),
@@ -336,7 +337,8 @@ def test_einrichten_rechte_auch_bei_leerer_liste(client, patched_db):
            bis="2026-12-31", verantwortlich="mitglied")
     anmelden(client, "mitglied")
     assert aufruf(client, "einrichten_rechte") == {
-        "darf_anlegen": False, "bereiche": [], "bereich_liste": [], "gruppen": [], "admin": False}
+        "darf_anlegen": False, "bereiche": [], "bereich_liste": [], "gruppen": [],
+        "untergruppen": [], "admin": False}
     # Ohne jede Verantwortung gibt es keinerlei Auskunft.
     anmelden(client, "gast")
     assert client.get(PFAD + "einrichten_rechte").status_code == 403
@@ -349,7 +351,22 @@ def test_einrichten_rechte_auch_bei_leerer_liste(client, patched_db):
                      # R-6: die Gruppen der Planer (Vorlagen gehoeren Gruppen)
                      "gruppen": [{"kennung": "G-Chor", "name": "G-Chor"},
                                  {"kennung": "G-Freizeit", "name": "G-Freizeit"}],
-                     "admin": True}
+                     "untergruppen": [], "admin": True}
+    # BEF-1207a: Untergruppen der waehlbaren Gruppen kommen mit (Kriterium
+    # „Gruppe“ einer Rolle); geloeschte und fremde bleiben weg.
+    from diakronos_app.models.diakonos import Untergruppe
+    with patched_db() as s:
+        s.add_all([
+            Untergruppe(name="U-Sopran", untergruppenname="Sopran", gruppe="G-Chor"),
+            Untergruppe(name="U-Weg", untergruppenname="Weg", gruppe="G-Chor", docstatus=2),
+            Untergruppe(name="U-Kueche", untergruppenname="Küche", gruppe="G-Freizeit"),
+        ])
+        s.commit()
+    assert aufruf(client, "einrichten_rechte")["untergruppen"] == [
+        {"kennung": "U-Kueche", "name": "Küche", "gruppe": "G-Freizeit", "gruppe_name": "G-Freizeit"},
+        {"kennung": "U-Sopran", "name": "Sopran", "gruppe": "G-Chor", "gruppe_name": "G-Chor"}]
+    anmelden(client, "planer_chor")
+    assert [u["kennung"] for u in aufruf(client, "einrichten_rechte")["untergruppen"]] == ["U-Sopran"]
 
 
 # --------------------------------------------------------------------------- #

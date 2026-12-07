@@ -308,6 +308,32 @@ export function gruppenOptionen(gruppen) {
 }
 
 /**
+ * Gruppen UND ihre Untergruppen für das Kriterium „Gruppe“ einer Rolle
+ * (BEF-1207a). Jede Untergruppe steht direkt unter ihrer Gruppe und nennt sie
+ * im Text („Jugend › Technik“) — eine Auswahlliste kann nicht einrücken.
+ * Untergruppen ohne bekannte Gruppe hängen am Ende.
+ */
+export function gruppenMitUntergruppen(gruppen, untergruppen) {
+  const liste = []
+  const offen = new Map()
+  for (const u of untergruppen || []) {
+    if (!u || !u.kennung) continue
+    if (!offen.has(u.gruppe)) offen.set(u.gruppe, [])
+    offen.get(u.gruppe).push(u)
+  }
+  const unter = (u) => option(u.kennung, `${u.gruppe_name || u.gruppe || 'Untergruppe'} › ${u.name || u.kennung}`)
+  for (const g of gruppen || []) {
+    const kennung = g && typeof g === 'object' ? (g.kennung ?? g.id ?? g.name) : g
+    if (!kennung) continue
+    liste.push(...gruppenOptionen([g]))
+    for (const u of offen.get(kennung) || []) liste.push(unter(u))
+    offen.delete(kennung)
+  }
+  for (const rest of offen.values()) for (const u of rest) liste.push(unter(u))
+  return liste
+}
+
+/**
  * Bezugsfelder der Vorbelegung (Feld-Einstellung „Wert kommt aus“).
  *
  * Die Prüfung akzeptiert „eintrag.x“, „bezug.x“ und Feldpfade der Definition

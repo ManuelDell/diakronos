@@ -64,26 +64,25 @@
           </span>
 
           <div class="gd-haupt">
-            <span class="gd-name" :title="z.dateiname">{{ z.dateiname }}</span>
+            <!-- Öffnen (R1, Punkt 6; BEF-1207a): was der Browser zeigen kann
+                 (Bild, PDF), öffnet ein Klick auf den NAMEN in einem eigenen
+                 Reiter, ohne Download. Der Ausliefer-Endpunkt prüft auch hier
+                 LESEN (jede Fehlerart ist dieselbe 404). -->
+            <a
+              v-if="imBrowserOeffenbar(z)"
+              class="gd-name gd-name--link"
+              :href="urlFuer(z)"
+              target="_blank"
+              rel="noopener"
+              :title="`${TEXTE.oeffnen}: ${z.dateiname}`"
+            >{{ z.dateiname }}</a>
+            <span v-else class="gd-name" :title="z.dateiname">{{ z.dateiname }}</span>
             <span class="gd-meta">
               <DkBadge v-if="z.angepinnt" variant="warn">{{ TEXTE.angepinnt }}</DkBadge>
               <span v-if="z.groesseText">{{ z.groesseText }}</span>
               <span v-if="z.eigene" class="gd-eigene">{{ TEXTE.eigene }}</span>
             </span>
           </div>
-
-          <!-- Öffnen (R1, Punkt 6): nur Bilder — der Browser zeigt sie in
-               einem eigenen Reiter, ohne Download. Der Ausliefer-Endpunkt
-               prüft auch hier LESEN (jede Fehlerart ist dieselbe 404). -->
-          <a
-            v-if="istBild(z)"
-            class="gd-laden"
-            :href="urlFuer(z)"
-            target="_blank"
-            rel="noopener"
-            :aria-label="`${TEXTE.oeffnen}: ${z.dateiname}`"
-            :title="TEXTE.oeffnen"
-          ><DkSymbol name="bild" :groesse="16" /></a>
 
           <!-- Herunterladen: ein echter Link auf den Ausliefer-Endpunkt
                (dort wird LESEN geprüft; jede Fehlerart ist dieselbe 404). -->
@@ -195,6 +194,7 @@ import {
   loeschRueckfrage,
   uploadHindernis,
   mbText,
+  imBrowserOeffenbar,
 } from './gruppenDateien.mjs'
 
 const props = defineProps({
@@ -244,11 +244,6 @@ function urlFuer(z) {
   const pfad = String(apiUrl(PFADE.datei) || '')
   if (!pfad || !z?.name) return ''
   return `${pfad}?name=${encodeURIComponent(z.name)}`
-}
-
-/** Ist das ein Bild (nur nach dem GEPRÜFTEN MIME-Typ — nie am Namen)? */
-function istBild(z) {
-  return String(z?.mime || '').toLowerCase().startsWith('image/')
 }
 
 /** Symbol der Zeile aus dem geprüften MIME-Typ (nie am Dateinamen geraten). */
@@ -536,6 +531,8 @@ defineExpose({ laden, nachladen })
 .gd-symbol { display: inline-flex; color: var(--muted); flex: none; }
 .gd-haupt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--sp-1); }
 .gd-name { color: var(--text); font-size: var(--fs-sm); overflow-wrap: anywhere; }
+.gd-name--link { text-decoration: none; }
+.gd-name--link:hover { text-decoration: underline; }
 .gd-meta {
   display: flex;
   flex-wrap: wrap;

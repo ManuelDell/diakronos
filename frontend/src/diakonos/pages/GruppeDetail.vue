@@ -146,6 +146,14 @@
             <div class="grup-grid">
                 <!-- LINKE SPALTE -->
                 <div class="grup-spalte">
+                    <!-- BEF-1207a: angepinnte Dateien stehen in der Übersicht
+                         ganz oben — die Karte erscheint nur, wenn es welche gibt. -->
+                    <GruppenDateienAngepinnt
+                        v-if="dateienOffen"
+                        :gruppe="obergruppeId"
+                        :untergruppe="untergruppeId"
+                        @alle="zuDateien"
+                    />
                     <!-- Details -->
                     <DkCard title="Details">
                         <template #actions>
@@ -570,6 +578,7 @@ import DkReiter from '../components/ui/DkReiter.vue'
 import KronosEventCreate from '../components/kronos/KronosEventCreate.vue'
 // DATEIEN-4: der Inhalt des Reiters „Dateien“ (Liste, Hochladen, Papierkorb).
 import GruppenDateien from '../components/gruppen/GruppenDateien.vue'
+import GruppenDateienAngepinnt from '../components/gruppen/GruppenDateienAngepinnt.vue'
 import {
     kalenderDerGruppe,
     vorbelegterKalender,
@@ -582,7 +591,7 @@ export default {
         DkPageHeader, DkButton, DkBadge, DkCard, DkField, DkSelect,
         DkCheckbox, DkTable, DkEmpty, DkHint, MitgliedAuswahl,
         DkAktionen, GruppenEinstellungen, DkReiter, DkSkelett, KronosEventCreate,
-        GruppenDateien, GruppenDateiEinstellungen,
+        GruppenDateien, GruppenDateienAngepinnt, GruppenDateiEinstellungen,
     },
     setup() {
         const { isAdmin, user } = useSession()
@@ -852,6 +861,9 @@ export default {
             if (antwortDa !== undefined) kalenderAntwortDa.value = Boolean(antwortDa)
             else kalenderAntwortDa.value = true
         }
+
+        /** BEF-1207a: von der Karte „Angepinnte Dateien“ in den Reiter „Dateien“. */
+        function zuDateien() { navigate(`#/gruppe/${gruppeId.value}/dateien`) }
 
         const reiterOptionen = computed(() => {
             const id = gruppeId.value
@@ -1887,6 +1899,7 @@ export default {
             // DATEIEN-4: der Reiter „Dateien“ (hängt am Serverurteil über das
             // Modul) und die Unterzeilen seiner beiden Karten.
             dateienOffen,
+            zuDateien,
             dateienGeprueft,
             dateienHinweis,
             dateienEinstellungenHinweis,

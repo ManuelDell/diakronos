@@ -228,6 +228,21 @@ export function zeilenAus(antwort) {
 }
 
 /**
+ * Zeigt der Browser diese Datei selbst an? Bilder und PDF (BEF-1207a) — nur
+ * nach dem GEPRÜFTEN MIME-Typ, nie am Namen. Der Server liefert genau diese
+ * Typen ``inline`` aus; alles andere bleibt ein Download.
+ */
+export function imBrowserOeffenbar(zeile) {
+  const mime = String(zeile?.mime || '').toLowerCase()
+  return mime.startsWith('image/') || mime === 'application/pdf'
+}
+
+/** Nur die angepinnten Zeilen — für die Karte in der Gruppenübersicht. */
+export function angepinnteAus(antwort) {
+  return zeilenAus(antwort).filter((z) => z.angepinnt)
+}
+
+/**
  * Die Aktionen einer Datei — NUR was der Server je Zeile meldet.
  *
  * `darf_bearbeiten` deckt Umbenennen UND Löschen (beide sind SCHREIBEN mit

@@ -658,6 +658,8 @@ const pruefFehler = computed(() => pruefMeldungen.value.filter((m) => m.stufe ==
 
 // ST3: waehlbare Gruppen fuer die Gruppenbindung (aus einrichten_rechte).
 const gruppenAuswahl = ref([])
+// BEF-1207a: Untergruppen — nur fuer das Kriterium „Gruppe“ einer Rolle.
+const untergruppenAuswahl = ref([])
 // UXP-R9: waehlbare Dienstbereiche (Kennung + Anzeigename) aus einrichten_rechte.
 const bereichOptionen = ref([])
 // UX-C3b: Planvorlagen-Kennungen, mit Anzeigename (fuer fremde Verweise).
@@ -732,6 +734,7 @@ const kontext = computed(() => ({
   feldPfade: feldPfadListeGesamt(),
   definition: definition.value,
   gruppen: gruppenAuswahl.value,
+  untergruppen: untergruppenAuswahl.value,
   plantypen: plantypAuswahl.value,
   eigenerPlantyp: definition.value.id || '',
 }))
@@ -852,6 +855,7 @@ async function ladenAlles() {
     try {
       const rechte = await einrichtenRechte()
       gruppenAuswahl.value = Array.isArray(rechte?.gruppen) ? rechte.gruppen : []
+      untergruppenAuswahl.value = Array.isArray(rechte?.untergruppen) ? rechte.untergruppen : []
       // UXP-R9/R13: Bereiche mit Anzeigename (bereich_liste) — Fallback auf die
       // reine Kennungsliste, falls ein aelterer Server sie noch nicht liefert.
       bereichOptionen.value = Array.isArray(rechte?.bereich_liste) && rechte.bereich_liste.length
@@ -859,6 +863,7 @@ async function ladenAlles() {
         : (Array.isArray(rechte?.bereiche) ? rechte.bereiche.map((k) => ({ kennung: k, name: k })) : [])
     } catch {
       gruppenAuswahl.value = []
+      untergruppenAuswahl.value = []
       bereichOptionen.value = []
     }
     if (n !== ladeNummer) return

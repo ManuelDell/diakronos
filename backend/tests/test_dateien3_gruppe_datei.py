@@ -574,7 +574,8 @@ def test_ausliefern_mit_kopfzeilen(welt, ablage):
     assert auslieferung.status_code == 200
     assert auslieferung.media_type == "application/pdf"
     assert auslieferung.headers["X-Content-Type-Options"] == "nosniff"
-    assert auslieferung.headers["Content-Disposition"].startswith("attachment;")
+    # BEF-1207a: ein erkanntes PDF öffnet der Browser selbst.
+    assert auslieferung.headers["Content-Disposition"].startswith("inline;")
     assert auslieferung.headers["Content-Length"] == str(len(PDF))
 
     # Bilder gehen inline ausgeliefert.

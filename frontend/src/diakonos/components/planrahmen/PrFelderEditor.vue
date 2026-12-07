@@ -146,7 +146,10 @@
         <!-- Füllstrategie -->
         <div class="pr-fb-zeile">
           <label class="pr-fb-label">Wie wird das Feld gefüllt?
-            <select v-model="f.fuellen" class="dk-form-select">
+            <!-- BEF-1207a: „Automatisch“ heißt: KEINE Angabe. Ein leerer Wert
+                 in der Vorlage ist für die Prüfung ein unbekannter Wert. -->
+            <select class="dk-form-select" :value="f.fuellen || ''"
+                    @change="fuellenSetzen(f, $event.target.value)">
               <option v-for="s in FUELLSTRATEGIEN" :key="s.wert" :value="s.wert">{{ s.name }}</option>
             </select>
           </label>
@@ -391,6 +394,14 @@ function ausWarnung(feld) {
     + 'die Prüfung meldet ihn als unbekanntes Bezugsfeld.'
 }
 
+/** BEF-1207a: „Automatisch (Vorgabe)“ entfernt die Angabe, statt '' zu schreiben. */
+function fuellenSetzen(feld, wert) {
+  if (wert) feld.fuellen = wert
+  else {
+    delete feld.fuellen
+    delete feld.aus
+  }
+}
 function verschieben(i, delta) { feldVerschieben(props.felder, i, delta) }
 function einruecken(i) { feldEinruecken(props.felder, i) }
 function feldHinzufuegen() {

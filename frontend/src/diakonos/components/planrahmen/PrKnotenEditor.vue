@@ -108,7 +108,7 @@ import { computed } from 'vue'
 import PrAuswahl from './PrAuswahl.vue'
 import { WOCHENTAGE, ROLLEN_KNOTEN, BEDINGUNGS_KNOTEN, leerenKnoten, knotenSchluessel, feldPfadListe } from './editor.mjs'
 import {
-  anlassOptionen, feldPfadOptionen, gruppenOptionen, option,
+  anlassOptionen, feldPfadOptionen, gruppenMitUntergruppen, option,
   personenMerkmalOptionen, sammlungOptionen, varianteOptionen,
 } from './auswahl.mjs'
 import DkButton from '../../components/ui/DkButton.vue'
@@ -196,7 +196,7 @@ const auswahlQuelle = computed(() => {
       const optionen = [...personenMerkmalOptionen(def), ...sammlungMerkmale(def)]
       return bauen(optionen, '— Angabe wählen —', 'unbekannte Angabe')
     }
-    if (key === 'gruppe') return bauen(gruppenOptionen(props.kontext?.gruppen), '— Gruppe wählen —', 'unbekannte Gruppe')
+    if (key === 'gruppe') return bauen(gruppenMitUntergruppen(props.kontext?.gruppen, props.kontext?.untergruppen), '— Gruppe wählen —', 'unbekannte Gruppe')
     if (key === 'anmeldung') {
       const optionen = sammlungOptionen(def).map((o) => option(o.wert, o.text))
       return bauen(optionen, '— Liste wählen —', 'unbekannte Liste', 'eingebaute_liste')

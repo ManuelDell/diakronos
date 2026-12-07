@@ -528,10 +528,24 @@ class Dienste:
                    for g in self.s.scalars(select(Gruppe).where(
                        Gruppe.docstatus < 2).order_by(Gruppe.name)).all()
                    if admin or g.name in eigene_gruppen]
+        # BEF-1207a: Untergruppen fuer das Kriterium „Gruppe“ einer Rolle. Die
+        # Datenquelle fuehrt sie laengst als Teams (UXP-R4), der Editor bot
+        # sie nur nicht an. Sichtbar sind die Untergruppen der waehlbaren
+        # Gruppen; der Personenpool bleibt bei den Hauptgruppen.
+        from diakronos_app.models.diakonos import Untergruppe
+        gruppenname = {g["kennung"]: g["name"] for g in gruppen}
+        untergruppen = [
+            {"kennung": name, "name": anzeige or name, "gruppe": gruppe,
+             "gruppe_name": gruppenname[gruppe]}
+            for name, anzeige, gruppe in self.s.execute(
+                select(Untergruppe.name, Untergruppe.untergruppenname, Untergruppe.gruppe)
+                .where(Untergruppe.docstatus < 2)
+                .order_by(Untergruppe.untergruppenname, Untergruppe.name)).all()
+            if gruppe in gruppenname]
         return {"darf_anlegen": darf_vorlage_anlegen,
                 "bereiche": bereiche,
                 "bereich_liste": bereich_liste,
-                "gruppen": gruppen, "admin": admin}
+                "gruppen": gruppen, "untergruppen": untergruppen, "admin": admin}
 
     def _darf_stammdaten_lesen(self, typ: Plantyp, p: Plan | None = None) -> bool:
         """Leserecht auf Stammdaten/Personenpool einer Vorlage (ST3).

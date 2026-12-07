@@ -421,6 +421,14 @@ def test_bilder_inline_alles_andere_attachment():
         kopf = A.ausliefer_kopf(typ, "a.bin")
         assert kopf["Content-Disposition"].startswith("attachment;")
         assert kopf["X-Content-Type-Options"] == "nosniff"
+    # BEF-1207a: Gruppendateien öffnen ein ERKANNTES PDF im Browser — nur
+    # das PDF, und nur auf ausdrücklichen Wunsch des Aufrufers.
+    kopf = A.ausliefer_kopf("application/pdf", "a.pdf", pdf_inline=True)
+    assert kopf["Content-Disposition"].startswith("inline;")
+    assert kopf["X-Content-Type-Options"] == "nosniff"
+    for typ in ("application/zip", "audio/mpeg", A.UNBEKANNTER_TYP):
+        assert A.ausliefer_kopf(typ, "a.bin", pdf_inline=True)[
+            "Content-Disposition"].startswith("attachment;")
 
 
 def test_unbekannter_und_fremder_typ_wird_octet_stream():

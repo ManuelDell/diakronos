@@ -13,7 +13,7 @@
  *   3 Die Einstellungskarte „Dateien“ steht nur, wenn das Modul offen ist.
  *   4 Der unsichtbare Dateifeld-Knopf zeigt seinen Tastaturfokus.
  *   5 Kein `--warn-text` (Token gibt es nicht) — `--warn`.
- *   6 Bilder bieten zusätzlich „Öffnen“ (neuer Reiter, ohne download).
+ *   6 Bilder und PDF bieten zusätzlich „Öffnen“ (neuer Reiter, ohne download).
  *
  *   ux2d3a: „Dateien werden geladen …“ stand als Satz im Bild (der Wächter
  *     war rot) — der Ladezustand zeigt jetzt nur den Spinner, die Auskunft
@@ -397,13 +397,14 @@ test('DATEIEN-4/R1-4: der unsichtbare Dateifeld-Knopf zeigt den Tastaturfokus', 
   assert.match(quelle, /\.gd-ende \{ color: var\(--warn\); \}/, 'vorhandenes Warn-Token')
 })
 
-test('DATEIEN-4/R1-5/6: Bilder bieten zusätzlich „Öffnen“ (neuer Reiter, ohne download)', async () => {
+test('DATEIEN-4/R1-5/6: Bilder und PDF bieten zusätzlich „Öffnen“ (neuer Reiter, ohne download)', async () => {
   zuruecksetzen()
   api.setzeAntworten({
     liste: listeAntwort({
       dateien: [
         dateiZeile('GDT-BILD', { dateiname: 'Plakat.png', mime: 'image/png' }),
         dateiZeile('GDT-PDF', { dateiname: 'Protokoll.pdf', mime: 'application/pdf' }),
+        dateiZeile('GDT-ZIP', { dateiname: 'Noten.zip', mime: 'application/zip' }),
       ],
     }),
     papierkorb: new Error('403'),
@@ -420,8 +421,15 @@ test('DATEIEN-4/R1-5/6: Bilder bieten zusätzlich „Öffnen“ (neuer Reiter, o
   assert.match(oeffnen[0].getAttribute('href'), /datei\?name=GDT-BILD/)
   assert.equal(links(bild).filter((a) => a.hasAttribute('download')).length, 1,
     'Herunterladen bleibt daneben')
-  assert.equal(links(pdf).filter((a) => a.getAttribute('target') === '_blank').length, 0,
-    'ein PDF bekommt KEIN Öffnen (nur Bilder)')
+  // BEF-1207a: auch ein PDF öffnet der Browser; alles andere bleibt Download.
+  const pdfOeffnen = links(pdf).filter((a) => a.getAttribute('target') === '_blank')
+  assert.equal(pdfOeffnen.length, 1, 'ein PDF hat genau einen Öffnen-Link')
+  assert.equal(pdfOeffnen[0].hasAttribute('download'), false)
+  assert.equal(pdfOeffnen[0].textContent.trim(), 'Protokoll.pdf', 'geöffnet wird über den Namen')
+  const zip = s.host.querySelector('[data-datei="GDT-ZIP"]')
+  assert.equal(links(zip).filter((a) => a.getAttribute('target') === '_blank').length, 0,
+    'ein Archiv bekommt KEIN Öffnen')
+  assert.equal(links(zip).filter((a) => a.hasAttribute('download')).length, 1)
   s.abbaum()
 })
 

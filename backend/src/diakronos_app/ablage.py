@@ -638,7 +638,7 @@ _BEKANNTE_TYPEN: frozenset[str] = frozenset(
 )
 
 
-def ausliefer_kopf(typ: str, dateiname: str) -> dict[str, str]:
+def ausliefer_kopf(typ: str, dateiname: str, *, pdf_inline: bool = False) -> dict[str, str]:
     """Die Kopfzeilen JEDER Auslieferung (Karte: inline/attachment, nosniff).
 
     * ``Content-Type`` = ``typ`` — steht der Typ NICHT sicher fest
@@ -649,6 +649,8 @@ def ausliefer_kopf(typ: str, dateiname: str) -> dict[str, str]:
       (``ANHANG_BILDER`` — die Oberfläche zeigt sie, wie heute im Chat);
       ``attachment`` für alles andere — auch PDF (das Chat-Verhalten bleibt:
       PDF ist heute ``attachment``, das ändert dieser Baustein nicht).
+      Ausnahme ``pdf_inline=True`` (BEF-1207a, Gruppendateien): ein als PDF
+      ERKANNTES Dokument öffnet der Browser in seinem eigenen Betrachter.
     * ``Cache-Control: private, no-store`` — der Inhalt gehört dem Gespräch,
       nicht dem Netz dazwischen.
 
@@ -657,6 +659,8 @@ def ausliefer_kopf(typ: str, dateiname: str) -> dict[str, str]:
     """
     sicher = typ if typ and typ != UNBEKANNTER_TYP else UNBEKANNTER_TYP
     art = "inline" if sicher in ANHANG_BILDER else "attachment"
+    if pdf_inline and sicher == "application/pdf":
+        art = "inline"
     return {
         "Content-Disposition": disposition(art, dateiname),
         "X-Content-Type-Options": "nosniff",

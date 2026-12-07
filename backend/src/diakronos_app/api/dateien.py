@@ -988,7 +988,7 @@ def datei(name: str):
     Recht: LESEN am Raum der Datei. JEDE Fehlerart ergibt DIESELBE 404:
     unbekannte Kennung, kein Leserecht, Datei im Papierkorb, Objekt in der
     Ablage weg. Kopfzeilen aus dem Baustein (``ablage.ausliefer_kopf``):
-    geprüfter Typ, ``nosniff``, ``inline`` nur für erkannte Bilder.
+    geprüfter Typ, ``nosniff``, ``inline`` nur für erkannte Bilder und PDF.
     """
     from fastapi.responses import StreamingResponse
 
@@ -1015,7 +1015,8 @@ def datei(name: str):
     except (SpeicherNichtGefunden, NichtGefunden, AblageFehler):
         raise _nicht_gefunden() from None
 
-    kopf = ablage.ausliefer_kopf(typ, dateiname)
+    # BEF-1207a: PDF öffnet der Browser selbst; alles andere bleibt Download.
+    kopf = ablage.ausliefer_kopf(typ, dateiname, pdf_inline=True)
     if ende < anfang:
         return StreamingResponse(iter(()), status_code=200,
                                  media_type=ablage.sicherer_typ(typ),

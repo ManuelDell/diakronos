@@ -1141,3 +1141,4 @@ tests/menue-link-*.test.mjs
 tests/seitenkopf-*.test.mjs
 tests/lied-sammel-*.test.mjs
 tests/kal-termine-sammel.test.mjs
+tests/bef1207a-befunde.test.mjs
