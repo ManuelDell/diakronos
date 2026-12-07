@@ -125,7 +125,8 @@
  */
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { datumText, uhrzeitText, reihenFelder, reihePraefix } from '../../composables/usePlanrahmen.js'
-import { zellenInhalt } from './zellen.js'
+import { zellenInhalt, felderMitUnterfeldern } from './zellen.js'
+import { lesbarerName } from './klartext.mjs'
 import PrMeldungen from './PrMeldungen.vue'
 import { terminMeldungen } from './meldungen.mjs'
 import { anlassName, sichtbareAnlaesse } from './anlaesse.mjs'
@@ -156,7 +157,7 @@ const alleFelder = computed(() => {
     const result = []
     for (const d of definitionen.value.values()) for (const r of reihenFelder(d)) {
         const präfix = reihePraefix(r.id)
-        for (const f of r.felder) result.push({ ...f, pfad: präfix + f.id, reihe: r.id })
+        for (const f of felderMitUnterfeldern(r.felder, präfix)) result.push({ ...f, reihe: r.id })
     }
     return [...new Map(result.map(f => [f.pfad, f])).values()]
 })
@@ -169,13 +170,15 @@ const spalten = computed(() => {
     const deklariert = Array.isArray(props.ansicht?.spalten) ? props.ansicht.spalten : []
     const liste = deklariert.length
         ? deklariert.map((id) => ({ id, pfad: id }))
-        : alleFelder.value.map((f) => ({ id: f.pfad, pfad: f.pfad }))
+        // Ohne eigene Spaltenwahl: nur die oberste Ebene (ein Block zeigt seine
+        // Unterfelder selbst) — sonst stünde jedes Unterfeld doppelt da.
+        : alleFelder.value.filter((f) => !f.pfad.split(':').pop().includes('.')).map((f) => ({ id: f.pfad, pfad: f.pfad }))
     return liste.map((s) => {
         const feld = feldFinden(s.pfad)
         return {
             ...s,
             anlass: !feld && s.id === 'anlass',
-            name: feld?.name || s.pfad.split(':').pop().replace(/^anlass$/, 'Anlass'),
+            name: feld?.name || (feld ? lesbarerName(feld.id) : s.pfad.split(':').pop().replace(/^anlass$/, 'Anlass')),
             feld,
             format: props.ansicht?.format?.[s.id] || props.ansicht?.format?.[s.pfad] || '',
         }
@@ -231,7 +234,7 @@ function zeileBezeichnung(t) {
 /** Zellzeilen je Spalte — gemeinsame Logik aus zellen.js. */
 function zeilenFuer(t, s) {
     const feld = s.anlass ? null : reihenFelder(definitionen.value.get(t.plantyp_version))
-        .flatMap(r => r.felder.map(f => ({ ...f, pfad: reihePraefix(r.id) + f.id })))
+        .flatMap(r => felderMitUnterfeldern(r.felder, reihePraefix(r.id)))
         .find(f => f.pfad === s.pfad)
     if (!feld) return []
     return zellenInhalt({ eintraege: props.eintraege, plan: props.plan, termin: t, feld: { ...feld, pfad: s.pfad }, format: s.format, termine: props.termine })

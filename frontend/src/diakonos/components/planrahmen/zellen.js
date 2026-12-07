@@ -12,6 +12,24 @@
 import { instanzenZu, wertText, formatVorlage, zellenKontext, feldGehoertZu } from '../../composables/usePlanrahmen.js'
 import { wertAnzeige } from './auswahlwerte.mjs'
 
+/**
+ * VORL-S5b: alle Felder einer Reihe MIT ihren Unterfeldern, je mit vollem
+ * Pfad („predigt.prediger“). Eine Ansicht darf Unterfelder eines Blocks als
+ * Spalten nennen — vorher fand die Tabelle nur Felder der obersten Ebene,
+ * solche Spalten blieben leer und trugen die Kennung als Überschrift (im
+ * Browser am Predigerplan gefunden).
+ */
+export function felderMitUnterfeldern(felder, basis = '') {
+    const result = []
+    for (const f of felder || []) {
+        if (!f || typeof f !== 'object' || !f.id) continue
+        const pfad = basis + f.id
+        result.push({ ...f, pfad })
+        if (Array.isArray(f.inhalt)) result.push(...felderMitUnterfeldern(f.inhalt, pfad + '.'))
+    }
+    return result
+}
+
 /** Regelmeldungen einer Instanz (Selbst + Unterfelder). */
 function meldungenZu(instanz) {
     const liste = []

@@ -60,3 +60,15 @@ test('der Vorlagen-Editor fragt „Woher kommt der Inhalt?“ und stellt das Fel
   assert.match(rumpf, /feld\.art = 'text'\s+delete feld\.sammlung/)
   assert.match(rumpf, /delete feld\.fuellen/)
 })
+
+test('die Tabelle findet Unterfelder eines Blocks als Spalten (VORL-S5b)', () => {
+  const start = ZELLEN.indexOf('export function felderMitUnterfeldern')
+  const stop = ZELLEN.indexOf('/** Regelmeldungen einer Instanz')
+  const { felderMitUnterfeldern } = new Function(`${ZELLEN.slice(start, stop).replace(/export /g, '')}\nreturn { felderMitUnterfeldern }`)()
+  const felder = [{ id: 'predigt', art: 'gruppe', inhalt: [{ id: 'prediger', art: 'person' }, { id: 'thema', art: 'text', fortsetzung: 'Mk' }] }, { id: 'moderator', art: 'person' }]
+  assert.deepEqual(felderMitUnterfeldern(felder).map((f) => f.pfad), ['predigt', 'predigt.prediger', 'predigt.thema', 'moderator'])
+  assert.deepEqual(felderMitUnterfeldern(felder, 'probe:').map((f) => f.pfad)[1], 'probe:predigt.prediger')
+  const tabelle = quelle('components/planrahmen/PrTabelle.vue')
+  assert.match(tabelle, /felderMitUnterfeldern\(r\.felder, präfix\)/)
+  assert.match(tabelle, /\.flatMap\(r => felderMitUnterfeldern\(r\.felder, reihePraefix\(r\.id\)\)\)/)
+})
