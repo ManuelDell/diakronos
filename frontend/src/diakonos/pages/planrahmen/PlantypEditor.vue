@@ -364,7 +364,7 @@
               <option v-for="(a, i) in ansichten" :key="i" :value="i">{{ a.name || ansichtArtName(a.art) }}</option>
             </select>
           </label>
-          <PrVorschau :ansicht="ansichten[vorschauAnsicht] || ansichten[0] || null" />
+          <PrVorschau :ansicht="ansichten[vorschauAnsicht] || ansichten[0] || null" :fehler-in-vorlage="pruefFehler.length > 0" />
         </aside>
       </div>
 
@@ -1003,7 +1003,10 @@ const gespeicherteKennungen = computed(() => {
 })
 // VORL-UX4: EIN Probelauf für alle Vorschauen der Seite (neben dem Formular
 // oder unter den Ansichten) — gerechnet nur im Formular-Reiter.
-const planVorschau = usePlanVorschau(() => definition.value, trockenlauf, { aktiv: () => reiter.value === 'formular' })
+const planVorschau = usePlanVorschau(() => definition.value, trockenlauf, {
+  // Eine Vorlage mit Fehlern lässt sich nicht rechnen — dann gar nicht erst fragen.
+  aktiv: () => reiter.value === 'formular' && !pruefFehler.value.length,
+})
 provide(VORSCHAU, planVorschau.stand)
 provide(GESPEICHERTE_KENNUNGEN, (kennung) => gespeicherteKennungen.value.has(kennung))
 const dirty = computed(() => darfVorlageBearbeiten.value && !laden.value && !seitenFehler.value.length

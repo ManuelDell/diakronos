@@ -4,6 +4,7 @@
  * führt per „ändern“ dorthin. Reine Darstellung.
  */
 import { feldPfadListe, wiederholungText } from './editor.mjs'
+import { lesbarerName } from './klartext.mjs'
 
 function wannText(definition) {
   const reihen = Array.isArray(definition.terminreihen) && definition.terminreihen.length
@@ -35,7 +36,15 @@ function wasText(definition) {
   const felder = Array.isArray(definition.terminreihen) && definition.terminreihen.length
     ? definition.terminreihen.flatMap((r) => r?.felder || [])
     : (definition.felder || [])
-  const namen = feldPfadListe(felder).map((f) => f.name || f.pfad).filter(Boolean)
+  // Blöcke („Gruppe mit Unterfeldern“) sind nur der Rahmen — genannt wird,
+  // was darin geplant wird. Ohne Anzeigenamen wird die Kennung lesbar gemacht.
+  const namen = feldPfadListe(felder)
+    .filter((f) => f.art !== 'gruppe')
+    .map((f) => {
+      const kennung = String(f.pfad || '').split(/[./:]/).pop()
+      return f.name && f.name !== kennung ? f.name : lesbarerName(kennung)
+    })
+    .filter(Boolean)
   if (!namen.length) return 'Noch nichts zu planen angelegt'
   return namen.length > 5 ? `${namen.slice(0, 5).join(', ')} und ${namen.length - 5} weitere` : namen.join(', ')
 }

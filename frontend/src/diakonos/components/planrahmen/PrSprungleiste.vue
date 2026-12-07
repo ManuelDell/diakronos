@@ -76,7 +76,7 @@ function zahl(id) {
   background: var(--dk-surface);
 }
 
-.pr-sprung-name { min-width: 0; }
+.pr-sprung-name { min-width: 0; flex: 1 1 auto; text-align: left; margin-left: var(--sp-2); }
 
 /* Zahl neben dem Eintrag — dieselbe Fläche wie .dk-chip-count. */
 .pr-sprung-zahl {

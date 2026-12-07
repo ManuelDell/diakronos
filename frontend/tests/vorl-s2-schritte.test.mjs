@@ -60,7 +60,7 @@ test('Steckbrief: vier Sätze, jeder mit seinem Schritt', () => {
   assert.match(zeilen[0].text, /Sonntag/)
   assert.match(zeilen[0].text, /2 Feiertage/)
   assert.equal(zeilen[1].text, 'Personen aus Älteste')
-  assert.match(zeilen[2].text, /Prediger/)
+  assert.equal(zeilen[2].text, 'Prediger, Thema')
   assert.equal(zeilen[3].text, '2 Regeln für die Einteilung')
 })
 
@@ -75,4 +75,9 @@ test('Steckbrief einer leeren Vorlage sagt, was fehlt', () => {
 test('„ändern“ im Steckbrief führt in den Schritt', () => {
   assert.match(EDITOR, /<PrSteckbrief :definition="definition" :gruppen="gruppenAuswahl" :aktiv="aktiverAbschnittId" @aendern="springen" \/>/)
   assert.match(quelle('components/planrahmen/PrSteckbrief.vue'), /@click="emit\('aendern', z\.schritt\)"/)
+})
+
+test('Steckbrief „Was“ nennt die Felder eines Blocks, nicht den Block', () => {
+  const zeilen = steckbrief({ felder: [{ id: 'predigt', art: 'gruppe', inhalt: [{ id: 'prediger', art: 'person' }, { id: 'thema', art: 'eintrag' }] }, { id: 'moderator', art: 'person', name: 'Moderation' }] })
+  assert.equal(zeilen[2].text, 'Prediger, Thema, Moderation')
 })

@@ -9,7 +9,7 @@
       <DkButton v-if="hatDaten && !gross" variant="secondary" size="sm" class="pr-vs-gross" @click="grossOffen = true">Groß ansehen</DkButton>
     </header>
 
-    <p v-if="vorschau?.fehler?.length" class="pr-vs-hinweis" role="status" data-vorschau-fehler>
+    <p v-if="vorschau?.fehler?.length || fehlerInVorlage" class="pr-vs-hinweis" role="status" data-vorschau-fehler>
       Vorschau nicht möglich, solange die Vorlage Fehler hat. Die Regelprüfung oben nennt sie.
     </p>
     <p v-else-if="!vorschau?.ergebnis" class="pr-vs-leise" role="status">
@@ -52,6 +52,8 @@ const props = defineProps({
   ansicht: { type: Object, default: null },
   /** true = Darstellung im großen Fenster (kein eigener „Groß ansehen“-Knopf). */
   gross: { type: Boolean, default: false },
+  /** true = die Regelprüfung meldet Fehler; die gezeigten Beispieltermine sind dann der letzte gültige Stand. */
+  fehlerInVorlage: { type: Boolean, default: false },
 })
 
 const vorschau = inject(VORSCHAU, null)
