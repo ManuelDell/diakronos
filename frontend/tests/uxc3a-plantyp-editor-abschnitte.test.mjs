@@ -77,7 +77,7 @@ test('UX-C3a: „Felder“ springt in den Feld-Teil, nicht hinter den Block', ()
   assert.match(SEITE, /:felder-anker="zielId\('felder'\)"/)
   // Im Baustein sitzt die Kennung an der Zwischenüberschrift, und zwar nur,
   // wenn sie von außen kommt (`undefined` sonst — kein leeres id="").
-  assert.match(REIHEN, /<h4 class="pr-re-titel" :id="felderAnker \|\| undefined" :data-abschnitt="felderAnker \|\| undefined">Felder pro Termin<\/h4>/)
+  assert.match(REIHEN, /<h4 class="pr-re-titel" :id="felderAnker \|\| undefined" :data-abschnitt="felderAnker \|\| undefined">Felder pro Termin<PrHilfe id="felder" \/><\/h4>/)
   assert.match(REIHEN, /felderAnker: \{ type: String, default: '' \}/)
   // Der Anker steht INNERHALB des Abschnitts „Termine“.
   const abschnitt = SEITE.slice(SEITE.indexOf(`:id="zielId('termine')"`), SEITE.indexOf(`:id="zielId('anlaesse')"`))

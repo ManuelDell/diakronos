@@ -2,12 +2,8 @@
   <div class="pr-te">
     <!-- Abgeleitete Reihe -->
     <template v-if="abgeleitet">
-      <p class="pr-te-hinweis">
-        Diese Termine leiten sich aus einer anderen Reihe ab — z. B. die Probe zwei Tage vor dem Gottesdienst.
-        Ändert sich der Ursprungstermin, zieht diese Reihe automatisch nach.
-      </p>
       <div class="pr-te-zeile">
-        <label class="pr-te-label">Herkunft
+        <label class="pr-te-label"><span>Herkunft<PrHilfe id="abgeleitet" /></span>
           <select v-model="abgeleitet.von" class="dk-form-select">
             <option v-for="r in reihenIds" :key="r" :value="r">{{ r === 'standard' ? 'Hauptreihe' : r }}</option>
           </select>
@@ -142,8 +138,7 @@
       <PrPfadMeldungen :meldungen="meldungen" :pfad="pfadZu('feiertage')" />
       <!-- Feiertage -->
       <div class="pr-te-feiertage">
-        <h5 class="pr-te-titel">Feiertage als Termine</h5>
-        <p class="pr-te-hinweis">Jeder ausgewählte Feiertag wird Termin und setzt zugleich einen Anlass gleichen Namens.</p>
+        <h5 class="pr-te-titel">Feiertage als Termine<PrHilfe id="feiertage" /></h5>
         <label v-for="f in feiertage" :key="f.schluessel" class="pr-te-schalter">
           <input type="checkbox" :checked="feiertagEnthalten(f.schluessel)" @change="feiertagToggle(f.schluessel, $event.target.checked)" />
           {{ f.name }}
@@ -227,6 +222,7 @@
 import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue'
 import PrKnotenEditor from './PrKnotenEditor.vue'
 import PrPfadMeldungen from './PrPfadMeldungen.vue'
+import PrHilfe from './PrHilfe.vue'
 import { WOCHENTAGE, FEIERTAGE, rruleAus, rruleLesen, wiederholungText, versatzLesen, versatzAus, versatzText, wertOderRefLesen, wertOderRefAus, feldPruefPfad, alsListe } from './editor.mjs'
 import { beiFeiertagskatalog } from './anlaesse.mjs'
 import DkButton from '../../components/ui/DkButton.vue'
@@ -390,7 +386,6 @@ function istKnoten(wert) {
 .pr-te-details { font-size: var(--fs-14); }
 .pr-te-details summary { cursor: pointer; color: var(--dk-text-muted); font-size: var(--fs-12); font-weight: var(--fw-fett); }
 .pr-te-titel { font-size: var(--fs-12); font-weight: var(--fw-fett); text-transform: uppercase; letter-spacing: 0.05em; color: var(--dk-text-muted); margin: 0; }
-.pr-te-hinweis { font-size: var(--fs-12); color: var(--dk-text-muted); margin: 0; }
 .pr-te-feiertage, .pr-te-ausnahmen, .pr-te-manuell { display: flex; flex-direction: column; gap: var(--sp-2); border-top: 1px solid var(--dk-divider); padding-top: var(--sp-3); }
 .pr-te-schalter { display: inline-flex; align-items: center; gap: var(--sp-1); font-size: var(--fs-14); color: var(--dk-text); cursor: pointer; }
 .pr-te-schalter--gross { font-size: var(--fs-14); }

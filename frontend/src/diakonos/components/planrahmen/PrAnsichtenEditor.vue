@@ -1,12 +1,5 @@
 <template>
   <div class="pr-an">
-    <p class="pr-an-hinweis">
-      Ansichten sind Ausgaben des Plans (Aushang, Chorleiter, Programmheft …).
-      In den Formatvorlagen stehen Platzhalter in geschweiften Klammern, z. B.
-      <code>{eintrag.titel}</code> oder <code>{dirigent.kuerzel}</code>. Ein
-      Platzhalter darf eine Bedingung tragen: <code>{gaeste: + {gaeste.vorname}}</code>
-      zeigt den Text nur, wenn <code>gaeste</code> gefüllt ist.
-    </p>
 
     <p v-if="!ansichten.length" class="pr-an-leer">Keine Ansicht — der Plan wird als Tabelle angezeigt.</p>
 
@@ -239,8 +232,6 @@ function kalenderSpalten(ansicht, monat) {
 
 <style scoped>
 .pr-an { display: flex; flex-direction: column; gap: var(--sp-3); }
-.pr-an-hinweis { font-size: var(--fs-14); color: var(--dk-text-muted); margin: 0; line-height: 1.5; }
-.pr-an-hinweis code { font-size: var(--fs-12); background: var(--dk-surface-2); padding: 1px var(--sp-1); border-radius: 4px; }
 .pr-an-leer { font-size: var(--fs-12); color: var(--dk-text-muted); margin: 0; }
 .pr-an-karte { border: 1px solid var(--dk-border); border-radius: 10px; background: var(--dk-surface); padding: var(--sp-3) var(--sp-3); display: flex; flex-direction: column; gap: var(--sp-2); }
 .pr-an-zeile { display: flex; align-items: flex-end; gap: var(--sp-2); flex-wrap: wrap; }

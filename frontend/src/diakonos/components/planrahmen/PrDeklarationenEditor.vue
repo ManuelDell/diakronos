@@ -2,20 +2,12 @@
   <div class="pr-dek">
     <!-- Planparameter -->
     <section class="pr-dek-abschnitt">
-      <h4 class="pr-dek-titel">Planparameter</h4>
-      <p class="pr-dek-hinweis">
-        Parameter sind Platzhalter, die erst der konkrete Plan mit Werten füllt
-        (Zeitraum, Thema, Themenreihe …). In der Planvorlage werden sie über
-        <code>{parameter.&lt;id&gt;}</code> referenziert.
-      </p>
+      <h4 class="pr-dek-titel">Planparameter<PrHilfe id="parameter" /></h4>
       <p v-if="!parameter.length" class="pr-dek-leer">Keine Parameter — der Wert ist in der Planvorlage fest.</p>
       <div v-for="(p, i) in parameter" :key="i" class="pr-dek-karte">
         <div class="pr-dek-zeile">
-          <label class="pr-dek-label">Kennung
-            <input v-model="p.id" type="text" class="dk-form-input pr-dek-kurz" placeholder="zeitraum" />
-          </label>
-          <label class="pr-dek-label">Name
-            <input v-model="p.name" type="text" class="dk-form-input" placeholder="Zeitraum" />
+          <label class="pr-dek-label pr-dek-label--nk">Name
+            <PrNameKennung v-model:name="p.name" v-model:kennung="p.id" platzhalter="Zeitraum" kennung-platzhalter="zeitraum" />
           </label>
           <label class="pr-dek-label">Art
             <select v-model="p.art" class="dk-form-select">
@@ -43,22 +35,14 @@
 
     <!-- Angaben -->
     <section class="pr-dek-abschnitt">
-      <h4 class="pr-dek-titel">Angaben</h4>
-      <p class="pr-dek-hinweis">
-        Angaben beschreiben Personen („spielt Klavier“) oder Listeneinträge
-        (Standard-Dirigent eines Liedes). Eingebaute Attribute wie
-        <code>kuerzel</code> oder <code>titel</code> brauchen keine Deklaration.
-      </p>
+      <h4 class="pr-dek-titel">Angaben<PrHilfe id="angaben" /></h4>
       <div v-for="ziel in ziele" :key="ziel.wert" class="pr-dek-ziel">
         <h5 class="pr-dek-ziel-titel">{{ ziel.name }}</h5>
         <p v-if="!merkmaleListe(ziel.wert).length" class="pr-dek-leer">Noch keine Angaben deklariert.</p>
         <div v-for="(m, i) in merkmaleListe(ziel.wert)" :key="i" class="pr-dek-karte">
           <div class="pr-dek-zeile">
-            <label class="pr-dek-label">Kennung
-              <input v-model="m.id" type="text" class="dk-form-input pr-dek-kurz" placeholder="klavier" />
-            </label>
-            <label class="pr-dek-label">Name
-              <input v-model="m.name" type="text" class="dk-form-input" placeholder="spielt Klavier" />
+            <label class="pr-dek-label pr-dek-label--nk">Name
+              <PrNameKennung v-model:name="m.name" v-model:kennung="m.id" platzhalter="spielt Klavier" kennung-platzhalter="klavier" />
             </label>
             <label class="pr-dek-label">Art
               <select v-model="m.art" class="dk-form-select">
@@ -113,21 +97,12 @@
 
     <!-- Listen -->
     <section class="pr-dek-abschnitt">
-      <h4 class="pr-dek-titel">Eigene Listen</h4>
-      <p class="pr-dek-hinweis">
-        Benannte Listen, aus denen Felder der Art „Eintrag“ wählen (Bibelarbeiten,
-        Spiele, Predigtreihen …). Die Liedliste <code>lieder</code> ist
-        eingebaut und wird hier nicht angelegt. Umfang „Plan“ gehört zu einem
-        einzelnen Plan und wird beim Vorbereiten befüllt.
-      </p>
+      <h4 class="pr-dek-titel">Eigene Listen<PrHilfe id="listen" /></h4>
       <p v-if="!sammlungen.length" class="pr-dek-leer">Keine eigenen Listen — „lieder“ ist eingebaut.</p>
       <div v-for="(s, i) in sammlungen" :key="i" class="pr-dek-karte">
         <div class="pr-dek-zeile">
-          <label class="pr-dek-label">Kennung
-            <input v-model="s.id" type="text" class="dk-form-input pr-dek-kurz" placeholder="bibelarbeiten" />
-          </label>
-          <label class="pr-dek-label">Name
-            <input v-model="s.name" type="text" class="dk-form-input" placeholder="Bibelarbeiten" />
+          <label class="pr-dek-label pr-dek-label--nk">Name
+            <PrNameKennung v-model:name="s.name" v-model:kennung="s.id" platzhalter="Bibelarbeiten" kennung-platzhalter="bibelarbeiten" />
           </label>
           <label class="pr-dek-label">Umfang
             <select v-model="s.umfang" class="dk-form-select">
@@ -155,19 +130,12 @@
 
     <!-- Benannte Rollen -->
     <section class="pr-dek-abschnitt">
-      <h4 class="pr-dek-titel">Benannte Rollen</h4>
-      <p class="pr-dek-hinweis">
-        Rollen legen fest, WER für Felder in Frage kommt, und werden mehrfach
-        wiederverwendet (Felder wählen sie per <code>@kennung</code>).
-      </p>
+      <h4 class="pr-dek-titel">Benannte Rollen<PrHilfe id="rollen" /></h4>
       <p v-if="!rollen.length" class="pr-dek-leer">Keine benannten Rollen — Felder legen ihren Filter direkt an.</p>
       <div v-for="(r, i) in rollen" :key="i" class="pr-dek-karte">
         <div class="pr-dek-zeile">
-          <label class="pr-dek-label">Kennung
-            <input v-model="r.id" type="text" class="dk-form-input pr-dek-kurz" placeholder="mitarbeiter" />
-          </label>
-          <label class="pr-dek-label">Name
-            <input v-model="r.name" type="text" class="dk-form-input" placeholder="Mitarbeiter" />
+          <label class="pr-dek-label pr-dek-label--nk">Name
+            <PrNameKennung v-model:name="r.name" v-model:kennung="r.id" platzhalter="Mitarbeiter" kennung-platzhalter="mitarbeiter" />
           </label>
           <DkButton
             variant="ghost"
@@ -205,6 +173,8 @@ import { computed } from 'vue'
 import PrKnotenEditor from './PrKnotenEditor.vue'
 import PrAuswahl from './PrAuswahl.vue'
 import PrPfadMeldungen from './PrPfadMeldungen.vue'
+import PrHilfe from './PrHilfe.vue'
+import PrNameKennung from './PrNameKennung.vue'
 import { PARAMETER_ARTEN, MERKMALS_ARTEN, merkmalsZiele } from './editor.mjs'
 import { option } from './auswahl.mjs'
 import DkButton from '../../components/ui/DkButton.vue'
@@ -276,8 +246,6 @@ function listeSetzen(obj, schluessel, roh) {
 <style scoped>
 .pr-dek { display: flex; flex-direction: column; gap: var(--sp-4); }
 .pr-dek-titel { font-size: var(--fs-12); font-weight: var(--fw-fett); text-transform: uppercase; letter-spacing: 0.05em; color: var(--dk-text-muted); margin: 0 0 var(--sp-1); }
-.pr-dek-hinweis { font-size: var(--fs-14); color: var(--dk-text-muted); margin: 0 0 var(--sp-2); line-height: 1.5; }
-.pr-dek-hinweis code { font-size: var(--fs-12); background: var(--dk-surface-2); padding: 1px var(--sp-1); border-radius: 4px; }
 .pr-dek-ziel + .pr-dek-ziel { margin-top: var(--sp-3); }
 .pr-dek-ziel-titel { font-size: var(--fs-12); font-weight: var(--fw-fett); color: var(--dk-text); margin: 0 0 var(--sp-2); }
 .pr-dek-karte { border: 1px solid var(--dk-border); border-radius: 10px; background: var(--dk-surface); padding: var(--sp-2) var(--sp-3); display: flex; flex-direction: column; gap: var(--sp-2); }

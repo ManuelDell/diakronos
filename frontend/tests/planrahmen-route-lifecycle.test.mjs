@@ -27,6 +27,8 @@ function harness(pageName = 'Plan', hash = '#/dienste/dienstplaene/plan/plan-a',
     setzeFenstertitel() {},
     lazyImport: () => new Promise((resolve, reject) => imports.push({ resolve, reject })),
     onUnmounted() {}, onMounted() {}, provide() {}, defineEmits: () => () => {}, defineExpose() {},
+    // VORL-UX2: gespeicherte Kennungen für PrNameKennung — hier nicht Gegenstand.
+    GESPEICHERTE_KENNUNGEN: Symbol('test'), kennungenAus: () => new Set(),
     // UX2d3a: Ladeplatzhalter — hier nicht Gegenstand des Tests.
     useLadeSkelett: laedt => ({ skelettSichtbar: laedt }),
     defineProps: () => ({ plantyp: '', plan: '' }), setTimeout: () => 0, clearTimeout() {},

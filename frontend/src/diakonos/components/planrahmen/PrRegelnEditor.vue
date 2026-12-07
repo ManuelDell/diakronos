@@ -1,11 +1,5 @@
 <template>
   <div class="pr-rg">
-    <p class="pr-rg-hinweis">
-      Regeln sind Bausteine mit Stufe: <strong>muss</strong> wird nie verletzt,
-      <strong>sollte</strong> wird möglichst erfüllt (Verstoß wird sichtbar),
-      <strong>Hinweis</strong> wird nur angezeigt. Welche Parameter ein Baustein
-      akzeptiert, sagt die Registry — das Formular baut sich daraus.
-    </p>
 
     <p v-if="!regeln.length" class="pr-rg-leer">Keine Regeln — der Generator füllt nach Vorgabe (Pflichtfelder zuerst).</p>
     <div v-for="(r, i) in regeln" :key="i" class="pr-rg-karte">
@@ -387,7 +381,6 @@ function textSetzen(regel, name, roh) {
 
 <style scoped>
 .pr-rg { display: flex; flex-direction: column; gap: var(--sp-3); }
-.pr-rg-hinweis { font-size: var(--fs-14); color: var(--dk-text-muted); margin: 0; line-height: 1.5; }
 .pr-rg-leer { font-size: var(--fs-12); color: var(--dk-text-muted); margin: 0; }
 .pr-rg-karte { border: 1px solid var(--dk-border); border-radius: 10px; background: var(--dk-surface); padding: var(--sp-3) var(--sp-3); display: flex; flex-direction: column; gap: var(--sp-2); }
 .pr-rg-zeile { display: flex; align-items: flex-end; gap: var(--sp-2); flex-wrap: wrap; }

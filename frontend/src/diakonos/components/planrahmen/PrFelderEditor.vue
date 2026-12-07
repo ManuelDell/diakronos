@@ -7,8 +7,10 @@
           :aria-label="'Feld ' + (f.id || i + 1) + (auf === i ? ' zuklappen' : ' aufklappen')"
           @click="auf = auf === i ? null : i"
         >{{ auf === i ? '▾' : '▸' }}</button>
-        <input v-model="f.id" type="text" class="dk-form-input pr-fb-id" placeholder="kennung" aria-label="Feld-Kennung" />
-        <input v-model="f.name" type="text" class="dk-form-input pr-fb-name" placeholder="Anzeigename" aria-label="Anzeigename" />
+        <PrNameKennung
+          v-model:name="f.name" v-model:kennung="f.id"
+          platzhalter="Name des Feldes" name-label="Name des Feldes" kennung-label="Feld-Kennung"
+        />
         <select v-model="f.art" class="dk-form-select pr-fb-art" aria-label="Feldart" @change="artGewechselt(f)">
           <option v-for="a in FELD_ARTEN" :key="a.wert" :value="a.wert">{{ a.name }}</option>
         </select>
@@ -46,6 +48,8 @@
           >✕</DkButton>
         </span>
       </div>
+      <!-- VORL-UX2: zugeklappt sagt EIN Satz, was das Feld tut. -->
+      <p v-if="auf !== i" class="pr-fb-klartext" data-feld-klartext>{{ feldKlartext(f, kontext) }}</p>
       <PrMeldungen :meldungen="meldungenFuer(i)" kompakt />
 
       <div v-if="auf === i" class="pr-fb-koerper">
@@ -67,7 +71,7 @@
 
         <!-- Art-spezifisch -->
         <div v-if="f.art === 'person' || f.art === 'personen'" class="pr-fb-zeile">
-          <label class="pr-fb-label">Wer kommt in Frage?
+          <label class="pr-fb-label"><span class="pr-fb-label-zeile">Wer kommt in Frage?<PrHilfe id="kriterien" /></span>
             <select :value="rollenModus(i)" class="dk-form-select" @change="rollenModusSetzen(f, $event.target.value)">
               <option value="inline">Eigener Filter</option>
               <option v-for="r in kontext.rollen || []" :key="r.id" :value="'@' + r.id">Benannte Rolle: {{ r.name || r.id }}</option>
@@ -145,7 +149,7 @@
 
         <!-- Füllstrategie -->
         <div class="pr-fb-zeile">
-          <label class="pr-fb-label">Wie wird das Feld gefüllt?
+          <label class="pr-fb-label"><span class="pr-fb-label-zeile">Wie wird das Feld gefüllt?<PrHilfe id="fuellen" /></span>
             <!-- BEF-1207a: „Automatisch“ heißt: KEINE Angabe. Ein leerer Wert
                  in der Vorlage ist für die Prüfung ein unbekannter Wert. -->
             <select class="dk-form-select" :value="f.fuellen || ''"
@@ -210,8 +214,10 @@
           <h5 class="pr-fb-unter-titel">Varianten — es gilt je Termin EINE</h5>
           <div v-for="(v, vi) in (f.varianten || [])" :key="'v' + vi" class="pr-fb-zweig">
             <div class="pr-fb-zeile">
-              <input v-model="v.id" type="text" class="dk-form-input pr-fb-id" placeholder="kennung" aria-label="Variante" />
-              <input v-model="v.name" type="text" class="dk-form-input pr-fb-name" placeholder="Anzeigename" aria-label="Anzeigename" />
+              <PrNameKennung
+                v-model:name="v.name" v-model:kennung="v.id"
+                platzhalter="Name" name-label="Variante: Name" kennung-label="Variante: Kennung"
+              />
               <label class="pr-fb-schalter"><input type="checkbox" :checked="Array.isArray(v.inhalt)" @change="zweigInhaltToggle(v, $event.target.checked)" /> eigene Felder</label>
               <DkButton
                 variant="ghost"
@@ -253,8 +259,10 @@
           <h5 class="pr-fb-unter-titel">Teile — laufen nacheinander ab</h5>
           <div v-for="(t, ti) in (f.teile || [])" :key="'t' + ti" class="pr-fb-zweig">
             <div class="pr-fb-zeile">
-              <input v-model="t.id" type="text" class="dk-form-input pr-fb-id" placeholder="kennung" aria-label="Teil" />
-              <input v-model="t.name" type="text" class="dk-form-input pr-fb-name" placeholder="Anzeigename" aria-label="Anzeigename" />
+              <PrNameKennung
+                v-model:name="t.name" v-model:kennung="t.id"
+                platzhalter="Name" name-label="Teil: Name" kennung-label="Teil: Kennung"
+              />
               <label class="pr-fb-schalter"><input type="checkbox" :checked="Array.isArray(t.inhalt)" @change="zweigInhaltToggle(t, $event.target.checked)" /> eigene Felder</label>
               <DkButton
                 variant="ghost"
@@ -286,8 +294,10 @@
           <h5 class="pr-fb-unter-titel">Arten der Ablauf-Einträge (in Reihenfolge)</h5>
           <div v-for="(e, ei) in (f.elemente || [])" :key="'e' + ei" class="pr-fb-zweig">
             <div class="pr-fb-zeile">
-              <input v-model="e.typ" type="text" class="dk-form-input pr-fb-id" placeholder="lied" aria-label="Elementtyp" />
-              <input v-model="e.name" type="text" class="dk-form-input pr-fb-name" placeholder="Anzeigename" aria-label="Anzeigename" />
+              <PrNameKennung
+                v-model:name="e.name" v-model:kennung="e.typ"
+                platzhalter="Lied" kennung-platzhalter="lied" name-label="Art des Eintrags: Name" kennung-label="Art des Eintrags: Kennung"
+              />
               <label class="pr-fb-schalter"><input v-model="e.nummeriert" type="checkbox" /> laufende Nummer</label>
               <DkButton
                 variant="ghost"
@@ -348,6 +358,9 @@ import { ref, computed } from 'vue'
 import PrKnotenEditor from './PrKnotenEditor.vue'
 import PrAuswahl from './PrAuswahl.vue'
 import PrMeldungen from './PrMeldungen.vue'
+import PrHilfe from './PrHilfe.vue'
+import PrNameKennung from './PrNameKennung.vue'
+import { feldKlartext } from './feldklartext.mjs'
 import { FELD_ARTEN, FUELLSTRATEGIEN, leeresFeld, anzahlLesen, anzahlAus, feldVerschieben, feldEinruecken, feldPruefPfad, meldungenAmFeld } from './editor.mjs'
 import {
   bezugOptionen, gruppenOptionen, sammlungOptionen,
@@ -507,6 +520,7 @@ function stufenFuer(i) {
 .pr-fb { display: flex; flex-direction: column; gap: var(--sp-2); min-width: 0; }
 .pr-fb-feld { border: 1px solid var(--dk-border); border-radius: 10px; background: var(--dk-surface); padding: var(--sp-2) var(--sp-3); }
 .pr-fb-feld--tief { background: var(--dk-surface-2); }
+.pr-fb-klartext { margin: var(--sp-1) 0 0 var(--sp-6); font-size: var(--fs-12); color: var(--dk-text-muted); overflow-wrap: anywhere; }
 .pr-fb-kopf { display: flex; align-items: center; gap: var(--sp-1); flex-wrap: wrap; }
 .pr-fb-auf { background: none; border: none; cursor: pointer; font-size: var(--fs-14); color: var(--dk-text-muted); padding: 2px var(--sp-2); }
 .pr-fb-id { max-width: 170px; font-family: var(--font-mono); font-size: var(--fs-14); }

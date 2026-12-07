@@ -5,7 +5,7 @@
       <PrTermineEditor :termine="sicherTermine()" :reihen-ids="['standard']" :kontext="kontext" :meldungen="meldungen" basis-pfad="termine" />
       <!-- UX-C3a: Kennung der Zwischenüberschrift „Felder pro Termin“ kommt von
            außen (Sprungziel „Felder“ des Plantyp-Editors) — hier nur der Halt. -->
-      <h4 class="pr-re-titel" :id="felderAnker || undefined" :data-abschnitt="felderAnker || undefined">Felder pro Termin</h4>
+      <h4 class="pr-re-titel" :id="felderAnker || undefined" :data-abschnitt="felderAnker || undefined">Felder pro Termin<PrHilfe id="felder" /></h4>
       <PrFelderEditor :felder="sicherFelder()" :kontext="kontext" :meldungen="meldungen" basis-pfad="felder/" />
       <DkButton
         variant="secondary"
@@ -24,8 +24,10 @@
            Termin“ bereits selbst. -->
       <div v-for="(reihe, ri) in reihen" :key="ri" class="pr-re-reihe">
         <div class="pr-re-kopf">
-          <input v-model="reihe.id" type="text" class="dk-form-input pr-re-id" placeholder="gottesdienst" aria-label="Kennung der Reihe" />
-          <input v-model="reihe.name" type="text" class="dk-form-input" placeholder="Anzeigename (optional)" aria-label="Anzeigename" />
+          <PrNameKennung
+            v-model:name="reihe.name" v-model:kennung="reihe.id"
+            platzhalter="Gottesdienst" kennung-platzhalter="gottesdienst" name-label="Name der Reihe" kennung-label="Kennung der Reihe"
+          />
           <span v-if="reihe.termine?.abgeleitet" class="dk-badge dk-badge-brand">abgeleitet</span>
           <PrPfadMeldungen :meldungen="meldungen" :pfad="'terminreihen/' + ri + '/id'" />
           <PrPfadMeldungen :meldungen="meldungen" :pfad="'terminreihen/' + ri + '/name'" />
@@ -80,6 +82,8 @@ import { computed } from 'vue'
 import PrTermineEditor from './PrTermineEditor.vue'
 import PrFelderEditor from './PrFelderEditor.vue'
 import PrPfadMeldungen from './PrPfadMeldungen.vue'
+import PrHilfe from './PrHilfe.vue'
+import PrNameKennung from './PrNameKennung.vue'
 import DkButton from '../../components/ui/DkButton.vue'
 
 const props = defineProps({

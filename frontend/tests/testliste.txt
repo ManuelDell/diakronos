@@ -1143,3 +1143,5 @@ tests/lied-sammel-*.test.mjs
 tests/kal-termine-sammel.test.mjs
 tests/bef1207a-befunde.test.mjs
 tests/bef1207b-kalender-zuweisen.test.mjs
+tests/vorl-ux1-hilfe.test.mjs
+tests/vorl-ux2-name-kennung.test.mjs

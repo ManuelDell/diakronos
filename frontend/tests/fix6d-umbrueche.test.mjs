@@ -174,6 +174,7 @@ test('die 640px-Stellen sind die der Entscheidungstabelle', () => {
     'diakonos/pages/planrahmen/PlantypEditor.vue',
     'diakonos/components/planrahmen/PrFelderEditor.vue',
     'diakonos/components/planrahmen/PrAnsichtenEditor.vue',
+    'diakonos/components/planrahmen/PrHilfe.vue',
     'diakonos/components/planrahmen/PrInfo.vue',
     'diakonos/components/planrahmen/PrEditor.vue',
     'diakonos/components/planrahmen/PrAuswahl.vue',

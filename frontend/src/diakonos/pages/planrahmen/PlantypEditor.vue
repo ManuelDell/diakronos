@@ -113,16 +113,18 @@
           </label>
         </div>
         <section :id="zielId('grunddaten')" class="pr-pe-abschnitt" :data-abschnitt="zielId('grunddaten')">
-          <h2 class="pr-pe-titel">Grunddaten</h2>
+          <h2 class="pr-pe-titel">Grunddaten<PrHilfe id="grunddaten" /></h2>
           <div class="pr-pe-zeile">
-            <label class="pr-pe-label">Kennung (stabiler Kurzname)
-              <input v-model="definition.id" type="text" class="dk-form-input pr-pe-kurz" placeholder="chorplan" />
-              <span class="pr-pe-hilfe">Kleinbuchstaben, Ziffern, _ und - — wird versioniert, nie der Anzeigename.</span>
-              <PrPfadMeldungen :meldungen="pruefMeldungen" pfad="id" />
-            </label>
-            <label class="pr-pe-label">Anzeigename
-              <input v-model="definition.name" type="text" class="dk-form-input" placeholder="Chorplan" />
+            <!-- VORL-UX2: eingegeben wird der Name; die Kennung folgt ihm bis
+                 zum ersten Speichern und steht klein daneben. -->
+            <label class="pr-pe-label pr-pe-label--nk">Name
+              <PrNameKennung
+                v-model:name="definition.name" v-model:kennung="definition.id"
+                platzhalter="Chorplan" kennung-platzhalter="chorplan"
+                name-label="Name der Planvorlage" kennung-label="Kennung der Planvorlage"
+              />
               <PrPfadMeldungen :meldungen="pruefMeldungen" pfad="name" />
+              <PrPfadMeldungen :meldungen="pruefMeldungen" pfad="id" />
             </label>
             <label class="pr-pe-label">Dienstbereich
               <!-- UXP-R9: Auswahlliste statt Freitext; findet die Kochbuch-Bereiche
@@ -150,12 +152,7 @@
           <!-- ST3: Gruppenbindung (Personenpool) — nur Admin/Bereichsverantwortung
                aendert die Vorlage; die Liste liefert einrichten_rechte. -->
           <div class="pr-pe-abschnitt-teil">
-            <h3 class="pr-pe-unter-titel">Personen aus Gruppen (Personenpool)</h3>
-            <p class="pr-pe-hinweis">
-              Binde diese Planvorlage an eine oder mehrere Gruppen. Dann können nur noch
-              Mitglieder dieser Gruppen eingeplant werden — die Planer sehen nur, was sie
-              sehen müssen. Ohne Auswahl gilt weiter: alle Personen.
-            </p>
+            <h3 class="pr-pe-unter-titel">Personen aus Gruppen (Personenpool)<PrHilfe id="personenpool" /></h3>
             <p v-if="!gruppenAuswahl.length" class="pr-pe-leer">Keine Gruppen vorhanden.</p>
             <div v-else class="pr-pe-chips">
               <label v-for="g in gruppenAuswahl" :key="g.kennung" class="pr-pe-chip">
@@ -192,7 +189,7 @@
         </section>
 
         <section :id="zielId('termine')" class="pr-pe-abschnitt" :data-abschnitt="zielId('termine')">
-          <h2 class="pr-pe-titel">Termine und Felder</h2>
+          <h2 class="pr-pe-titel">Termine und Felder<PrHilfe id="termine" /></h2>
           <!-- UX-C3a: das Sprungziel „Felder“ sitzt am Feld-Teil INNERHALB des
                Bausteins (Zwischenüberschrift „Felder pro Termin“) — nicht
                hinter dem ganzen Block, sonst landete man bei „Anlässe“. -->
@@ -203,23 +200,18 @@
         </section>
 
         <section :id="zielId('anlaesse')" class="pr-pe-abschnitt" :data-abschnitt="zielId('anlaesse')">
-          <h2 class="pr-pe-titel">Anlässe</h2>
-          <p class="pr-pe-hinweis">
-            Anlässe markieren einzelne Termine (Abendmahl, Kinderchor, Erntedank …)
-            und können auf die Struktur wirken: Felder ausblenden (ohne), zusätzliche
-            Felder zeigen (mit) oder eigene Regeln steuern. Ein Feiertag setzt
-            automatisch einen Anlass gleichen Namens.
-          </p>
+          <h2 class="pr-pe-titel">Anlässe<PrHilfe id="anlaesse" /></h2>
           <p v-if="!anlaesse.length" class="pr-pe-leer">Keine Anlässe — jeder Termin hat dieselbe Struktur.</p>
           <div v-for="(a, ai) in anlaesse" :key="ai" class="pr-pe-anlass">
             <div class="pr-pe-zeile">
-              <label class="pr-pe-label">Kennung
-                <input v-model="a.id" type="text" class="dk-form-input pr-pe-kurz" placeholder="abendmahl" />
-                <PrPfadMeldungen :meldungen="pruefMeldungen" :pfad="'anlaesse/' + ai + '/id'" />
-              </label>
-              <label class="pr-pe-label">Name
-                <input v-model="a.name" type="text" class="dk-form-input" placeholder="Abendmahl" />
+              <label class="pr-pe-label pr-pe-label--nk">Name
+                <PrNameKennung
+                  v-model:name="a.name" v-model:kennung="a.id"
+                  platzhalter="Abendmahl" kennung-platzhalter="abendmahl"
+                  name-label="Name des Anlasses" kennung-label="Kennung des Anlasses"
+                />
                 <PrPfadMeldungen :meldungen="pruefMeldungen" :pfad="'anlaesse/' + ai + '/name'" />
+                <PrPfadMeldungen :meldungen="pruefMeldungen" :pfad="'anlaesse/' + ai + '/id'" />
               </label>
               <DkButton
                 variant="ghost"
@@ -304,7 +296,7 @@
         </section>
 
         <section :id="zielId('regeln')" class="pr-pe-abschnitt" :data-abschnitt="zielId('regeln')">
-          <h2 class="pr-pe-titel">Regeln</h2>
+          <h2 class="pr-pe-titel">Regeln<PrHilfe id="regeln" /></h2>
           <PrRegelnEditor :regeln="regeln" :bausteine="regelBausteine" :kontext="kontext" :meldungen="pruefMeldungen" />
           <p v-if="!Object.keys(regelBausteine).length" class="pr-pe-hinweis">
             Die Baustein-Registry wird noch nachgeladen — die Formularfelder der
@@ -313,12 +305,12 @@
         </section>
 
         <section :id="zielId('ansichten')" class="pr-pe-abschnitt" :data-abschnitt="zielId('ansichten')">
-          <h2 class="pr-pe-titel">Ansichten</h2>
+          <h2 class="pr-pe-titel">Ansichten<PrHilfe id="ansichten" /></h2>
           <PrAnsichtenEditor :ansichten="ansichten" :definition="definition" :meldungen="pruefMeldungen" />
         </section>
 
         <section class="pr-pe-abschnitt">
-          <h2 class="pr-pe-titel">Versionen</h2>
+          <h2 class="pr-pe-titel">Versionen<PrHilfe id="versionen" /></h2>
           <p v-if="!versionen.length" class="pr-pe-leer">Diese Definition wurde noch nie gespeichert.</p>
           <ul v-else class="pr-pe-versionen">
             <li v-for="v in versionen.slice().reverse()" :key="v.id" class="pr-pe-version">
@@ -329,10 +321,6 @@
               </span>
             </li>
           </ul>
-          <p class="pr-pe-hinweis">
-            Jedes Speichern legt eine neue unveränderliche Version an. Bereits
-            vergangene Termine behalten ihre alte Struktur.
-          </p>
         </section>
         </div>
 
@@ -345,10 +333,7 @@
 
       <!-- JSON: synchron und verlustfrei (eigene Fläche, volle Breite) -->
       <div v-else-if="reiter === 'json'" class="pr-pe-json">
-        <p class="pr-pe-hinweis">
-          Die vollständige Definition als JSON. Gültige Änderungen wirken sofort
-          im Formular; ein ungültiger Text bleibt erhalten und wird nicht verworfen.
-        </p>
+        <p class="pr-pe-json-kopf">JSON<PrHilfe id="json" /></p>
         <PrMeldungen v-if="jsonFehler" :meldungen="[{ stufe: 'fehler', meldung: jsonFehler, hinweis: 'Der Text bleibt erhalten — bitte korrigieren.' }]" />
         <textarea
           v-model="jsonTextRoh" rows="26" class="dk-form-textarea pr-pe-jsonfeld" id="pr-pe-json"
@@ -432,7 +417,7 @@ import DkPageHeader from '../../components/ui/DkPageHeader.vue'
  * 'pr-editor-vorlage' = Kochbuchkennung) oder '#/planrahmen/einrichten/<id>'.
  * Emits: 'gespeichert' mit { plantyp, version }. Exposed: gespeicherteTypId.
  */
-import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
+import { ref, computed, watch, onMounted, onUnmounted, provide } from 'vue'
 import { getRouteParam, onBeforeEach } from '../../router.js'
 import { usePlanrahmen, fehlerMeldungen, datumText } from '../../composables/usePlanrahmen.js'
 import { useEntwurf } from '../../composables/useEntwurf.js'
@@ -453,6 +438,9 @@ import PrDeklarationenEditor from '../../components/planrahmen/PrDeklarationenEd
 import PrRegelnEditor from '../../components/planrahmen/PrRegelnEditor.vue'
 import PrAnsichtenEditor from '../../components/planrahmen/PrAnsichtenEditor.vue'
 import Probelauf from '../../components/planrahmen/Probelauf.vue'
+import PrHilfe from '../../components/planrahmen/PrHilfe.vue'
+import PrNameKennung from '../../components/planrahmen/PrNameKennung.vue'
+import { GESPEICHERTE_KENNUNGEN, kennungenAus } from '../../components/planrahmen/namekennung.mjs'
 import PrHandyHinweis from '../../components/planrahmen/PrHandyHinweis.vue'
 import BedarfDialog from '../../components/planrahmen/BedarfDialog.vue'
 import PrStammdatenPanel from '../../components/planrahmen/PrStammdatenPanel.vue'
@@ -910,6 +898,17 @@ async function ladenAlles() {
 // ── Schmutzschutz ──────────────────────────────────────────────────────────
 
 const grundstand = ref('')
+
+// VORL-UX2: Kennungen des zuletzt geladenen/gespeicherten Standes bleiben
+// fest — nur neue Einträge folgen ihrem Namen. Bei einer NEUEN Vorlage ist
+// die Kennung der Vorlage selbst noch frei (auch wenn ein Muster sie mitbringt).
+const gespeicherteKennungen = computed(() => {
+  let stand = null
+  try { stand = JSON.parse(grundstand.value || 'null') } catch { stand = null }
+  if (stand && typeof stand === 'object' && istNeu.value) stand = { ...stand, id: '' }
+  return kennungenAus(stand)
+})
+provide(GESPEICHERTE_KENNUNGEN, (kennung) => gespeicherteKennungen.value.has(kennung))
 const dirty = computed(() => darfVorlageBearbeiten.value && !laden.value && !seitenFehler.value.length
   && (signatur.value !== grundstand.value || !!jsonFehler.value))
 
@@ -1151,6 +1150,7 @@ async function stammdatenPanelGeschlossen() {
   font-size: var(--fs-12); font-weight: var(--fw-fett); text-transform: uppercase; letter-spacing: 0.05em;
   color: var(--dk-text-muted); margin: 0; border-bottom: 1px solid var(--dk-divider); padding-bottom: var(--sp-2);
 }
+.pr-pe-json-kopf { margin: 0; font-size: var(--fs-12); font-weight: var(--fw-fett); text-transform: uppercase; letter-spacing: 0.05em; color: var(--dk-text-muted); }
 .pr-pe-hinweis { font-size: var(--fs-14); color: var(--dk-text-muted); margin: 0; line-height: 1.5; }
 .pr-pe-hinweis--warnung {
   border: 1px solid color-mix(in oklch, var(--dk-warning) 45%, var(--dk-border));
