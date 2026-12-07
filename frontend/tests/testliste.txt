@@ -1150,3 +1150,4 @@ tests/vorl-ux4-vorschau.test.mjs
 tests/vorl-s1-zustand.test.mjs
 tests/vorl-s2-schritte.test.mjs
 tests/vorl-s3-personentabelle.test.mjs
+tests/vorl-s3c-listenpflege.test.mjs

@@ -50,6 +50,8 @@
       </div>
       <!-- VORL-UX2: zugeklappt sagt EIN Satz, was das Feld tut. -->
       <p v-if="auf !== i" class="pr-fb-klartext" data-feld-klartext>{{ feldKlartext(f, kontext) }}</p>
+      <!-- VORL-S3c: woher der Eintrag kommt — die Liste direkt hier pflegen. -->
+      <PrListenPflege v-if="eigeneListe(f)" :sammlung="f.sammlung" :name="listenName(f.sammlung)" />
       <PrMeldungen :meldungen="meldungenFuer(i)" kompakt />
 
       <div v-if="auf === i" class="pr-fb-koerper">
@@ -361,6 +363,7 @@ import PrMeldungen from './PrMeldungen.vue'
 import PrHilfe from './PrHilfe.vue'
 import PrNameKennung from './PrNameKennung.vue'
 import { feldKlartext } from './feldklartext.mjs'
+import PrListenPflege from './PrListenPflege.vue'
 import { FELD_ARTEN, FUELLSTRATEGIEN, leeresFeld, anzahlLesen, anzahlAus, feldVerschieben, feldEinruecken, feldPruefPfad, meldungenAmFeld } from './editor.mjs'
 import {
   bezugOptionen, gruppenOptionen, sammlungOptionen,
@@ -405,6 +408,14 @@ function ausWarnung(feld) {
   if (/^(eintrag|bezug)\./.test(wert)) return ''
   return `„${wert}“ ist kein Feldpfad dieser Vorlage — der Wert bleibt erhalten, `
     + 'die Prüfung meldet ihn als unbekanntes Bezugsfeld.'
+}
+
+/** VORL-S3c: ein Eintrag-Feld mit EIGENER Liste (die Liedliste hat ihre eigene Pflege). */
+function eigeneListe(feld) {
+  return feld?.art === 'eintrag' && typeof feld.sammlung === 'string' && feld.sammlung !== '' && feld.sammlung !== 'lieder'
+}
+function listenName(schluessel) {
+  return (props.kontext?.sammlungen || []).find((s) => s?.id === schluessel)?.name || schluessel
 }
 
 /** BEF-1207a: „Automatisch (Vorgabe)“ entfernt die Angabe, statt '' zu schreiben. */

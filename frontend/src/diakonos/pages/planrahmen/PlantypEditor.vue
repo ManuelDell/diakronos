@@ -480,6 +480,7 @@ import Probelauf from '../../components/planrahmen/Probelauf.vue'
 import PrHilfe from '../../components/planrahmen/PrHilfe.vue'
 import PrNameKennung from '../../components/planrahmen/PrNameKennung.vue'
 import { GESPEICHERTE_KENNUNGEN, kennungenAus } from '../../components/planrahmen/namekennung.mjs'
+import { VORLAGE_ORT } from '../../components/planrahmen/listenpflege.mjs'
 import PrHandyHinweis from '../../components/planrahmen/PrHandyHinweis.vue'
 import BedarfDialog from '../../components/planrahmen/BedarfDialog.vue'
 import PrStammdatenPanel from '../../components/planrahmen/PrStammdatenPanel.vue'
@@ -1013,6 +1014,9 @@ const planVorschau = usePlanVorschau(() => definition.value, trockenlauf, {
   aktiv: () => reiter.value === 'formular' && !pruefFehler.value.length,
 })
 provide(VORSCHAU, planVorschau.stand)
+// VORL-S3c: Bausteine tief im Formular (Listenpflege am Feld) erfahren, ob
+// es die Vorlage auf dem Server schon gibt.
+provide(VORLAGE_ORT, { plantyp: gespeicherterPlantyp, stand: grundstand })
 provide(GESPEICHERTE_KENNUNGEN, (kennung) => gespeicherteKennungen.value.has(kennung))
 const dirty = computed(() => darfVorlageBearbeiten.value && !laden.value && !seitenFehler.value.length
   && (signatur.value !== grundstand.value || !!jsonFehler.value))
