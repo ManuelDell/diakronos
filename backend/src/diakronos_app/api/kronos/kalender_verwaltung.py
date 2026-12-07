@@ -415,7 +415,77 @@ def get_kalender_verwaltung():
         "darf_gemeinde_kalender": gemeinde,
         "anlegen_gruppen": anlegen,
         "anlegen_untergruppen": anlegen_ug,
+        # BEF-1207b: einen bestehenden Kalender einer Gruppe unterstellen —
+        # nur der Administrator; nur er bekommt die Gruppenliste dafuer.
+        **_zuweisen_felder(user),
     }
+
+
+def _zuweisen_felder(user: str) -> dict[str, Any]:
+    """``darf_zuweisen`` und die Hauptgruppen mit Anzeigename (nur Admin)."""
+    from diakronos_app.rechte import kern
+
+    if not kern.ist_admin(user):
+        return {"darf_zuweisen": False, "zuweisen_gruppen": []}
+    zeilen = get_all("Gruppe", fields=["name", "gruppenname"], order_by="gruppenname asc") or []
+    return {"darf_zuweisen": True,
+            "zuweisen_gruppen": [{"name": str(z["name"]),
+                                  "anzeigename": str(z.get("gruppenname") or z["name"])}
+                                 for z in zeilen if isinstance(z, dict) and z.get("name")]}
+
+
+@whitelist(methods=["POST"], allow_guest=False)
+def update_kalender_gruppe(name, gruppe=""):
+    """Einen bestehenden Kalender einer Gruppe UNTERSTELLEN oder herausloesen.
+
+    BEF-1207b (Manuel 07.12.): ein importierter Kalender gehoert zunaechst
+    niemandem; mit der Zuweisung verwalten ihn HV/MV der Gruppe. NUR der
+    Administrator. ``gruppe`` leer = herausloesen (Gemeinde-Kalender).
+
+    Die Termine ziehen mit: ``Element.gruppe`` ist eine aus dem Kalender
+    ABGELEITETE Angabe (``termin_gruppe``). Beim Zuweisen bekommen alle
+    Termine des Kalenders die neue Gruppe; beim Herausloesen wird nur der
+    Wert geleert, der aus der bisherigen Zuordnung stammt.
+    """
+    from sqlalchemy import update as _sa_update
+
+    from diakronos_app.db import SessionLocal, aktuelle_sitzung, als_aktuelle_sitzung
+    from diakronos_app.models.kronos import Element
+    from diakronos_app.rechte import kern
+    from diakronos_app.rechte import verwaltung as rv
+
+    user = _require_angemeldet()
+    # Zuerst das Recht, dann die Existenz: wer nicht zuweisen darf, erfaehrt
+    # auch nicht, welche Kalender es gibt.
+    if not kern.ist_admin(user):
+        throw("Einer Gruppe zuweisen kann nur der Administrator.", FrappePermissionError)
+    kennung = str(name or "").strip()
+    doc = get_doc("Kalender", kennung) if kennung else None
+    if doc is None:
+        raise ValidationError("Kalender nicht gefunden.")
+    ziel = str(gruppe or "").strip() or None
+
+    def _lauf(sitzung) -> tuple[dict, int]:
+        ergebnis = rv.ordne_objekt_gruppe_zu(user, "kalender", doc.name, ziel)
+        if not ergebnis["geaendert"] or not (ziel or ergebnis["vorher"]):
+            return ergebnis, 0
+        frage = _sa_update(Element).where(Element.element_calendar == doc.name)
+        if ziel:
+            frage = frage.where(Element.gruppe.is_distinct_from(ziel)).values(gruppe=ziel)
+        else:
+            frage = frage.where(Element.gruppe == ergebnis["vorher"]).values(gruppe=None)
+        return ergebnis, int(sitzung.execute(frage).rowcount or 0)
+
+    # Rechte-Zeile und Termine in EINER Transaktion: im Request-Rahmen die
+    # Aufruf-Sitzung, sonst eine eigene.
+    vorhanden = aktuelle_sitzung.get()
+    if vorhanden is not None:
+        ergebnis, termine = _lauf(vorhanden)
+    else:
+        with SessionLocal.begin() as sitzung, als_aktuelle_sitzung(sitzung):
+            ergebnis, termine = _lauf(sitzung)
+    return {"success": True, "name": doc.name, "gruppe": ziel,
+            "vorher": ergebnis["vorher"], "termine": termine}
 
 
 @whitelist(methods=["POST"], allow_guest=False)

@@ -5,10 +5,10 @@ Grundlage: das lebende Register `diakronos_app.frappe_compat.registry`
 nach dem Import aller API-Module, dazu der Funktionsrumpf aus dem AST
 (`tools/whitelist_lesen.py`).
 
-* registrierte Pfade: **2527**
-* eindeutige Funktionen: **449**
-* lesend: **194**, schreibend: **255**
-* Rumpfbefund: schreibend 243, lesend 206, unbekannt 0
+* registrierte Pfade: **2535**
+* eindeutige Funktionen: **450**
+* lesend: **194**, schreibend: **256**
+* Rumpfbefund: schreibend 244, lesend 206, unbekannt 0
 
 ## Einstufung
 
@@ -185,6 +185,7 @@ Ausnahmen OHNE Wirkung (die Funktion ist ohnehin schreibend — Eintrag entferne
 | `diakronos_app.api.kronos.kalender_verwaltung.create_kalender` | ['POST'] | nein |
 | `diakronos_app.api.kronos.kalender_verwaltung.delete_kalender` | ['POST'] | nein |
 | `diakronos_app.api.kronos.kalender_verwaltung.update_kalender` | ['POST'] | nein |
+| `diakronos_app.api.kronos.kalender_verwaltung.update_kalender_gruppe` | ['POST'] | nein |
 | `diakronos_app.api.kronos.kanban_api.finalize_staged_events` | ['POST'] | nein |
 | `diakronos_app.api.kronos.kanban_api.resolve_conflict` | ['POST'] | nein |
 | `diakronos_app.api.kronos.kanban_api.save_staging_state` | ['POST'] | nein |

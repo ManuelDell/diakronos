@@ -1142,3 +1142,4 @@ tests/seitenkopf-*.test.mjs
 tests/lied-sammel-*.test.mjs
 tests/kal-termine-sammel.test.mjs
 tests/bef1207a-befunde.test.mjs
+tests/bef1207b-kalender-zuweisen.test.mjs

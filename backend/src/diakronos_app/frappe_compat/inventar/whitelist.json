@@ -5139,6 +5139,36 @@
    "ausnahme_quelle": "rumpf, name, deklaration",
    "deklariert": "schreibend",
    "einstufung": "schreibend",
+   "funktion": "diakronos_app.api.kronos.kalender_verwaltung.update_kalender_gruppe",
+   "methoden": [
+    "POST"
+   ],
+   "methoden_pflicht": "POST",
+   "modul": "diakronos_app.api.kronos.kalender_verwaltung",
+   "nach_name": "schreibend",
+   "nach_rumpf": "schreibend",
+   "name": "update_kalender_gruppe",
+   "pfade": [
+    "api.update_kalender_gruppe",
+    "diakronos.diakonos.api.kronos.kalender_verwaltung.update_kalender_gruppe",
+    "diakronos.kronos.api.kalender_verwaltung.update_kalender_gruppe",
+    "diakronos_app.api.kronos.kalender_verwaltung.update_kalender_gruppe",
+    "kalender_verwaltung.update_kalender_gruppe",
+    "kronos.kalender_verwaltung.update_kalender_gruppe",
+    "kronos.update_kalender_gruppe",
+    "update_kalender_gruppe"
+   ],
+   "rumpf_grund": "ueber _lauf(): Aufruf _sa_update()",
+   "rumpf_ueber": "_lauf"
+  },
+  {
+   "allow_guest": false,
+   "ausnahme": null,
+   "ausnahme_art": null,
+   "ausnahme_greift": false,
+   "ausnahme_quelle": "rumpf, name, deklaration",
+   "deklariert": "schreibend",
+   "einstufung": "schreibend",
    "funktion": "diakronos_app.api.kronos.kanban_api.finalize_staged_events",
    "methoden": [
     "POST"
@@ -12106,12 +12136,12 @@
    "rumpf_ueber": null
   }
  ],
- "funktionen": 449,
+ "funktionen": 450,
  "nur_test": [],
- "registrierte_pfade": 2527,
+ "registrierte_pfade": 2535,
  "rumpf_zaehlung": {
   "lesend": 206,
-  "schreibend": 243
+  "schreibend": 244
  },
  "widersprueche": [
   {
@@ -12765,6 +12795,6 @@
  ],
  "zaehlung": {
   "lesend": 194,
-  "schreibend": 255
+  "schreibend": 256
  }
 }

@@ -220,6 +220,14 @@
         <DkCheckbox v-model="bearbeitenForm.selbstverwaltet">
           Selbstverwaltet (eine Gruppe pflegt diesen Kalender selbst)
         </DkCheckbox>
+
+        <!-- BEF-1207b: einen bestehenden (z. B. importierten) Kalender einer
+             Gruppe unterstellen. Das Feld sieht nur, wem der Server
+             `darf_zuweisen` meldet (Administrator). -->
+        <DkField v-if="darfZuweisen" v-slot="feld" label="Gehört zu" class="ke-zuweisen"
+                 help="Die Leitung der Gruppe verwaltet den Kalender dann selbst, die Mitglieder der Gruppe sehen ihn.">
+          <DkSelect :id="feld.id" v-model="bearbeitenForm.gruppe" :options="zuweisenOptionen" />
+        </DkField>
       </form>
 
       <template #footer>
@@ -311,6 +319,7 @@ const RECHTS = 'diakronos_app.api.rechte'
 const VERWALTUNG = 'kronos.kalender_verwaltung.get_kalender_verwaltung'
 const ANLEGEN = 'kronos.kalender_verwaltung.create_kalender'
 const AENDERN = 'kronos.kalender_verwaltung.update_kalender'
+const ZUWEISEN = 'kronos.kalender_verwaltung.update_kalender_gruppe'
 const LOESCHEN = 'kronos.kalender_verwaltung.delete_kalender'
 
 /**
@@ -1041,15 +1050,25 @@ const bearbeitenOffen = ref(false)
 const bearbeitenSpeichert = ref(false)
 /** Die Zeile, die gerade bearbeitet wird (Name = Schlüssel des Kalenders). */
 const bearbeitet = ref(null)
-const bearbeitenForm = reactive({ titel: '', farbe: '', selbstverwaltet: false })
+const bearbeitenForm = reactive({ titel: '', farbe: '', selbstverwaltet: false, gruppe: '' })
 const bearbeitenFehler = reactive({ allgemein: '', titel: '', farbe: '' })
 const schutzBearbeiten = useFormularSchutz(() => (bearbeitenOffen.value
   ? JSON.stringify({
     titel: bearbeitenForm.titel,
     farbe: bearbeitenForm.farbe,
     selbstverwaltet: bearbeitenForm.selbstverwaltet,
+    gruppe: bearbeitenForm.gruppe,
   })
   : null))
+
+// BEF-1207b: „Gehört zu“ — nur mit `darf_zuweisen` des Servers (Administrator).
+const darfZuweisen = computed(() => verwaltung.value?.darf_zuweisen === true)
+const zuweisenOptionen = computed(() => [
+  { value: '', label: 'Keine Gruppe (Gemeinde-Kalender)' },
+  ...(Array.isArray(verwaltung.value?.zuweisen_gruppen) ? verwaltung.value.zuweisen_gruppen : [])
+    .filter((g) => g && g.name)
+    .map((g) => ({ value: String(g.name), label: String(g.anzeigename || g.name) })),
+])
 
 /** Bearbeiten-Dialog mit dem Stand DIESES Kalenders füllen. */
 function bearbeiten(k) {
@@ -1061,6 +1080,7 @@ function bearbeiten(k) {
   // Wert würde das Farbfeld schwarz öffnen — deshalb nie ein Literal hier.
   bearbeitenForm.farbe = k.farbe || verwaltung.value?.farbe_standard || STANDARD_FARBE
   bearbeitenForm.selbstverwaltet = k.selbstverwaltet === true
+  bearbeitenForm.gruppe = String(k.gruppe || '')
   bearbeitenFehler.allgemein = ''
   bearbeitenFehler.titel = ''
   bearbeitenFehler.farbe = ''
@@ -1081,6 +1101,13 @@ function bearbeitenSchliessen() {
   bearbeitenOffen.value = false
 }
 
+/** Toast nach einer geänderten Zuordnung — sagt, wohin der Kalender jetzt gehört. */
+function zuweisenMeldung(titel, gruppe) {
+  if (!gruppe) return `Kalender „${titel}“ gehört jetzt zu keiner Gruppe mehr.`
+  const name = zuweisenOptionen.value.find((o) => o.value === gruppe)?.label || gruppe
+  return `Kalender „${titel}“ gehört jetzt zur Gruppe „${name}“.`
+}
+
 /** Titel, Farbe und „selbstverwaltet“ per `update_kalender` speichern. */
 async function bearbeitenSpeichern() {
   if (bearbeitenSpeichert.value || !bearbeitet.value) return
@@ -1098,8 +1125,17 @@ async function bearbeitenSpeichern() {
       selbstverwaltet: bearbeitenForm.selbstverwaltet,
     })
     await apiCall(AENDERN, anfrage)
+    // BEF-1207b: die Zuordnung ist ein eigener Aufruf — und nur dann, wenn
+    // sie sich geändert hat (der Server lässt sie nur den Administrator zu).
+    const zugeordnet = darfZuweisen.value
+      && bearbeitenForm.gruppe !== String(bearbeitet.value.gruppe || '')
+    if (zugeordnet) {
+      await apiCall(ZUWEISEN, { name: bearbeitet.value.name, gruppe: bearbeitenForm.gruppe })
+    }
     bearbeitenOffen.value = false
-    showToast(`Kalender „${anfrage.titel}“ gespeichert.`, 'success')
+    showToast(zugeordnet
+      ? zuweisenMeldung(anfrage.titel, bearbeitenForm.gruppe)
+      : `Kalender „${anfrage.titel}“ gespeichert.`, 'success')
     await kontextNachladen()
   } catch (e) {
     // 403 = der Server lässt diese Person nicht ändern (`_require_kalender_verwalten`);

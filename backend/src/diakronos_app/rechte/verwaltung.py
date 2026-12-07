@@ -320,6 +320,53 @@ def entferne_objekt(typ: str, objekt: str) -> None:
             sess.execute(delete(modell).where(modell.typ == typ, modell.objekt == objekt))
 
 
+def ordne_objekt_gruppe_zu(ausfuehrender: str, typ: str, objekt: str,
+                           gruppe: str | None) -> dict:
+    """Ein bestehendes Objekt einer Hauptgruppe UNTERSTELLEN oder herauslösen.
+
+    BEF-1207b (Manuel 07.12.): ein importierter Kalender gehört niemandem —
+    eine Freigabe macht ihn nur sichtbar. Mit der Zuordnung gehört er der
+    Gruppe: HV/MV verwalten ihn wie einen dort angelegten Kalender, die
+    Mitglieder lesen ihn (``standard_gruppe_lesen``).
+
+    NUR der Administrator (Entscheidung Manuel): die Zuordnung verschiebt die
+    Verwaltung eines Objekts — das darf weder die abgebende noch die
+    annehmende Seite allein. ``gruppe`` leer = herauslösen (Gemeinde-Objekt).
+
+    Die Zuordnung geht immer an die HAUPTgruppe: eine Untergruppen-Zuordnung
+    und ihre Freigabe an die Hauptgruppe (``gruppe_status``) entfallen dabei.
+    Einzelfreigaben und die Gemeinde-Freigabe bleiben, wie sie sind.
+
+    Antwort: ``{"vorher": <gruppe|None>, "gruppe": <gruppe|None>, "geaendert": bool}``.
+    """
+    from diakronos_app.models.rechte import GEMEINDE_AUS, RechteObjekt
+
+    if not kern.ist_admin(ausfuehrender):
+        from diakronos_app.frappe_compat.exceptions import PermissionError
+
+        throw("Einer Gruppe zuweisen kann nur der Administrator.", PermissionError)
+    ziel = str(gruppe or "").strip() or None
+    if ziel:
+        _gruppe_existiert(ziel)
+    with _schreibsitzung() as sess:
+        eintrag = sess.execute(select(RechteObjekt).where(
+            RechteObjekt.typ == typ, RechteObjekt.objekt == objekt)).scalar_one_or_none()
+        if eintrag is None:
+            # Ohne Zeile im Rechtesystem sah das Objekt bisher nur der Admin.
+            vorher, vorher_ug = None, None
+            sess.add(RechteObjekt(typ=typ, objekt=objekt, gruppe=ziel))
+        else:
+            vorher, vorher_ug = eintrag.gruppe or None, eintrag.untergruppe or None
+            eintrag.gruppe = ziel
+            eintrag.untergruppe = None
+            eintrag.gruppe_status = GEMEINDE_AUS
+    geaendert = (vorher, vorher_ug) != (ziel, None)
+    if geaendert:
+        kern.merker_leeren()
+        _audit_objekt(typ, objekt, f"Gruppe: {vorher or '(keine)'} → {ziel or '(keine)'}")
+    return {"vorher": vorher, "gruppe": ziel, "geaendert": geaendert}
+
+
 # ── Module (Administrator) ──────────────────────────────────────────────────
 
 
@@ -409,6 +456,7 @@ def setze_gruppeneinstellung(ausfuehrender: str, gruppe: str, schluessel: str, w
 
 __all__ = [
     "entferne_objekt",
+    "ordne_objekt_gruppe_zu",
     "gruppeneinstellungen",
     "setze_gruppeneinstellung",
     "registriere_objekt",
