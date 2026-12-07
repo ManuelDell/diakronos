@@ -182,7 +182,9 @@ onUnmounted(() => { aktiv = false; request++ })
 .pr-ein-muster li { display: flex; min-width: 0; }
 .pr-ein-muster .pr-ein-karte { width: 100%; height: auto; min-height: 0; padding: var(--sp-4); justify-content: flex-start; text-align: left; white-space: normal; border-radius: var(--radius-lg); }
 .pr-ein-muster .pr-ein-karte--leer { border: var(--rahmen-breite) dashed var(--rahmen-farbe); }
-.pr-ein-karte-inhalt { display: flex; flex-direction: column; gap: var(--sp-1); min-width: 0; }
+.pr-ein-karte-inhalt { display: flex; flex-direction: column; gap: var(--sp-1); min-width: 0; width: 100%; white-space: normal; text-align: left; }
+/* Der Knopf-Baustein hält seine Beschriftung einzeilig — eine Karte bricht um. */
+.pr-ein-muster .pr-ein-karte :deep(.dk-ui-btn-label) { display: block; width: 100%; min-width: 0; white-space: normal; text-align: left; }
 .pr-ein-karte-titel { font-size: var(--fs-16); color: var(--dk-text); }
 .pr-ein-karte-text, .pr-ein-karte-notiz { font-size: var(--fs-12); font-weight: var(--fw-normal); color: var(--dk-text-muted); }
 .pr-ein-karte-notiz { color: var(--dk-text-subtle); }

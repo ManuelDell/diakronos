@@ -1156,7 +1156,7 @@ async function stammdatenPanelGeschlossen() {
    Ab 1200 px drei Spalten, darunter zwei (Erklärspalte entfällt), unter
    900 px eine — dort wird die Sprungliste zur waagerechten Leiste. */
 .pr-pe-raster { display: grid; grid-template-columns: 1fr; gap: var(--sp-alt-20); align-items: start; }
-.pr-pe-raster--mit-vorschau { grid-template-columns: 190px minmax(0, 1fr) minmax(380px, 0.9fr); }
+.pr-pe-raster--mit-vorschau { grid-template-columns: 190px minmax(0, 1fr) minmax(420px, 1fr); }
 .pr-pe-vorschau {
   position: sticky; top: var(--sp-4); align-self: start; min-width: 0;
   max-height: calc(100vh - var(--sp-8)); overflow: auto;

@@ -320,7 +320,7 @@ test('UX-C3a: „unbekannter Bereich“ ist belegt, nicht behauptet', () => {
 
 test('UX-C3a: ab 1200 px drei Spalten, unter 900 px waagerechte Leiste', () => {
   const css = SEITE.slice(SEITE.indexOf('<style'))
-  assert.match(css, /\.pr-pe-raster--mit-vorschau \{ grid-template-columns: 190px minmax\(0, 1fr\) minmax\(380px, 0\.9fr\); \}/)
+  assert.match(css, /\.pr-pe-raster--mit-vorschau \{ grid-template-columns: 190px minmax\(0, 1fr\) minmax\(420px, 1fr\); \}/)
   assert.match(css, /@media \(max-width: 1199px\) \{\s*\.pr-pe-raster \{ grid-template-columns: 170px minmax\(0, 1fr\); \}/)
   assert.match(css, /@media \(max-width: 900px\) \{\s*\.pr-pe-raster \{ grid-template-columns: 1fr;/)
   const sprungCss = SPRUNG.slice(SPRUNG.indexOf('<style'))

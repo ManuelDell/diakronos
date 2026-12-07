@@ -76,7 +76,7 @@ const plan = computed(() => ({
 .pr-vs { display: flex; flex-direction: column; gap: var(--sp-3); min-width: 0; }
 .pr-vs-kopf { display: flex; align-items: center; flex-wrap: wrap; gap: var(--sp-2); }
 .pr-vs-marke { font-size: var(--fs-12); font-weight: var(--fw-fett); text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent-ink, var(--dk-text-muted)); }
-.pr-vs-leise { font-size: var(--fs-12); color: var(--dk-text-muted); margin: 0; flex: 1 1 auto; min-width: 0; }
+.pr-vs-leise { font-size: var(--fs-12); color: var(--dk-text-muted); margin: 0; flex: 1 1 0; min-width: 0; }
 .pr-vs-hinweis { font-size: var(--fs-12); color: var(--dk-warning); margin: 0; }
 .pr-vs-blatt {
   background: var(--dk-surface); border: var(--rahmen-breite) solid var(--rahmen-farbe); border-radius: var(--radius);

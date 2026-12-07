@@ -91,6 +91,11 @@ function umschalten(ereignis) {
 .pr-hilfe-tabelle th { color: var(--dk-text-muted); font-weight: var(--fw-fett); background: var(--dk-surface-2); }
 .pr-hilfe-tabelle td:first-child { font-weight: var(--fw-fett); white-space: nowrap; }
 .pr-hilfe-tabelle tr:last-child td { border-bottom: none; }
+/* Am Finger gilt die große Trefferfläche des Knopf-Bausteins — dann ist das
+   „i“ ein Kreis in dieser Größe statt eines Ovals. */
+@media (pointer: coarse) {
+  .pr-hilfe .pr-hilfe-knopf { width: auto; max-height: none; aspect-ratio: 1; }
+}
 /* Inhaltsumbruch, kein Layout: am Handy schwebt nichts — der Block steht auf
    Tippen unter der Überschrift. */
 @media (max-width: 640px) {
