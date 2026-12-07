@@ -128,8 +128,10 @@ watch(() => [props.plantyp, props.stand], laden, { immediate: true })
 .pr-pt-tabelle th, .pr-pt-tabelle td { padding: var(--sp-2) var(--sp-3); border-bottom: var(--rahmen-breite) solid var(--rahmen-farbe); text-align: left; vertical-align: middle; }
 .pr-pt-tabelle thead th { background: var(--dk-surface-2); font-size: var(--fs-12); color: var(--dk-text-muted); vertical-align: top; }
 .pr-pt-tabelle tbody tr:last-child th, .pr-pt-tabelle tbody tr:last-child td { border-bottom: none; }
-.pr-pt-person { font-weight: var(--fw-normal); color: var(--dk-text); white-space: nowrap; }
-.pr-pt-spalte { min-width: 200px; }
+/* Die Namensspalte bleibt stehen, wenn die Eigenschaften seitlich rollen. */
+.pr-pt-person { position: sticky; left: 0; z-index: 1; background: var(--dk-surface); font-weight: var(--fw-normal); color: var(--dk-text); white-space: nowrap; }
+.pr-pt-tabelle thead .pr-pt-person { background: var(--dk-surface-2); }
+.pr-pt-spalte { min-width: 180px; }
 .pr-pt-zelle { text-align: left; }
 .pr-pt-notiz { display: block; margin-top: var(--sp-1); font-size: var(--fs-12); font-weight: var(--fw-normal); color: var(--dk-warning); }
 </style>
