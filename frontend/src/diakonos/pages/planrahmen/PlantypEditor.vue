@@ -221,6 +221,8 @@
             <PrPfadMeldungen :meldungen="pruefMeldungen" pfad="gruppen" />
             <PrPfadMeldungen :meldungen="pruefMeldungen" pfad="inkl_untergruppen" />
           </div>
+          <!-- VORL-S3: wer welche Eigenschaft hat — hier anlegen und zuweisen. -->
+          <PrPersonenTabelle :definition="definition" :plantyp="gespeicherterPlantyp" :stand="grundstand" />
         </section>
 
         <section v-show="schritt === 'termine'" :id="zielId('anlaesse')" class="pr-pe-abschnitt" :data-abschnitt="zielId('anlaesse')">
@@ -484,6 +486,7 @@ import PrStammdatenPanel from '../../components/planrahmen/PrStammdatenPanel.vue
 import PrSprungleiste from '../../components/planrahmen/PrSprungleiste.vue'
 import PrVorschau from '../../components/planrahmen/PrVorschau.vue'
 import PrSteckbrief from '../../components/planrahmen/PrSteckbrief.vue'
+import PrPersonenTabelle from '../../components/planrahmen/PrPersonenTabelle.vue'
 import { usePlanVorschau, VORSCHAU } from '../../composables/usePlanVorschau.js'
 import PrInfo from '../../components/planrahmen/PrInfo.vue'
 import { ABSCHNITTE, ERSTER_ABSCHNITT, aktiverAbschnitt, istMessbar, lesekanteFuer, nachbarSchritt, zielId } from '../../components/planrahmen/abschnitte.mjs'
@@ -758,6 +761,8 @@ const zustand = computed(() => {
   if (!istNeu.value || (gespeicherteTypId.value && gespeicherteTypId.value === definition.value.id)) return 'bestehend'
   return vorhandeneKennung.value ? 'kollision' : 'neu'
 })
+// VORL-S3: Kennung der Vorlage, sobald es sie auf dem Server gibt (sonst leer).
+const gespeicherterPlantyp = computed(() => (zustand.value === 'bestehend' ? String(definition.value.id || '') : ''))
 const naechsteVersion = computed(() => (Number(aktuelleVersion.value?.versionsnummer) || 0) + 1)
 const speichernText = computed(() => {
   if (zustand.value === 'neu') return 'Vorlage anlegen'
