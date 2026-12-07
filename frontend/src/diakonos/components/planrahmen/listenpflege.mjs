@@ -7,15 +7,31 @@
 /** Schlüssel für `provide`/`inject`: `{ plantyp: Ref<string>, stand: Ref<string> }` der gespeicherten Vorlage. */
 export const VORLAGE_ORT = Symbol('pr-vorlage-ort')
 
-/** Die Liste aus den Stammdaten — `null`, wenn sie dort (noch) nicht steht. */
+/**
+ * Die Liste aus den Stammdaten — `null`, wenn sie dort (noch) nicht steht.
+ *
+ * `stammdatenHolen` liefert die Listen NORMALISIERT als Objekt
+ * `{ <schluessel>: [einträge] }` (Namen stehen unter `definition.sammlungen`);
+ * die rohe Serverform (Feld von `{schluessel, name, eintraege}`) wird ebenso
+ * gelesen. Im Browser gefunden: die erste Fassung kannte nur die rohe Form.
+ */
 export function listeAus(stammdaten, schluessel) {
-  const liste = (stammdaten?.sammlungen || []).find((s) => s?.schluessel === schluessel)
-  if (!liste) return null
-  const eintraege = (liste.eintraege || [])
-    .filter((e) => e && e.kennung)
-    .map((e) => ({ id: String(e.kennung), titel: String(e.titel || ''), aktiv: e.aktiv !== false, reihenfolge: Number(e.reihenfolge) || 0 }))
+  const roh = stammdaten?.sammlungen
+  let zeilen = null
+  let name = ''
+  if (Array.isArray(roh)) {
+    const liste = roh.find((s) => s?.schluessel === schluessel)
+    if (liste) { zeilen = liste.eintraege || []; name = liste.name || '' }
+  } else if (roh && typeof roh === 'object' && Array.isArray(roh[schluessel])) {
+    zeilen = roh[schluessel]
+  }
+  if (zeilen === null) return null
+  if (!name) name = (stammdaten?.definition?.sammlungen || []).find((s) => s?.id === schluessel)?.name || ''
+  const eintraege = zeilen
+    .filter((e) => e && (e.kennung || e.id))
+    .map((e) => ({ id: String(e.kennung || e.id), titel: String(e.titel || e.daten?.titel || ''), aktiv: e.aktiv !== false, reihenfolge: Number(e.reihenfolge) || 0 }))
     .sort((a, b) => a.reihenfolge - b.reihenfolge || a.id.localeCompare(b.id))
-  return { schluessel, name: String(liste.name || schluessel), eintraege }
+  return { schluessel, name: String(name || schluessel), eintraege }
 }
 
 function zeile(e) {

@@ -55,3 +55,15 @@ test('die Pflege steht am Eintrag-Feld mit eigener Liste, nicht bei der Liedlist
   assert.match(pflege, /sobald die Vorlage einmal angelegt ist/)
   assert.match(pflege, /Nach dem Speichern der Vorlage kannst du hier Einträge anlegen/)
 })
+
+test('die normalisierte Form von stammdatenHolen wird gelesen (Objekt je Schlüssel)', () => {
+  const normal = {
+    definition: { sammlungen: [{ id: 'predigtreihe', name: 'Predigtreihe' }] },
+    sammlungen: { predigtreihe: [{ id: 'e2', titel: 'Gnade', reihenfolge: 2 }, { id: 'e1', daten: { titel: 'Glaube' }, reihenfolge: 1 }], lieder: [] },
+  }
+  const liste = listeAus(normal, 'predigtreihe')
+  assert.equal(liste.name, 'Predigtreihe')
+  assert.deepEqual(liste.eintraege.map((e) => [e.id, e.titel]), [['e1', 'Glaube'], ['e2', 'Gnade']])
+  assert.equal(listeAus(normal, 'fehlt'), null)
+  assert.deepEqual(listeAus({ sammlungen: { leer: [] } }, 'leer').eintraege, [])
+})
